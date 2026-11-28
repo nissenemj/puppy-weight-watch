@@ -2,6 +2,13 @@ import site from "@/data/sitePages.json";
 
 type AnalyticsChoice = "allowed" | "declined";
 type Stage = "puppy" | "adult";
+type EventName =
+  | "page_view"
+  | "feeding_calculation_start"
+  | "feeding_calculation_complete"
+  | "feeding_product_missing"
+  | "feeding_table_row_missing"
+  | "first_weight_saved";
 type GoogleTag = (...command: unknown[]) => void;
 declare global {
   interface Window {
@@ -17,6 +24,7 @@ const measurementId = "G-0JW9PEKLDZ";
 let sessionChoice: AnalyticsChoice | null = null;
 let loadedTag: string | undefined;
 let lastPage: string | undefined;
+const startedFoodStages = new Set<Stage>();
 
 export function getAnalyticsChoice(): AnalyticsChoice | null {
   if (sessionChoice) return sessionChoice;
@@ -32,7 +40,9 @@ export function getAnalyticsChoice(): AnalyticsChoice | null {
 function tagId() {
   if (window.location.origin === site.origin) return measurementId;
   const preview = import.meta.env.VITE_GA4_PREVIEW_ID;
-  return typeof preview === "string" && /^G-[A-Z0-9]+$/.test(preview) && preview !== measurementId
+  return typeof preview === "string" &&
+    /^G-[A-Z0-9]+$/.test(preview) &&
+    preview !== measurementId
     ? preview
     : undefined;
 }
@@ -70,16 +80,18 @@ export function subscribeToAnalyticsChoice(notify: () => void) {
 
 function publicPage(path: string) {
   const route = path.replace(/\/+$/, "") || "/";
-  return Object.prototype.hasOwnProperty.call(site.pages, route) ? site.origin + route : undefined;
+  return Object.prototype.hasOwnProperty.call(site.pages, route)
+    ? site.origin + route
+    : undefined;
 }
 
 function sendEvent(
-  name: "page_view" | "feeding_calculation_complete" | "first_weight_saved",
+  name: EventName,
   page: string,
   parameters: Record<string, string> = {},
 ) {
   const id = tagId();
-  if (!id || getAnalyticsChoice() !== "allowed") return;
+  if (!id || getAnalyticsChoice() !== "allowed") return false;
 
   window[`ga-disable-${id}`] = false;
   const queue = (window.dataLayer ??= []);
@@ -113,7 +125,13 @@ function sendEvent(
     document.head.append(script);
   }
 
-  send("event", name, { ...parameters, send_to: id, page_location: page, page_referrer: "" });
+  send("event", name, {
+    ...parameters,
+    send_to: id,
+    page_location: page,
+    page_referrer: "",
+  });
+  return true;
 }
 
 export function syncGa4Page(path: string) {
@@ -121,23 +139,62 @@ export function syncGa4Page(path: string) {
   if (!page || getAnalyticsChoice() !== "allowed") {
     if (loadedTag) window[`ga-disable-${loadedTag}`] = true;
     lastPage = undefined;
+    startedFoodStages.clear();
     return;
   }
   if (lastPage === page) return;
+  startedFoodStages.clear();
   lastPage = page;
   sendEvent("page_view", page);
 }
 
-export function trackGa4FoodResult(stage: Stage, method: "table" | "energy") {
+function foodPage() {
   const path = window.location.pathname;
-  if (!["/calculator", "/weight-tracker"].includes(path)) return;
-  sendEvent("feeding_calculation_complete", site.origin + path, {
+  return ["/calculator", "/weight-tracker"].includes(path)
+    ? site.origin + path
+    : undefined;
+}
+
+/** Measure the first food selection or explicit request for help on this page. */
+export function trackGa4FoodStart(stage: Stage) {
+  const page = foodPage();
+  if (!page || startedFoodStages.has(stage)) return;
+  if (sendEvent("feeding_calculation_start", page, { life_stage: stage })) {
+    startedFoodStages.add(stage);
+  }
+}
+
+/** Record an explicit catalog or feeding-table gap using an allowlisted event. */
+export function trackGa4FoodIssue(
+  stage: Stage,
+  issue: "product" | "table_row",
+) {
+  const page = foodPage();
+  if (!page) return false;
+  trackGa4FoodStart(stage);
+  return sendEvent(
+    issue === "product"
+      ? "feeding_product_missing"
+      : "feeding_table_row_missing",
+    page,
+    { life_stage: stage },
+  );
+}
+
+export function trackGa4FoodResult(stage: Stage, method: "table" | "energy") {
+  const page = foodPage();
+  if (!page) return;
+  trackGa4FoodStart(stage);
+  sendEvent("feeding_calculation_complete", page, {
     life_stage: stage,
     calculation_method: method,
   });
 }
 
-export function trackGa4FirstWeight(stage: Stage, storage: "browser" | "account") {
+export function trackGa4FirstWeight(
+  stage: Stage,
+  storage: "browser" | "account",
+) {
   if (window.location.pathname !== "/weight-tracker") return;
   sendEvent("first_weight_saved", site.origin + "/weight-tracker", {
     life_stage: stage,

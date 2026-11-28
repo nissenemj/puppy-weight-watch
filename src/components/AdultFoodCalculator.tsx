@@ -1,7 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ADULT_DOG_FOODS } from "@/data/adultDogFoods";
-import { trackGa4FoodResult } from "@/utils/ga4";
+import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
+import {
+  trackGa4FoodIssue,
+  trackGa4FoodResult,
+  trackGa4FoodStart,
+} from "@/utils/ga4";
 import {
   ADULT_ACTIVITIES,
   ADULT_ENERGY_SOURCE,
@@ -58,6 +63,7 @@ export default function AdultFoodCalculator({
         painosta. Kasvavan pennun, tiineen tai imettävän koiran, laihdutuksen ja
         sairauden ruokinta arvioidaan erikseen.
       </p>
+      <MissingFoodFeedback stage="adult" />
       <form
         noValidate
         onSubmit={(event) => {
@@ -103,6 +109,8 @@ export default function AdultFoodCalculator({
               "adult",
               method === "manufacturer" ? "table" : "energy",
             );
+          } else if (method === "manufacturer") {
+            trackGa4FoodIssue("adult", "table_row");
           }
         }}
       >
@@ -135,7 +143,10 @@ export default function AdultFoodCalculator({
               aria-invalid={!stale && error.startsWith("Valitse")}
               aria-describedby={!stale && error ? `${id}-error` : undefined}
               value={foodId}
-              onChange={(event) => setFoodId(event.target.value)}
+              onChange={(event) => {
+                if (event.target.value) trackGa4FoodStart("adult");
+                setFoodId(event.target.value);
+              }}
               required
             >
               <option value="">Valitse käytössä oleva ruoka</option>

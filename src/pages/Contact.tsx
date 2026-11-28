@@ -11,9 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import SEO from '@/components/SEO';
 import Footer from '@/components/Footer';
 import { entranceAnimations } from '@/animations';
-
-// Formspree form ID
-const FORMSPREE_FORM_ID = 'xbdlaeel';
+import { sendContactFeedback } from '@/services/contactFeedback';
 
 const Contact = () => {
   const [searchParams] = useSearchParams();
@@ -45,13 +43,7 @@ const Contact = () => {
     setErrorMessage('');
 
     try {
-      const response = await fetch(`https://formspree.io/f/${FORMSPREE_FORM_ID}`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Accept: 'application/json',
-        },
-      });
+      const response = await sendContactFeedback(formData);
 
       if (response.ok) {
         setStatus('success');

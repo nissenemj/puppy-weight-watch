@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "../fixtures/navigation";
 
 const previewTag = process.env.VITE_GA4_PREVIEW_ID;
@@ -97,6 +98,141 @@ test("a rejected browser save keeps the weight in the form and records no comple
   await expect(page.getByRole("alert")).toContainText("Selain ei voinut tallentaa painoa");
   await expect(page.getByLabel("Paino (kg)")).toHaveValue("4,5");
   expect(await completionEvents(page)).toEqual([]);
+});
+
+function feedingEvents(page: Page) {
+  return page.evaluate(() =>
+    ((window as Window & { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [])
+      .map((entry) => Array.from(entry))
+      .filter(
+        ([command, name]) =>
+          command === "event" && String(name).startsWith("feeding_"),
+      ),
+  );
+}
+
+test("users can send an optional product name without analytics and retry a failed delivery", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  await page.route("https://formspree.io/f/xbdlaeel", (route) => {
+    requests.push(route.request().postData() ?? "");
+    return route.fulfill({
+      status: requests.length === 1 ? 503 : 200,
+      json: { ok: requests.length > 1 },
+    });
+  });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/calculator");
+  await page.getByText("En löydä ruokaani", { exact: true }).press("Enter");
+  const form = page.getByRole("form", {
+    name: "Puuttuvan ruoan ilmoittaminen",
+  });
+  const name = form.getByRole("textbox", {
+    name: "Ruoan nimi (vapaaehtoinen)",
+  });
+  const send = form.getByRole("button", { name: "Lähetä tuote-ehdotus" });
+  await expect(send).toBeDisabled();
+  expect(requests).toEqual([]);
+  const { violations } = await new AxeBuilder({ page })
+    .include('form[aria-label="Puuttuvan ruoan ilmoittaminen"]')
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(violations).toEqual([]);
+  await name.fill("  Esimerkkiruoka Puppy Kana  ");
+  await send.click();
+  await expect(form.getByRole("alert")).toContainText("Yritä uudelleen");
+  await expect(name).toHaveValue("  Esimerkkiruoka Puppy Kana  ");
+  await send.click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "tuote-ehdotus lähetettiin" }),
+  ).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[0]).toContain(
+    'name="message"\r\n\r\nEsimerkkiruoka Puppy Kana\r\n',
+  );
+  expect(requests[1]).toContain('name="life_stage"\r\n\r\npuppy');
+  expect(requests[1]).not.toContain('name="email"');
+  expect(await feedingEvents(page)).toEqual([]);
+});
+
+test("consented food analytics distinguish catalog gaps, table gaps and a completed estimate", async ({
+  page,
+}) => {
+  await page.route(googleTag, (route) => route.fulfill({ body: "" }));
+  await page.goto("/calculator");
+  await page.getByRole("button", { name: "Salli analytiikka" }).click();
+  const missingFood = page.getByText("En löydä ruokaani", { exact: true });
+  await missingFood.click();
+  const input = page.getByRole("textbox", {
+    name: "Ruoan nimi (vapaaehtoinen)",
+  });
+  await input.fill("Yksityinen testisyöte");
+  await missingFood.click();
+  await missingFood.click();
+  await expect(input).toBeVisible();
+  await page
+    .getByLabel("Käytössä oleva penturuoka")
+    .selectOption("royal-canin-medium-puppy-fi");
+  await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("11");
+  await page.getByLabel("Pennun ikä taulukossa").selectOption("12");
+  await page.getByLabel("Aterioita päivässä").selectOption("3");
+  await page.getByRole("button", { name: "Laske päiväannos" }).click();
+  await expect(
+    page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" }),
+  ).toContainText("ei ole annosta");
+  await page.getByLabel("Pennun ikä taulukossa").selectOption("3");
+  await page.getByRole("button", { name: "Laske päiväannos" }).click();
+  await expect(
+    page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" }),
+  ).toContainText("182 g");
+
+  const payload = {
+    life_stage: "puppy",
+    send_to: previewTag,
+    page_location: canonical + "/calculator",
+    page_referrer: "",
+  };
+  const expected = previewTag
+    ? [
+        ["event", "feeding_calculation_start", payload],
+        ["event", "feeding_product_missing", payload],
+        ["event", "feeding_table_row_missing", payload],
+        [
+          "event",
+          "feeding_calculation_complete",
+          { ...payload, calculation_method: "table" },
+        ],
+      ]
+    : [];
+  await expect.poll(() => feedingEvents(page)).toEqual(expected);
+
+  await page.getByLabel("Koiran elämänvaihe").selectOption("aikuinen");
+  await page.getByText("En löydä ruokaani", { exact: true }).click();
+  await page
+    .getByLabel("Aikuisen koiran ruoka *", { exact: true })
+    .selectOption("hauhau-kana-riisi-kaura-adult-fi");
+  await page.getByLabel("Nykyinen paino (kg) *", { exact: true }).fill("12,5");
+  await page.locator(".adult-food-panel").getByRole("checkbox").check();
+  await page
+    .getByRole("button", { name: "Laske aikuisen ruoka-annos" })
+    .click();
+  await expect(
+    page.getByRole("region", { name: "Aikuisen ruoka-annoksen tulos" }),
+  ).toContainText("ei ole tätä painoa");
+  const adult = { ...payload, life_stage: "adult" };
+  await expect
+    .poll(() => feedingEvents(page))
+    .toEqual(
+      previewTag
+        ? [
+            ...expected,
+            ["event", "feeding_calculation_start", adult],
+            ["event", "feeding_product_missing", adult],
+            ["event", "feeding_table_row_missing", adult],
+          ]
+        : [],
+    );
 });
 
 test("the preparation guide explains the current direct shop links", async ({ page }) => {

@@ -8,7 +8,12 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
-import { trackGa4FoodResult } from "@/utils/ga4";
+import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
+import {
+  trackGa4FoodIssue,
+  trackGa4FoodResult,
+  trackGa4FoodStart,
+} from "@/utils/ga4";
 
 const grams = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 });
 const calories = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 0 });
@@ -65,6 +70,8 @@ export default function AdvancedFoodCalculator() {
               setSubmitted(true);
               if (submitted) revealResult();
               if (amount !== null) trackGa4FoodResult("puppy", "table");
+              else if (row && food?.ages.includes(age))
+                trackGa4FoodIssue("puppy", "table_row");
             }}
           >
             <label className="puppy-food-field">
@@ -72,6 +79,7 @@ export default function AdvancedFoodCalculator() {
               <select
                 value={foodId}
                 onChange={(event) => {
+                  if (event.target.value) trackGa4FoodStart("puppy");
                   setFoodId(event.target.value);
                   setAge("");
                   setWeightKg("");
@@ -270,13 +278,14 @@ export default function AdvancedFoodCalculator() {
 
       <Card className="food-notes-panel">
         <CardHeader>
-          <h2 className="food-panel-title">Jos et löydä omaa ruokaasi</h2>
+          <h2 className="food-panel-title">Ruokintaohjeet</h2>
         </CardHeader>
         <CardContent className="space-y-3">
           <p>
             Laskuri kattaa tarkistetut tuotteet. Katso muun ruoan annos
             pakkauksesta tai valmistajan sivulta.
           </p>
+          <MissingFoodFeedback stage="puppy" />
           <Link className="journal-text-link" to="/guides/feeding">
             Lue pennun ruokintaohjeet
           </Link>
