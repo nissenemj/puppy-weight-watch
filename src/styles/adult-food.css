@@ -39,7 +39,7 @@
   margin: 0.5rem 0 1rem;
   max-width: 66ch;
 }
-.adult-food-panel form {
+.adult-food-panel > form {
   display: grid;
   gap: 1.25rem;
   margin: 1.5rem 0;
@@ -101,7 +101,7 @@
   margin: 1.5rem 0;
   scroll-margin-top: 6rem;
 }
-.adult-food-panel button[type="submit"] {
+.adult-food-panel > form > button[type="submit"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -115,7 +115,7 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.adult-food-panel button[type="submit"]:hover {
+.adult-food-panel > form > button[type="submit"]:hover {
   background: #182e3c;
 }
 .adult-food-panel :is(td, .adult-food-amount) {

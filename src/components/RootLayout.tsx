@@ -24,7 +24,7 @@ export const RootLayout: React.FC = () => {
   }, [pathname, analyticsChoice]);
   return (
     <>
-      <SEO />
+      <SEO key={pathname} />
       <PageLayout>
         <ScrollRestoration />
         <Outlet />
