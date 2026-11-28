@@ -10,6 +10,7 @@ import Router from "./router";
 import CriticalCSS from "./components/CriticalCSS";
 import "./index.css";
 import "./styles/site-theme.css";
+import "./styles/editorial-refresh.css";
 import "./i18n";
 import { initializeHealthCheck } from "./utils/productionHealthCheck";
 import { AccessibilityEnhancer } from "./components/MobileEnhancements";

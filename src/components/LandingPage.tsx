@@ -1,46 +1,15 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  BookOpen,
-  Scale,
-  Utensils,
-  ShoppingBag,
-  Shield,
-  HeartHandshake,
-} from "lucide-react";
+import { ArrowRight, ShoppingBag, Shield, HeartHandshake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
-import puppyHome from "@/assets/puppy-home-1200.webp";
-import puppyHomeSmall from "@/assets/puppy-home-640.webp";
-import bookMockup from "@/assets/puppy-journal-books.webp";
+import puppyHome from "@/assets/editorial-home.webp";
+import puppyHomeSmall from "@/assets/editorial-home-small.webp";
+import { BookPhotoSpread } from "@/components/BookPhotoSpread";
 import { createWebApplicationSchema } from "@/utils/structuredData";
 import { trackHeroCTAClicked, trackPageViewed } from "@/utils/analytics";
 
-const tools = [
-  {
-    icon: Scale,
-    title: "Painonseuranta",
-    text: "Kirjaa pennun paino ja seuraa muutosta mittaus kerrallaan.",
-    link: "Aloita painonseuranta",
-    href: "/weight-tracker",
-  },
-  {
-    icon: Utensils,
-    title: "Ruokalaskuri",
-    text: "Arvioi päiväannosta valitun ruoan ja pennun tietojen perusteella.",
-    link: "Siirry ruokalaskuriin",
-    href: "/calculator",
-  },
-  {
-    icon: BookOpen,
-    title: "Pentukirja",
-    text: "Kuvat, hassut tavat ja kasvun hetket pennun omaksi tarinaksi.",
-    link: "Tutustu pentukirjaan",
-    href: "/puppy-book-landing",
-  },
-];
 const guides = [
   {
     icon: ShoppingBag,
@@ -76,81 +45,61 @@ export default function LandingPage() {
       />
       <section className="site-home-hero" aria-labelledby="home-title">
         <div>
-          <h1 id="home-title">Hyvä alku yhteiselle elämälle.</h1>
+          <h1 id="home-title">
+            Pennun arki, <em>päivä kerrallaan.</em>
+          </h1>
           <p className="site-home-lead">
-            Seuraa pennun painoa, arvioi ruokamäärää ja tallenna yhteiset
-            hetket. Kaikki samassa paikassa.
+            Tarkista ruoka-annos, seuraa kasvua ja kokoa pennun ensimmäisen
+            vuoden muistot kirjaksi.
           </p>
           <div className="site-home-actions">
             <Button
               asChild
+              className="editorial-primary"
               onClick={() =>
-                trackHeroCTAClicked("Aloita painonseuranta", "/weight-tracker")
+                trackHeroCTAClicked("Laske ruokamäärä", "/calculator")
               }
             >
-              <Link to="/weight-tracker">
-                Aloita painonseuranta{" "}
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
+              <Link to="/calculator">Laske ruokamäärä</Link>
             </Button>
-            <Link to="/puppy-book-landing" className="site-link">
-              Tutustu pentukirjaan <ArrowRight size={18} aria-hidden="true" />
-            </Link>
+            <Button
+              asChild
+              variant="outline"
+              className="editorial-secondary"
+              onClick={() =>
+                trackHeroCTAClicked("Kirjaa paino", "/weight-tracker")
+              }
+            >
+              <Link to="/weight-tracker#uusi-punnitus">Kirjaa paino</Link>
+            </Button>
           </div>
         </div>
         <figure className="site-home-photo">
           <img
             src={puppyHome}
-            srcSet={`${puppyHomeSmall} 640w, ${puppyHome} 1200w`}
+            srcSet={`${puppyHomeSmall} 624w, ${puppyHome} 1152w`}
             sizes="(min-width:1024px) 50vw,100vw"
-            width={1200}
-            height={800}
-            alt="Kuvitettu kultaisennoutajan pentu peitollaan kotona"
+            width={1152}
+            height={1000}
+            alt="Punaruskea pentu istuu puuportaiden vieressä."
             fetchPriority="high"
             decoding="async"
           />
-          <figcaption>Tekoälyllä luotu kuvituskuva.</figcaption>
         </figure>
       </section>
-      <section className="site-tool-links" aria-label="Pennun arjen työkalut">
-        {tools.map(({ icon: Icon, title, text, link, href }) => (
-          <article className="site-tool-link" key={href}>
-            <Icon size={30} strokeWidth={1.5} aria-hidden="true" />
-            <div>
-              <h2>{title}</h2>
-              <p>{text}</p>
-              <Link to={href} className="site-link">
-                {link}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          </article>
-        ))}
-      </section>
       <section className="site-book-feature" aria-labelledby="home-book-title">
-        <img
-          src={bookMockup}
-          width={1200}
-          height={919}
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
         <div>
-          <h2 id="home-book-title">
-            Aivan pieni. Jo niin paljon muistettavaa.
-          </h2>
+          <p className="editorial-kicker">Pentukirja</p>
+          <h2 id="home-book-title">Pienet hetket kirjaksi.</h2>
           <p>
-            Tavallinen tiistai, ensimmäinen kotipäivä ja sukkavarkaan kommellus.
-            Kokoa omat kuvat ja sanat pentukirjaksi, johon haluat palata.
+            Hiekkaa kuonossa. Pallo tassujen välissä. Kokoa pennun ensimmäisen
+            vuoden kuvat ja muistot omaksi kirjaksi.
           </p>
-          <Link to="/muistokirja" className="site-link">
-            Selaa esimerkkikirjaa <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-          <p className="text-sm mt-3">
-            Kirja tallennetaan PDF-tiedostoksi. Kuvitettu esimerkki.
-          </p>
+          <Button asChild className="editorial-primary">
+            <Link to="/puppy-book-landing">Tutustu pentukirjaan</Link>
+          </Button>
         </div>
+        <BookPhotoSpread />
       </section>
       <section
         className="site-guide-section"

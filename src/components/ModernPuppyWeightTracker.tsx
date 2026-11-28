@@ -695,7 +695,7 @@ export default function ModernPuppyWeightTracker({
                     <p
                       role="status"
                       aria-live="polite"
-                      className="site-field-hint mt-3"
+                      className="site-field-hint weight-save-notice mt-3"
                     >
                       {weightNotice}
                     </p>
@@ -843,6 +843,7 @@ export default function ModernPuppyWeightTracker({
                       )}
                       <div ref={chartRef}>
                         <BookGrowthChart
+                          emphasizeLatest
                           title={isAdult ? "Painokäyrä omista mittauksista" : undefined}
                           weights={entries.map((entry) => ({
                             date: entry.date.slice(0, 10),

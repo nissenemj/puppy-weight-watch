@@ -4,10 +4,9 @@ import SEO from "@/components/SEO";
 import { BookCoverTrial } from "@/features/annual-book/BookCoverTrial";
 import { BookJourney } from "@/features/annual-book/BookJourney";
 import { MobileOptimizedLayout } from "@/components/MobileOptimizedLayout";
-import bookMockup from "@/assets/puppy-journal-books.webp";
+import { BookPhotoSpread } from "@/components/BookPhotoSpread";
+import puppyGrass from "@/assets/editorial-book-hero.webp";
 import shoreIllustration from "@/assets/puppy-journal-shore.webp";
-import puppyHome from "@/assets/puppy-home-1200.webp";
-import puppyHomeSmall from "@/assets/puppy-home-640.webp";
 import "@/styles/puppy-journal.css";
 import "@/styles/puppy-book-landing.css";
 
@@ -58,7 +57,7 @@ export default function PuppyBookLanding() {
             <h1 id="main-heading">
               Pennun ensimmäinen vuosi.
               <br />
-              Teidän tarinanne.
+              <em>Teidän tarinanne.</em>
             </h1>
             <p className="journal-lead">
               Kuvat, kasvun hetket ja hassut tavat. Tallenna ne omaan
@@ -82,53 +81,23 @@ export default function PuppyBookLanding() {
           </div>
           <figure className="book-landing-product">
             <img
-              src={bookMockup}
-              width={1200}
-              height={919}
-              alt=""
+              src={puppyGrass}
+              width={1000}
+              height={750}
+              alt="Pentu makaa nurmikolla pienten kukkien keskellä."
               fetchPriority="high"
               decoding="async"
             />
-            <figcaption>
-              Kuvitettu esimerkki. Kirja tallennetaan PDF-tiedostoksi ja
-              tulostetaan itse.
-            </figcaption>
           </figure>
         </section>
-
-        <BookJourney />
-        <BookCoverTrial />
 
         <section
           className="book-landing-story"
           aria-labelledby="book-story-title"
         >
-          <figure className="book-landing-memory">
-            <img
-              src={puppyHome}
-              srcSet={`${puppyHomeSmall} 640w, ${puppyHome} 1200w`}
-              sizes="(min-width: 900px) 45vw, 100vw"
-              width={1200}
-              height={800}
-              alt="Kuvitettu pentu omalla peitollaan kotona"
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>
-              <span>3.6.2026 · Nupun esimerkkikirjasta</span>
-              <strong>Ensimmäinen päivä kotona.</strong>
-              <p>
-                Ovi aukesi ja pieni nenä tutki jokaisen nurkan. Illalla nukahdit
-                peitolle, aivan meidän viereemme.
-              </p>
-            </figcaption>
-          </figure>
+          <BookPhotoSpread animated />
           <div className="book-landing-story-copy">
-            <h2 id="book-story-title">
-              Pienet hetket
-              <br />
-              tekevät tarinan.
-            </h2>
+            <h2 id="book-story-title">Kuvasta kirjan sivuksi.</h2>
             <div className="book-landing-stories">
               {stories.map(({ icon: Icon, title, text }) => (
                 <div className="book-landing-story-row" key={title}>
@@ -142,6 +111,9 @@ export default function PuppyBookLanding() {
             </div>
           </div>
         </section>
+
+        <BookCoverTrial />
+        <BookJourney />
 
         <section
           className="book-landing-process"
@@ -187,9 +159,9 @@ export default function PuppyBookLanding() {
           </div>
         </section>
         <p className="book-landing-disclosure">
-          Esimerkin Nuppu, sen tiedot ja mittaukset ovat kuvitteellisia.
-          Esimerkkikuvat ja piirrokset on luotu tekoälyllä. Omaan kirjaasi
-          tulevat omat kuvasi ja tekstisi.
+          Erillisen Nupun esimerkkikirjan tiedot ja mittaukset ovat
+          kuvitteellisia. Sen kuvitus ja tämän sivun piirrokset on tehty
+          tekoälyllä. Omaan kirjaasi tulevat omat kuvasi ja tekstisi.
         </p>
       </div>
     </MobileOptimizedLayout>
