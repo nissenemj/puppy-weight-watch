@@ -70,7 +70,9 @@ export class VirtualKeyboardHandler {
 
       // Delay scroll to allow keyboard animation
       setTimeout(() => {
-        this.scrollToInput(target);
+        if (this.activeInput === target && document.activeElement === target) {
+          this.scrollToInput(target);
+        }
       }, 300);
     }
   }
