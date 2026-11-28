@@ -47,7 +47,7 @@ export default function Calculator() {
         description="Arvioi pennun tai aikuisen koiran päiväannosta. Näe laskennan perusteet ja valmistajan ohje."
       />
       <PageIntro
-        title="Ruokalaskuri."
+        title="Ruokamäärät arkeen."
         description="Valitse pentu tai aikuinen koira ja käytössä oleva ruoka. Näet annoksen sekä laskennan perusteet."
       />
       <div className="dog-life-stage">

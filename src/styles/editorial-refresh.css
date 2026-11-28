@@ -50,7 +50,7 @@
 }
 .site-home .site-home-lead,
 .site-home .site-book-feature > div > p:not(.editorial-kicker),
-.site-frame .site-tool > .text-stone-500,
+.site-frame .site-tool p.text-stone-500,
 .site-frame :is(.site-tool, .site-guides) .site-page-intro p {
   color: var(--editorial-muted);
 }
