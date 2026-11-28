@@ -8,38 +8,108 @@ function select(label: string, value: string) {
 }
 
 function showPortion(food: string, weight: string, age: string, meals: string) {
-  render(<MemoryRouter><AdvancedFoodCalculator /></MemoryRouter>);
+  render(
+    <MemoryRouter>
+      <AdvancedFoodCalculator />
+    </MemoryRouter>,
+  );
   select("Käytössä oleva penturuoka", food);
   select("Arvioitu aikuispaino taulukossa", weight);
   select("Pennun ikä taulukossa", age);
   select("Aterioita päivässä", meals);
   fireEvent.click(screen.getByRole("button", { name: "Laske päiväannos" }));
-  return within(screen.getByRole("region", { name: "Pennun ruoka-annoksen tulos" }));
+  return within(
+    screen.getByRole("region", { name: "Pennun ruoka-annoksen tulos" }),
+  );
 }
 
 describe("valmistajan penturuokataulukko", () => {
   it.each([
     ["hau-hau-puppy", "20", "3–4", "4", "200 g", "50 g / ateria"],
-    ["brit-care-hypoallergenic-puppy", "10", "4–6", "3", "130 g", "43,3 g / ateria"],
+    [
+      "brit-care-hypoallergenic-puppy",
+      "10",
+      "4–6",
+      "3",
+      "130 g",
+      "43,3 g / ateria",
+    ],
     ["royal-canin-labrador-puppy", "32", "4", "4", "312 g", "78 g / ateria"],
-  ])("näyttää oikean taulukkoannoksen ja lähteen, %s", (product, weight, age, meals, day, meal) => {
-    const result = showPortion(product, weight, age, meals);
-    expect(result.getByText(day, { exact: true })).toBeInTheDocument();
-    expect(result.getByText(new RegExp(meal))).toBeInTheDocument();
-    expect(result.getByRole("link", { name: "Valmistajan ruokintaohje" })).toHaveAttribute("href", expect.stringMatching(/^https:\/\//));
-  });
+    ["royal-canin-mini-puppy-fi", "2,5", "4", "2", "65 g", "32,5 g / ateria"],
+    [
+      "royal-canin-medium-puppy-fi",
+      "20",
+      "5",
+      "3",
+      "310 g",
+      "103,3 g / ateria",
+    ],
+    [
+      "brit-care-hypoallergenic-junior-large",
+      "40",
+      "6–12",
+      "2",
+      "380 g",
+      "190 g / ateria",
+    ],
+  ])(
+    "näyttää oikean taulukkoannoksen ja lähteen, %s",
+    (product, weight, age, meals, day, meal) => {
+      const result = showPortion(product, weight, age, meals);
+      expect(result.getByText(day, { exact: true })).toBeInTheDocument();
+      expect(result.getByText(new RegExp(meal))).toBeInTheDocument();
+      expect(
+        result.getByRole("link", { name: "Valmistajan ruokintaohje" }),
+      ).toHaveAttribute("href", expect.stringMatching(/^https:\/\//));
+    },
+  );
 
   it("ei täydennä valmistajan tyhjää taulukkosolua", () => {
-    const result = showPortion("brit-care-hypoallergenic-puppy", "25", "3–4", "4");
+    const result = showPortion(
+      "brit-care-hypoallergenic-puppy",
+      "25",
+      "3–4",
+      "4",
+    );
     expect(result.getByText(/taulukossa ei ole annosta/)).toBeInTheDocument();
     expect(result.queryByText(/g \/ ateria/)).not.toBeInTheDocument();
+  });
+
+  it("näyttää valitun painon annokset ja siirtymän aikuisruokaan ilman annosta", () => {
+    render(
+      <MemoryRouter>
+        <AdvancedFoodCalculator />
+      </MemoryRouter>,
+    );
+    select("Käytössä oleva penturuoka", "royal-canin-medium-puppy-fi");
+    select("Arvioitu aikuispaino taulukossa", "11");
+    fireEvent.click(screen.getByText("Valitun ruoan ruokintataulukko"));
+    const chart = within(
+      screen.getByRole("table", { name: "Päiväannokset, aikuispaino 11 kg" }),
+    );
+    expect(chart.getByRole("row", { name: "3 kk 182" })).toBeInTheDocument();
+    expect(
+      chart.getByRole("row", { name: "12 kk Ei taulukkoannosta" }),
+    ).toBeInTheDocument();
+    select("Pennun ikä taulukossa", "12");
+    select("Aterioita päivässä", "3");
+    fireEvent.click(screen.getByRole("button", { name: "Laske päiväannos" }));
+    expect(screen.getByText(/taulukossa ei ole annosta/)).toBeInTheDocument();
+    expect(screen.queryByText(/kcal \/ päivä/)).not.toBeInTheDocument();
+  });
+
+  it("laskee energian taulukkoannoksesta ja tuotteen ilmoittamasta kcal/kg-arvosta", () => {
+    const result = showPortion("royal-canin-mini-puppy-fi", "5", "4", "3");
+    expect(result.getByText(/448 kcal \/ päivä/)).toBeInTheDocument();
   });
 
   it("piilottaa vanhan tuloksen ja tyhjentää tuotekohtaiset valinnat tuotteen vaihtuessa", () => {
     showPortion("hau-hau-puppy", "20", "3–4", "4");
     select("Käytössä oleva penturuoka", "royal-canin-labrador-puppy");
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Arvioitu aikuispaino taulukossa")).toHaveValue("");
+    expect(
+      screen.getByLabelText("Arvioitu aikuispaino taulukossa"),
+    ).toHaveValue("");
     expect(screen.getByLabelText("Pennun ikä taulukossa")).toHaveValue("");
   });
 });

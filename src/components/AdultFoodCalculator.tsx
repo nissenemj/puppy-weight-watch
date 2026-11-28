@@ -6,6 +6,7 @@ import {
   ADULT_ACTIVITIES,
   ADULT_ENERGY_SOURCE,
   adultFoodAmount,
+  adultFoodWeightError,
   parseAdultWeight,
   type AdultActivity,
 } from "@/utils/adultFeeding";
@@ -86,10 +87,9 @@ export default function AdultFoodCalculator({
             document.getElementById(`${id}-confirm`)?.focus();
             return;
           }
-          if (food.minimumWeightKg && kg < food.minimumWeightKg) {
-            setError(
-              `Valitse koirallesi tarkoitettu ruoka. Valitun tuotteen valmistajan taulukko alkaa ${food.minimumWeightKg} kg:sta, ja tuote on suurille aikuisille koirille.`,
-            );
+          const weightError = adultFoodWeightError(kg, food);
+          if (weightError) {
+            setError(weightError);
             setCalculatedFor(signature);
             document.getElementById(`${id}-food`)?.focus();
             return;
@@ -99,7 +99,10 @@ export default function AdultFoodCalculator({
           setResult(portion);
           setCalculatedFor(signature);
           if (portion) {
-            trackGa4FoodResult("adult", method === "manufacturer" ? "table" : "energy");
+            trackGa4FoodResult(
+              "adult",
+              method === "manufacturer" ? "table" : "energy",
+            );
           }
         }}
       >
@@ -129,7 +132,7 @@ export default function AdultFoodCalculator({
               id={`${id}-food`}
               name="adult-food"
               autoComplete="off"
-              aria-invalid={!stale && error.startsWith("Valitse käytössä")}
+              aria-invalid={!stale && error.startsWith("Valitse")}
               aria-describedby={!stale && error ? `${id}-error` : undefined}
               value={foodId}
               onChange={(event) => setFoodId(event.target.value)}
@@ -142,10 +145,7 @@ export default function AdultFoodCalculator({
                 </option>
               ))}
             </select>
-            <p>
-              Aluksi kolme tarkistettua kuivaruokaa. Valikoima ei ole
-              suositusjärjestys.
-            </p>
+            <p>Tarkista, että tuotteen nimi vastaa omaa pakkaustasi.</p>
           </div>
         </div>
         <fieldset>
@@ -282,8 +282,9 @@ export default function AdultFoodCalculator({
             <a href={food.sourceUrl} target="_blank" rel="noopener noreferrer">
               Valmistajan tuote ja ruokintaohje (avautuu uuteen välilehteen)
             </a>
-            . {food.sourceLocale}, tarkistettu {checkedDate.format(new Date(food.checkedAt))}. Tarkista ajantasainen
-            annos omasta pakkauksesta.
+            . {food.sourceLocale}, tarkistettu{" "}
+            {checkedDate.format(new Date(food.checkedAt))}. Tarkista
+            ajantasainen annos omasta pakkauksesta.
           </p>
           <p>
             Seuraa painoa ja kehon kuntoa. Tarvittava annos vaihtelee
@@ -291,7 +292,10 @@ export default function AdultFoodCalculator({
             ohjeen perusteella.
           </p>
           {result && (
-            <Link to="/weight-tracker?vaihe=aikuinen#uusi-punnitus" className="site-link">
+            <Link
+              to="/weight-tracker?vaihe=aikuinen#uusi-punnitus"
+              className="site-link"
+            >
               Seuraa aikuisen koiran painoa
             </Link>
           )}
