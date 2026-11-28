@@ -41,6 +41,11 @@ export default function Guides() {
         "Karen Overallin 15 päivän ohjelma koiran rauhoittamiseen ja impulssikontrolliin",
       href: "/guides/relaxation-protocol",
     },
+    {
+      title: "Luettavaa koiran arkeen",
+      description: "Juttuja palkitsemisesta, pentuarjesta ja ruokinnasta.",
+      href: "/guides/luettavaa",
+    },
   ] as const;
 
   return (
@@ -82,21 +87,21 @@ export default function Guides() {
       >
         {guides
           .filter(({ href }) => href !== "/guides/puppy-guide")
-          .map(({ title, description, href }) => (
-            <article className="site-guide-link" key={href}>
-              <div>
-                <h2>{title}</h2>
-                <p>{description}</p>
-                <Link
-                  to={href}
-                  className="site-link"
-                  aria-label={`Avaa opas: ${title}`}
-                >
-                  Avaa opas <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
-          ))}
+          .map(({ title, description, href }) => {
+            const linkText = href === "/guides/luettavaa" ? "Avaa lukuvinkit" : "Avaa opas";
+
+            return (
+              <article className="site-guide-link" key={href}>
+                <div>
+                  <h2>{title}</h2>
+                  <p>{description}</p>
+                  <Link to={href} className="site-link" aria-label={`${linkText}: ${title}`}>
+                    {linkText} <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
       </section>
       <Footer />
     </div>

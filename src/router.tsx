@@ -22,6 +22,7 @@ const AuthCallbackPage = lazy(() => import("./pages/auth/AuthCallback"));
 
 // New consolidated guides structure
 const Guides = lazy(() => import("./pages/Guides"));
+const ReadingGuide = lazy(() => import("./pages/ReadingGuide"));
 const PuppyGuide = lazy(() => import("./pages/PuppyGuide"));
 const SafetyPage = lazy(() => import("./pages/SafetyPage"));
 const SocializationGuide = lazy(() => import("./pages/SocializationGuide"));
@@ -123,6 +124,10 @@ const router = createBrowserRouter([
       },
 
       // Guide sub-pages - new organized structure
+      {
+        path: "/guides/luettavaa",
+        element: withSuspense(ReadingGuide),
+      },
       {
         path: "/guides/pennun-hankinnat",
         element: withSuspense(PuppyStarterGuide),
