@@ -78,4 +78,20 @@ describe("adult maintenance feeding", () => {
       adultFoodAmount(20, ADULT_DOG_FOODS[0], "energy", "low", 0),
     ).toThrow();
   });
+  it.each([
+    ["hauhau-kana-riisi-kaura-small-fi", 140, 3890],
+    ["brit-premium-by-nature-adult-s-en", 120, 3820],
+  ])(
+    "uses the %s table at 10 kg and rejects larger dogs",
+    (id, grams, energy) => {
+      const food = ADULT_DOG_FOODS.find((item) => item.id === id)!;
+      const result = adultFoodAmount(10, food, "manufacturer", "low", 2)!;
+      expect(result.gramsPerDay).toBe(grams);
+      expect(result.kcalPerDay).toBeCloseTo((grams * energy) / 1000, 8);
+      expect(adultFoodAmount(7.5, food, "manufacturer", "low", 2)).toBeNull();
+      expect(() => adultFoodAmount(10.1, food, "energy", "low", 2)).toThrow(
+        /pienille/,
+      );
+    },
+  );
 });

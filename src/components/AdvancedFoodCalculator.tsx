@@ -1,11 +1,17 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@/components/ui/card";
 import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
 import { trackGa4FoodResult } from "@/utils/ga4";
 
 const grams = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 });
+const calories = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 0 });
 const checkedDate = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC" });
 
 export default function AdvancedFoodCalculator() {
@@ -20,6 +26,10 @@ export default function AdvancedFoodCalculator() {
   const food = PUPPY_DOG_FOODS.find((item) => item.id === foodId);
   const row = food?.rows.find((item) => item.weightKg === weightKg);
   const amount = row?.gramsPerDay[food?.ages.indexOf(age) ?? -1] ?? null;
+  const dailyKcal =
+    amount !== null && food?.energyKcalPerKg
+      ? (amount * food.energyKcalPerKg) / 1000
+      : null;
 
   function revealResult() {
     resultRegion.current?.focus({ preventScroll: true });
@@ -31,12 +41,15 @@ export default function AdvancedFoodCalculator() {
   }, [submitted]);
 
   return (
-    <div className={`food-calculator-workspace${food && submitted ? " has-result" : ""}`}>
+    <div
+      className={`food-calculator-workspace${food && submitted ? " has-result" : ""}`}
+    >
       <Card className="food-input-panel">
         <CardHeader>
           <h2 className="food-panel-title">Pennun ruoka-annos</h2>
           <CardDescription>
-            Valitse ruoka ja valmistajan taulukossa ilmoitettu ikä sekä arvioitu aikuispaino.
+            Valitse ruoka ja valmistajan taulukossa ilmoitettu ikä sekä arvioitu
+            aikuispaino.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -56,14 +69,20 @@ export default function AdvancedFoodCalculator() {
           >
             <label className="puppy-food-field">
               Käytössä oleva penturuoka
-              <select value={foodId} onChange={(event) => {
-                setFoodId(event.target.value);
-                setAge("");
-                setWeightKg("");
-              }} required>
+              <select
+                value={foodId}
+                onChange={(event) => {
+                  setFoodId(event.target.value);
+                  setAge("");
+                  setWeightKg("");
+                }}
+                required
+              >
                 <option value="">Valitse ruoka</option>
                 {PUPPY_DOG_FOODS.map((item) => (
-                  <option key={item.id} value={item.id}>{item.name}</option>
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
                 ))}
               </select>
             </label>
@@ -71,29 +90,53 @@ export default function AdvancedFoodCalculator() {
               <>
                 <label className="puppy-food-field">
                   Arvioitu aikuispaino taulukossa
-                  <select value={weightKg} onChange={(event) => setWeightKg(event.target.value)}
-                    aria-describedby={`${id}-weight-hint`} required>
+                  <select
+                    value={weightKg}
+                    onChange={(event) => setWeightKg(event.target.value)}
+                    aria-describedby={`${id}-weight-hint`}
+                    required
+                  >
                     <option value="">Valitse taulukon paino</option>
                     {food.rows.map((item) => (
-                      <option key={item.weightKg} value={item.weightKg}>{item.weightKg} kg</option>
+                      <option key={item.weightKg} value={item.weightKg}>
+                        {item.weightKg} kg
+                      </option>
                     ))}
                   </select>
                 </label>
                 <p id={`${id}-weight-hint`} className="site-field-hint">
-                  Valitse valmistajan ilmoittama painorivi. Jos sopivaa arvoa ei löydy, katso tuotepakkauksen ohje.
+                  Valitse valmistajan ilmoittama rivi pennun arvioidun
+                  aikuispainon mukaan. Katso tarvittaessa ohje omasta
+                  ruokapakkauksestasi.
                 </p>
                 <label className="puppy-food-field">
                   Pennun ikä taulukossa
-                  <select value={age} onChange={(event) => setAge(event.target.value)} required>
+                  <select
+                    value={age}
+                    onChange={(event) => setAge(event.target.value)}
+                    required
+                  >
                     <option value="">Valitse ikä</option>
-                    {food.ages.map((item) => <option key={item} value={item}>{item} kk</option>)}
+                    {food.ages.map((item) => (
+                      <option key={item} value={item}>
+                        {item} kk
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <label className="puppy-food-field">
                   Aterioita päivässä
-                  <select value={meals} onChange={(event) => setMeals(event.target.value)} required>
+                  <select
+                    value={meals}
+                    onChange={(event) => setMeals(event.target.value)}
+                    required
+                  >
                     <option value="">Valitse aterioiden määrä</option>
-                    {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </>
@@ -101,34 +144,120 @@ export default function AdvancedFoodCalculator() {
             <Button type="submit" className="min-h-11 w-full" disabled={!food}>
               Laske päiväannos
             </Button>
-            {stale && <p role="status" className="food-stale-notice">Valinta muuttui. Laske uusi annos.</p>}
+            {stale && (
+              <p role="status" className="food-stale-notice">
+                Valinta muuttui. Laske uusi annos.
+              </p>
+            )}
           </form>
+          {food && (
+            <details key={food.id} className="mt-5 border-t border-stone-300">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">
+                Valitun ruoan ruokintataulukko
+              </summary>
+              {row ? (
+                <table className="mb-3 w-full border-collapse text-left text-sm tabular-nums">
+                  <caption className="pb-2 text-left">
+                    Päiväannokset, aikuispaino {row.weightKg} kg
+                  </caption>
+                  <thead>
+                    <tr className="border-b border-stone-300">
+                      <th scope="col" className="py-2 pr-2">
+                        Pennun ikä
+                      </th>
+                      <th scope="col" className="py-2">
+                        Ruokaa (g/päivä)
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {food.ages.map((ageBand, column) => (
+                      <tr key={ageBand} className="border-b border-stone-300">
+                        <th scope="row" className="py-2 pr-2 font-normal">
+                          {ageBand} kk
+                        </th>
+                        <td className="py-2">
+                          {row.gramsPerDay[column] ?? "Ei taulukkoannosta"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="mb-3 site-field-hint">
+                  Valitse arvioitu aikuispaino, niin näet taulukon annokset eri
+                  ikäisille.
+                </p>
+              )}
+              <a
+                className="journal-text-link"
+                href={food.chartUrl ?? food.sourceUrl}
+              >
+                Katso alkuperäinen ruokintataulukko
+              </a>
+            </details>
+          )}
         </CardContent>
       </Card>
 
       {food && submitted && (
-        <Card className="food-result-panel" ref={resultRegion} tabIndex={-1}
-          role="region" aria-label="Pennun ruoka-annoksen tulos">
+        <Card
+          className="food-result-panel"
+          ref={resultRegion}
+          tabIndex={-1}
+          role="region"
+          aria-label="Pennun ruoka-annoksen tulos"
+        >
           <CardHeader>
-            <h2 className="food-panel-title">{amount === null
-              ? "Valmistajan taulukossa ei ole annosta tälle yhdistelmälle"
-              : "Valmistajan taulukkoannos"}</h2>
+            <h2 className="food-panel-title">
+              {amount === null
+                ? "Valmistajan taulukossa ei ole annosta tälle yhdistelmälle"
+                : "Valmistajan taulukkoannos"}
+            </h2>
           </CardHeader>
           <CardContent className="space-y-4">
             {amount === null ? (
-              <><p>{food.name}</p><p>Tarkista annos pakkauksesta tai kysy valmistajalta.</p></>
+              <>
+                <p>{food.name}</p>
+                <p>Tarkista annos pakkauksesta tai kysy valmistajalta.</p>
+              </>
             ) : (
               <>
-                <p className="food-result-total"><strong>{amount} g</strong> päivässä</p>
-                <p>{grams.format(amount / Number(meals))} g / ateria, {meals} ateriaa päivässä.</p>
-                <p>{food.name}. Taulukon valinta: {weightKg} kg aikuisena, {age} kk.</p>
+                <p className="food-result-total">
+                  <strong>{amount} g</strong> päivässä
+                </p>
+                <p>
+                  {grams.format(amount / Number(meals))} g / ateria, {meals}{" "}
+                  ateriaa päivässä.
+                </p>
+                {dailyKcal !== null && (
+                  <p>
+                    Noin {calories.format(dailyKcal)} kcal / päivä ruoan
+                    ilmoitetun energiasisällön perusteella.
+                  </p>
+                )}
+                <p>
+                  {food.name}. Taulukon valinta: {weightKg} kg aikuisena, {age}{" "}
+                  kk.
+                </p>
               </>
             )}
             <p>
-              <a className="journal-text-link" href={food.sourceUrl}>Valmistajan ruokintaohje</a>
-              {food.chartUrl && <> · <a className="journal-text-link" href={food.chartUrl}>Pakkauksen annostelutaulukko</a></>}.
-              {" "}{food.sourceLocale}, tarkistettu {checkedDate.format(new Date(food.checkedAt))}.
-              Tarkista ohje oman ruokapakkauksesi versiosta.
+              <a className="journal-text-link" href={food.sourceUrl}>
+                Valmistajan ruokintaohje
+              </a>
+              {food.chartUrl && (
+                <>
+                  {" "}
+                  ·{" "}
+                  <a className="journal-text-link" href={food.chartUrl}>
+                    Pakkauksen annostelutaulukko
+                  </a>
+                </>
+              )}
+              . {food.sourceLocale}, tarkistettu{" "}
+              {checkedDate.format(new Date(food.checkedAt))}. Tarkista ohje oman
+              ruokapakkauksesi versiosta.
             </p>
             {amount !== null && (
               <Link to="/weight-tracker#uusi-punnitus" className="site-link">
@@ -140,10 +269,17 @@ export default function AdvancedFoodCalculator() {
       )}
 
       <Card className="food-notes-panel">
-        <CardHeader><h2 className="food-panel-title">Jos et löydä omaa ruokaasi</h2></CardHeader>
+        <CardHeader>
+          <h2 className="food-panel-title">Jos et löydä omaa ruokaasi</h2>
+        </CardHeader>
         <CardContent className="space-y-3">
-          <p>Laskuri kattaa tarkistetut tuotteet. Katso muun ruoan annos pakkauksesta tai valmistajan sivulta.</p>
-          <Link className="journal-text-link" to="/guides/feeding">Lue pennun ruokintaohjeet</Link>
+          <p>
+            Laskuri kattaa tarkistetut tuotteet. Katso muun ruoan annos
+            pakkauksesta tai valmistajan sivulta.
+          </p>
+          <Link className="journal-text-link" to="/guides/feeding">
+            Lue pennun ruokintaohjeet
+          </Link>
         </CardContent>
       </Card>
     </div>

@@ -8,11 +8,11 @@ export interface AdultDogFood {
   sourceLocale: string;
   checkedAt: string;
   minimumWeightKg?: number;
+  maximumWeightKg?: number;
   feeding: ReadonlyArray<{ weightKg: number; gramsPerDay: number }>;
 }
 
-// Product-specific manufacturer pages, checked 2026-11-15. Compare with the
-// actual package: regional recipes can differ. These are not food rankings.
+// Source and check date are recorded separately for each recipe.
 export const ADULT_DOG_FOODS: readonly AdultDogFood[] = [
   {
     id: "hauhau-kana-riisi-kaura-adult-fi",
@@ -78,6 +78,67 @@ export const ADULT_DOG_FOODS: readonly AdultDogFood[] = [
       [70, 560],
       [80, 620],
       [90, 680],
+    ].map(([weightKg, gramsPerDay]) => ({ weightKg, gramsPerDay })),
+  },
+  {
+    id: "hauhau-kana-riisi-kaura-small-fi",
+    name: "Hau-Hau Champion Kanaa, riisiä ja kauraa, pienille koirille",
+    lifeStage: "adult",
+    nutritionType: "complete",
+    energyKcalPerKg: 3890,
+    maximumWeightKg: 10,
+    sourceUrl:
+      "https://hauhau.fi/products/kanaa-riisia-ja-kauraa-kotimainen-kuivaruoka-pienille-koirille",
+    sourceLocale: "Valmistajan Suomen tuotesivu",
+    checkedAt: "2026-11-28",
+    feeding: [
+      [2, 30],
+      [4, 60],
+      [6, 90],
+      [8, 110],
+      [10, 140],
+    ].map(([weightKg, gramsPerDay]) => ({ weightKg, gramsPerDay })),
+  },
+  {
+    id: "hauhau-lammas-riisi-kaura-adult-fi",
+    name: "Hau-Hau Champion Lammasta, riisiä ja kauraa, aikuisille",
+    lifeStage: "adult",
+    nutritionType: "complete",
+    energyKcalPerKg: 3500,
+    sourceUrl:
+      "https://hauhau.fi/products/lammasta-riisia-ja-kauraa-kotimainen-koiran-kuivaruoka",
+    sourceLocale: "Valmistajan Suomen tuotesivu",
+    checkedAt: "2026-11-28",
+    feeding: [
+      [5, 100],
+      [10, 150],
+      [15, 200],
+      [20, 240],
+      [25, 280],
+      [30, 320],
+      [40, 390],
+      [50, 460],
+      [60, 520],
+      [70, 590],
+      [80, 640],
+    ].map(([weightKg, gramsPerDay]) => ({ weightKg, gramsPerDay })),
+  },
+  {
+    id: "brit-premium-by-nature-adult-s-en",
+    name: "Brit Premium by Nature Adult S, kana",
+    lifeStage: "adult",
+    nutritionType: "complete",
+    energyKcalPerKg: 3820,
+    maximumWeightKg: 10,
+    sourceUrl: "https://brit.pet/en/products/brit-premium-by-nature-adult-s",
+    sourceLocale: "Valmistajan englanninkielinen tuotesivu",
+    checkedAt: "2026-11-28",
+    feeding: [
+      [1, 20],
+      [3, 45],
+      [5, 70],
+      [7, 85],
+      [10, 120],
     ].map(([weightKg, gramsPerDay]) => ({ weightKg, gramsPerDay })),
   },
 ];

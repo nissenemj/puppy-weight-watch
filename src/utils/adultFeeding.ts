@@ -27,6 +27,17 @@ export function parseAdultWeight(value: string): number | null {
     : null;
 }
 
+/** Explain the product's labeled size restriction when the dog is outside it. */
+export function adultFoodWeightError(weight: number, food: AdultDogFood) {
+  if (food.minimumWeightKg && weight < food.minimumWeightKg) {
+    return `Valitse koirallesi tarkoitettu ruoka. Tämä tuote on suurille aikuisille koirille. Taulukko alkaa ${food.minimumWeightKg} kg:sta.`;
+  }
+  if (food.maximumWeightKg && weight > food.maximumWeightKg) {
+    return `Valitse koirallesi tarkoitettu ruoka. Tämä tuote on pienille aikuisille koirille. Taulukko ulottuu ${food.maximumWeightKg} kg:aan.`;
+  }
+  return null;
+}
+
 export function adultFoodAmount(
   weight: number,
   food: AdultDogFood,
@@ -43,10 +54,8 @@ export function adultFoodAmount(
     throw new Error("Tarkista paino (0,1–150 kg) ja aterioiden määrä.");
   if (!Number.isFinite(food.energyKcalPerKg) || food.energyKcalPerKg <= 0)
     throw new Error("Ruoan ilmoitettu energiasisältö puuttuu.");
-  if (food.minimumWeightKg && weight < food.minimumWeightKg)
-    throw new Error(
-      `Valmistajan tuote on suurille aikuisille koirille. Sen taulukko alkaa ${food.minimumWeightKg} kg:sta. Valitse koirallesi tarkoitettu ruoka.`,
-    );
+  const weightError = adultFoodWeightError(weight, food);
+  if (weightError) throw new Error(weightError);
   if (!Object.prototype.hasOwnProperty.call(ADULT_ACTIVITIES, activity))
     throw new Error("Valitse aktiivisuus.");
   if (method === "manufacturer") {
