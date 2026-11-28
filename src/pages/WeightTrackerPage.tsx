@@ -228,7 +228,7 @@ const WeightTrackerPage = () => {
             title={
               isAdult
                 ? "Aikuisen koiran painonseuranta."
-                : "Pennun kasvu, hetki kerrallaan."
+                : "Painonseuranta."
             }
             description="Tallenna painomittaukset ja seuraa muutosta ajan myötä."
           />

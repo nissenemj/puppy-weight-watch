@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { GuideIllustration } from "@/components/GuideIllustration";
+import guidePhoto from "@/assets/editorial-guide.webp";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import { PageIntro } from "@/components/PageIntro";
@@ -8,72 +8,38 @@ import { PageIntro } from "@/components/PageIntro";
 export default function Guides() {
   const guides = [
     {
-      artwork: "home",
       title: "Pennun tuloon valmistautuminen",
       description:
         "Valmistele koti, sovi perheen arki ja kokoa perustarvikkeet. Tallenna ensimmäinen kuvasivu pentukirjaan.",
       href: "/guides/pennun-hankinnat",
-      badge: "Tarkistuslista",
-      color: "primary",
-      features: [
-        "Kotikierros",
-        "Perheen arki",
-        "Hankintalista",
-        "Ensimmäinen kirjasivu",
-      ],
     },
     {
-      artwork: "feeding",
       title: "Pennun ruokintaopas",
       description: "Ravintoaineet, ruokintarutiinit ja pennun kasvu.",
       href: "/guides/puppy-guide",
-      badge: "Suosittu",
-      color: "primary",
-      features: ["Ruokinta", "Liikunta", "Koulutus", "Terveys"],
     },
     {
-      artwork: "socialization",
       title: "Sosialisaatio-opas",
       description:
         "Opettele sosialisoimaan pentusi turvallisesti ja tehokkaasti",
       href: "/guides/socialization",
-      badge: "Tärkeä",
-      color: "secondary",
-      features: ["Muut koirat", "Ihmiset", "Ympäristöt", "Äänimaisema"],
     },
     {
-      artwork: "safety",
       title: "Turvallisuusopas",
       description:
         "Ruokinnan turvallisuus, yksilöllinen neuvonta ja ajankohtaiset tiedotteet.",
       href: "/guides/safety",
-      badge: "Välttämätön",
-      color: "warning",
-      features: ["Ruokinta", "Eläinlääkärin neuvonta", "Tiedotteet"],
     },
     {
-      artwork: "feeding",
       title: "Ruokintaohjeet",
       description: "Tietoa koiranpennun ruokinnasta ja ruokamääristä",
       href: "/guides/feeding",
-      badge: "Päivitetty",
-      color: "success",
-      features: ["Ruokamäärät", "Ruokinta-ajat", "Ruokavalio", "Herkut"],
     },
     {
-      artwork: "relaxation",
       title: "Rentoutusprotokolla",
       description:
         "Karen Overallin 15 päivän ohjelma koiran rauhoittamiseen ja impulssikontrolliin",
       href: "/guides/relaxation-protocol",
-      badge: "Uusi",
-      color: "primary",
-      features: [
-        "Fysiologinen rentoutus",
-        "Impulssikontrolli",
-        "Reaktiivisuus",
-        "15 päivän ohjelma",
-      ],
     },
   ] as const;
 
@@ -85,36 +51,53 @@ export default function Guides() {
         description="Pennun hankinnat, ruokinta, sosiaalistaminen, turvallisuus ja yhteisten taitojen harjoittelu. Valitse aihe ja tutustu oppaaseen."
       />
       <PageIntro
-        title="Pienet askeleet arkeen."
+        title="Oppaat pennun arkeen."
         description="Hankinnat, ensimmäiset yhteiset viikot ja uudet taidot. Löydä teille ajankohtainen opas."
       />
-      <section aria-label="Kaikki pentuoppaat" className="site-guide-links">
-        {guides.map(({ artwork, title, description, href, features }) => (
-          <article className="site-guide-link" key={href}>
-            <GuideIllustration
-              artwork={artwork}
-              decorative
-              caption={false}
-              sizes="(min-width: 1280px) 544px, (min-width: 768px) calc((100vw - 96px) / 2), calc(100vw - 40px)"
-            />
-            <div>
-              <h2>{title}</h2>
-              <p>{description}</p>
-              <small>{features.join(" · ")}</small>
-              <Link
-                to={href}
-                className="site-link"
-                aria-label={`Avaa opas: ${title}`}
-              >
-                Avaa opas <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          </article>
-        ))}
+      <section
+        className="editorial-featured-guide"
+        aria-labelledby="featured-guide"
+      >
+        <img
+          src={guidePhoto}
+          width={1000}
+          height={750}
+          alt="Pentu nuuhkii päivänkakkaroita."
+          decoding="async"
+          fetchPriority="high"
+        />
+        <div>
+          <h2 id="featured-guide">Pennun ensimmäiset viikot.</h2>
+          <p>
+            Opas kotiutumiseen, ruokintaan ja pennun ensimmäisiin kokemuksiin.
+          </p>
+          <Link to="/guides/puppy-guide" className="site-link">
+            Lue opas
+          </Link>
+        </div>
       </section>
-      <p className="guide-index-caption">
-        Oppaiden kuvat on luotu tekoälyllä kuvitukseksi.
-      </p>
+      <section
+        aria-label="Kaikki pentuoppaat"
+        className="site-guide-links editorial-guide-links"
+      >
+        {guides
+          .filter(({ href }) => href !== "/guides/puppy-guide")
+          .map(({ title, description, href }) => (
+            <article className="site-guide-link" key={href}>
+              <div>
+                <h2>{title}</h2>
+                <p>{description}</p>
+                <Link
+                  to={href}
+                  className="site-link"
+                  aria-label={`Avaa opas: ${title}`}
+                >
+                  Avaa opas <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          ))}
+      </section>
       <Footer />
     </div>
   );

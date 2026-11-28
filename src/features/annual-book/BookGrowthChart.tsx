@@ -31,9 +31,11 @@ export function BookWeightTable({
 export function BookGrowthChart({
   weights,
   title = "Kasvukäyrä omista painomittauksista",
+  emphasizeLatest = false,
 }: {
   weights: AnnualBook["weights"];
   title?: string;
+  emphasizeLatest?: boolean;
 }) {
   const id = useId();
   const svg = useRef<SVGSVGElement>(null);
@@ -132,8 +134,18 @@ export function BookGrowthChart({
               key={index}
               cx={point.x}
               cy={point.y}
-              r={points.length > 60 ? 2 : 4}
-              className="annual-chart-point"
+              r={
+                emphasizeLatest && index === points.length - 1
+                  ? 6
+                  : points.length > 60
+                    ? 2
+                    : 4
+              }
+              className={
+                emphasizeLatest && index === points.length - 1
+                  ? "annual-chart-point annual-chart-point-latest"
+                  : "annual-chart-point"
+              }
             />
           ))}
         </g>
