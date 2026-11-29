@@ -76,7 +76,7 @@ const topics = [
 
 export default function ReadingGuide() {
   return (
-    <div className="site-page">
+    <div className="site-page site-guides editorial-reading">
       <Link to="/guides" className="site-link mb-2">
         <ArrowLeft size={16} aria-hidden="true" /> Tietopankki
       </Link>
@@ -84,7 +84,7 @@ export default function ReadingGuide() {
       {topics.map(({ id, title, articles }) => (
         <section key={id} className="site-guide-section !py-6" aria-labelledby={id}>
           <h2 id={id}>{title}</h2>
-          <ul className="site-guide-links" role="list">
+          <ul className="site-guide-links editorial-guide-links" role="list">
             {articles.map(({ title, description, source, url }) => (
               <li className="site-guide-link" key={url}>
                 <article className="min-w-0">
