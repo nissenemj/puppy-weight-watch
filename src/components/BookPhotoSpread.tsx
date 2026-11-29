@@ -1,24 +1,31 @@
-import sandPhoto from "@/assets/editorial-sand.webp";
+import { sandMemory, type BookPhotoMemory } from "@/features/annual-book/exampleSpreads";
 
-export function BookPhotoSpread({ animated = false }: { animated?: boolean }) {
+export function BookPhotoSpread({
+  animated = false,
+  memory = sandMemory,
+}: {
+  animated?: boolean;
+  memory?: BookPhotoMemory;
+}) {
   return (
     <figure
       className={`editorial-spread${animated ? " editorial-spread-animated" : ""}`}
     >
       <div className="editorial-print">
         <img
-          src={sandPhoto}
-          width={640}
-          height={853}
-          alt="Pentu seisoo hiekalla kieli ulkona ja hiekkaa kuonossaan."
+          src={memory.src}
+          width={memory.width}
+          height={memory.height}
+          alt={memory.alt}
+          style={{ objectPosition: memory.position }}
           loading="lazy"
           decoding="async"
         />
       </div>
       <figcaption>
-        <span>Ulkoilu</span>
-        <strong>Hiekkaa kuonossa.</strong>
-        <p>Kieli ulkona ja tassut keskellä hiekkakasaa.</p>
+        <span>{memory.category}</span>
+        <strong>{memory.title}</strong>
+        <p>{memory.caption}</p>
       </figcaption>
     </figure>
   );

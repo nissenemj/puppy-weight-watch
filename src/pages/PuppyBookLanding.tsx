@@ -3,8 +3,8 @@ import { ArrowRight, Camera, ChartNoAxesCombined, PenLine } from "lucide-react";
 import SEO from "@/components/SEO";
 import { BookCoverTrial } from "@/features/annual-book/BookCoverTrial";
 import { BookJourney } from "@/features/annual-book/BookJourney";
+import { BookSpreadPicker } from "@/features/annual-book/BookSpreadPicker";
 import { MobileOptimizedLayout } from "@/components/MobileOptimizedLayout";
-import { BookPhotoSpread } from "@/components/BookPhotoSpread";
 import puppyGrass from "@/assets/editorial-book-hero.webp";
 import shoreIllustration from "@/assets/puppy-journal-shore.webp";
 import "@/styles/puppy-journal.css";
@@ -64,7 +64,10 @@ export default function PuppyBookLanding() {
               pentukirjaan ja kokoa niistä kirja, johon haluat palata.
             </p>
             <div className="book-landing-actions">
-              <Link to="/puppy-book" className="journal-button">
+              <a href="#kokeile-kantta" className="journal-button">
+                Tee ensimmäinen sivu <ArrowRight size={18} aria-hidden="true" />
+              </a>
+              <Link to="/puppy-book" className="book-landing-text-link">
                 Aloita oma kirja <ArrowRight size={18} aria-hidden="true" />
               </Link>
               <Link to="/muistokirja" className="book-landing-text-link">
@@ -73,11 +76,8 @@ export default function PuppyBookLanding() {
               </Link>
             </div>
             <p className="book-landing-free">
-              Maksuton pentukirja. Omat kuvat ja tarinat.
+              Ensimmäistä sivua voi kokeilla ilman kirjautumista.
             </p>
-            <a href="#kokeile-kantta" className="book-landing-text-link">
-              Kokeile kirjasivua ilman kirjautumista
-            </a>
           </div>
           <figure className="book-landing-product">
             <img
@@ -95,7 +95,6 @@ export default function PuppyBookLanding() {
           className="book-landing-story"
           aria-labelledby="book-story-title"
         >
-          <BookPhotoSpread animated />
           <div className="book-landing-story-copy">
             <h2 id="book-story-title">Kuvasta kirjan sivuksi.</h2>
             <div className="book-landing-stories">
@@ -110,6 +109,7 @@ export default function PuppyBookLanding() {
               ))}
             </div>
           </div>
+          <BookSpreadPicker />
         </section>
 
         <BookCoverTrial />
