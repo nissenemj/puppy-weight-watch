@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
-import { Menu, PawPrint, Scale, Calculator, Book, Info, Home, LogOut, PlusCircle, Dog, ChevronDown, Check, Cloud, Images } from 'lucide-react';
+import { Menu, PawPrint, Scale, Calculator, Book, BookOpen, Home, LogOut, PlusCircle, Dog, ChevronDown, Check, Cloud, Images } from 'lucide-react';
 import { BottomNavigation } from './BottomNavigation';
 import { useUser } from '@/contexts/UserContext';
 import { useDog } from '@/contexts/DogContext';
@@ -44,9 +44,9 @@ const primaryLinks: PrimaryLink[] = [
   },
   {
     href: '/guides',
-    title: 'Tietopankki',
+    title: 'Oppaat',
     description: 'Oppaat, artikkelit ja vinkit',
-    icon: Info,
+    icon: BookOpen,
   },
 ];
 
@@ -395,12 +395,7 @@ const NavigationWithRouter: React.FC = () => {
         </nav>
       </header>
 
-      {/* Bottom Navigation for Mobile */}
-      <BottomNavigation bookPath={bookPath} onMenuClick={(event) => {
-        mobileMenuOpener.current = event.currentTarget;
-        setIsMobileOpen(true);
-      }} />
-
+      <BottomNavigation bookPath={bookPath} />
     </>
   );
 };

@@ -201,13 +201,13 @@ test.describe("Navigointi ja näppäimistö", () => {
     await expect(page.locator("main h1")).toContainText("Ruokamäärät");
   });
 
-  test("alapalkista avatun valikon fokus palaa alapalkkiin", async ({
+  test("yläpalkista avatun valikon fokus palaa avaajaan", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await openPage(page, "/login");
     const opener = page
-      .getByRole("navigation", { name: "Alapalkin navigaatio", exact: true })
+      .getByRole("navigation", { name: "Päänavigaatio", exact: true })
       .getByRole("button", { name: "Avaa valikko", exact: true });
     await opener.click();
     await expect(page.getByRole("dialog")).toBeVisible();

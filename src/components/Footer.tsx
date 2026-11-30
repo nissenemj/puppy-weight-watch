@@ -14,7 +14,7 @@ const links = [
   { href: "/calculator", label: "Ruokalaskuri" },
   { href: "/puppy-book-landing", label: "Pentukirja" },
   { href: "/satukuvat", label: "Satukuvat" },
-  { href: "/guides", label: "Tietopankki" },
+  { href: "/guides", label: "Oppaat" },
   { href: "/guides/safety", label: "Turvallisuusohjeet" },
   { href: "/privacy", label: "Tietosuoja" },
   { href: "/terms", label: "Käyttöehdot" },

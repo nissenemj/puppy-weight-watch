@@ -1,6 +1,6 @@
-import React, { useMemo, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Scale, Book, Calculator, Menu, type LucideIcon } from 'lucide-react';
+import { Home, Scale, Book, Calculator, BookOpen, type LucideIcon } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { trackTabChanged } from '@/utils/analytics';
@@ -27,54 +27,41 @@ const navItems: NavItem[] = [
     ariaLabel: 'Siirry painonseurantaan',
   },
   {
+    href: '/calculator',
+    label: 'Laskuri',
+    icon: Calculator,
+    ariaLabel: 'Siirry ruokalaskuriin',
+  },
+  {
     href: '/puppy-book',
     label: 'Kirja',
     icon: Book,
     ariaLabel: 'Siirry pentukirjaan',
   },
   {
-    href: '/calculator',
-    label: 'Laskuri',
-    icon: Calculator,
-    ariaLabel: 'Siirry ruokalaskuriin',
+    href: '/guides',
+    label: 'Oppaat',
+    icon: BookOpen,
+    ariaLabel: 'Siirry oppaisiin',
   },
 ];
 
 interface BottomNavigationProps {
   bookPath: '/puppy-book' | '/puppy-book-landing';
-  onMenuClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   badges?: Record<string, number | string>;
 }
 
-export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, onMenuClick, badges = {} }) => {
+export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, badges = {} }) => {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [mounted, setMounted] = useState(false);
-  const [previousTab, setPreviousTab] = useState<string | undefined>(undefined);
+  const [previousTab, setPreviousTab] = useState<string>();
 
-  const isActive = useMemo(
-    () => (path: string) => {
-      if (path === '/') {
-        return location.pathname === '/';
-      }
-      if (path === '/puppy-book' && location.pathname === '/puppy-book-landing') return true;
-      return location.pathname === path || location.pathname.startsWith(`${path}/`);
-    },
-    [location.pathname],
-  );
+  const isActive = (path: string) => {
+    if (path === '/puppy-book' && location.pathname === '/puppy-book-landing') return true;
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
+  };
 
-  // Update active index for indicator animation
-  useEffect(() => {
-    setMounted(true);
-    const index = navItems.findIndex((item) => isActive(item.href));
-    if (index !== -1) {
-      setActiveIndex(index);
-    }
-  }, [location.pathname, isActive]);
-
-  // Haptic feedback on tab change
-  const handleTabClick = (tabLabel: string, tabHref: string) => (e: React.MouseEvent) => {
+  const handleTabClick = (tabLabel: string) => {
     if ('vibrate' in navigator) {
       navigator.vibrate(10);
     }
@@ -84,40 +71,14 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, on
     setPreviousTab(tabLabel);
   };
 
-  const indicatorWidth = 100 / 5; // 5 items total (4 nav items + 1 menu button)
-  const indicatorOffset = activeIndex * indicatorWidth;
-
   return (
     <nav
       className="fixed bottom-0 left-0 right-0 z-50 border-t border-stone-200/50 bg-white/95 backdrop-blur-xl md:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label="Alapalkin navigaatio"
     >
-      {/* Active indicator pill - more visible than thin line */}
-      {mounted && (
-        <motion.div
-          className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none"
-          style={{ paddingLeft: `${indicatorOffset}%` }}
-        >
-          <motion.div
-            className="h-1 w-10 rounded-full bg-terracotta-500 shadow-sm"
-            layoutId={reduceMotion ? undefined : 'bottomNavIndicator'}
-            initial={false}
-            animate={{ opacity: 1 }}
-            transition={{
-              type: "spring",
-              stiffness: 380,
-              damping: 30
-            }}
-            style={{
-              marginLeft: `calc(${indicatorWidth / 2}% - 20px)`
-            }}
-          />
-        </motion.div>
-      )}
-
       <div className="grid grid-cols-5 items-center">
-        {navItems.map((item, index) => {
+        {navItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.href);
           const badge = badges[item.href];
@@ -127,9 +88,9 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, on
             <Link
               key={item.href}
               to={href}
-              onClick={handleTabClick(item.label, href)}
+              onClick={() => handleTabClick(item.label)}
               className={cn(
-                'relative flex min-h-[56px] touch-target flex-col items-center justify-center gap-1 px-3 py-2 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2 active:bg-stone-100 active:scale-95',
+                'relative flex min-h-[56px] touch-target flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2 active:bg-stone-100 active:scale-95',
                 active
                   ? 'text-terracotta-600'
                   : 'text-stone-600 hover:text-terracotta-500',
@@ -137,6 +98,13 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, on
               aria-label={item.ariaLabel}
               aria-current={active ? 'page' : undefined}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  data-active-indicator
+                  className="pointer-events-none absolute left-1/2 top-0 h-1 w-10 -translate-x-1/2 rounded-full bg-terracotta-500"
+                />
+              )}
               <div className="relative">
                 <motion.div
                   animate={{
@@ -184,17 +152,6 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, on
             </Link>
           );
         })}
-        <button
-          onClick={(e) => {
-            handleTabClick('Valikko', '/menu')(e);
-            onMenuClick?.(e);
-          }}
-          className="flex min-h-[56px] touch-target flex-col items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-stone-600 transition-all duration-150 hover:text-terracotta-500 active:bg-stone-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2"
-          aria-label="Avaa valikko"
-        >
-          <Menu className="h-5 w-5" aria-hidden={true} />
-          <span>Valikko</span>
-        </button>
       </div>
     </nav>
   );

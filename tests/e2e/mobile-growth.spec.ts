@@ -75,7 +75,7 @@ test("consent gates both GA4 milestones and the food result takes a mobile visit
   const weight = entry.getByLabel("Paino (kg)");
   await weight.fill("4,2");
   await entry.getByRole("button", { name: "Lisää paino" }).click();
-  await expect(entry.getByRole("status")).toContainText("4,2 kg lisätty");
+  await expect(entry.getByRole("status")).toContainText("4,2 kg tallennettu tähän selaimeen");
   const achievements = page.locator("details").filter({ hasText: "Näytä seurannan saavutukset" });
   await expect(achievements).toHaveCount(1);
   await expect(achievements).not.toHaveAttribute("open", "");
@@ -88,7 +88,7 @@ test("consent gates both GA4 milestones and the food result takes a mobile visit
 
   await weight.fill("4,3");
   await entry.getByRole("button", { name: "Lisää paino" }).click();
-  await expect(entry.getByRole("status")).toContainText("4,3 kg lisätty");
+  await expect(entry.getByRole("status")).toContainText("4,3 kg tallennettu tähän selaimeen");
   expect(await completionEvents(page)).toEqual(expected);
 
   await page.getByRole("link", { name: "Evästeet", exact: true }).click();

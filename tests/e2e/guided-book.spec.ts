@@ -360,7 +360,7 @@ for (const width of [320, 768, 1024, 1440]) {
       if (process.env.SCRAPBOOK_OUTPUT) {
         await page
           .getByRole("link", {
-            name: "Kokeile kirjasivua ilman kirjautumista",
+            name: "Tee ensimmäinen sivu",
             exact: true,
           })
           .click();

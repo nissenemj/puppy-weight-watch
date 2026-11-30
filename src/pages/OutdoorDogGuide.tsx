@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -12,9 +12,17 @@ import {
   Trees,
   Wind,
 } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/AffiliateLinks";
 import { ADTRACTION_LINKS } from "@/features/affiliate/links";
 import { PartioaittaBanner } from "@/features/affiliate/PartioaittaBanner";
@@ -65,6 +73,7 @@ function StoryScene({
   return (
     <motion.section
       id={`retki-${scene.id}`}
+      tabIndex={-1}
       className="retki-scene"
       style={{ "--scene-accent": scene.accent } as CSSProperties}
       initial={reducedMotion ? false : { opacity: 0, y: 28 }}
@@ -85,14 +94,18 @@ function StoryScene({
   );
 }
 
-function RetkiStage({ scene }: { scene: RetkiScene }) {
+function RetkiStage({ scene, id, onSelect }: {
+  scene: RetkiScene;
+  id?: string;
+  onSelect?: (event: MouseEvent<HTMLAnchorElement>, id: SceneId) => void;
+}) {
   const reducedMotion = useReducedMotion();
   const StageIcon = scene.icon;
   const activeIndex = retkiScenes.indexOf(scene);
   const [x, y] = scene.mapPoint;
 
   return (
-    <aside id="retkikartta" className="retki-stage" aria-label="Retken eteneminen">
+    <aside id={id} className="retki-stage" aria-label="Retken eteneminen">
       <div className="retki-stage-topline">
         <span>Retkikartta</span>
         <span aria-hidden="true">{scene.number} / {retkiScenes.length}</span>
@@ -142,6 +155,7 @@ function RetkiStage({ scene }: { scene: RetkiScene }) {
             >
               <a
                 href={`#retki-${step.id}`}
+                onClick={onSelect && ((event) => onSelect(event, step.id))}
                 aria-label={`${step.number}: ${step.label}`}
                 aria-current={step.id === scene.id ? "step" : undefined}
                 title={step.label}
@@ -221,8 +235,12 @@ const mapTrail = [
 
 export default function OutdoorDogGuide() {
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
   const [activeScene, setActiveScene] = useState<SceneId>("alku");
+  const [mapOpen, setMapOpen] = useState(false);
+  const selectedStop = useRef<SceneId | null>(null);
+  const mapTrigger = useRef<HTMLButtonElement>(null);
   const active = retkiScenes.find((scene) => scene.id === activeScene) ?? retkiScenes[0];
 
   useEffect(() => {
@@ -257,6 +275,29 @@ export default function OutdoorDogGuide() {
     };
   }, []);
 
+  function selectStop(event: MouseEvent<HTMLAnchorElement>, id: SceneId) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    selectedStop.current = id;
+    setMapOpen(false);
+  }
+
+  function focusSelectedStop(event: Event) {
+    event.preventDefault();
+    const id = selectedStop.current;
+    selectedStop.current = null;
+    if (!id) {
+      mapTrigger.current?.focus({ preventScroll: true });
+      return;
+    }
+    const target = document.getElementById(`retki-${id}`);
+    if (!target) return;
+
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
+    if (hash !== `#${target.id}`) navigate(`#${target.id}`, { preventScrollReset: true });
+  }
+
   return (
     <article className="site-page retki-page">
       <SEO
@@ -267,9 +308,9 @@ export default function OutdoorDogGuide() {
       />
       <div className="retki-back-row">
         <Link to="/guides" className="site-link">
-          <ArrowLeft size={16} aria-hidden="true" /> Takaisin tietopankkiin
+          <ArrowLeft size={16} aria-hidden="true" /> Takaisin oppaisiin
         </Link>
-        <span className="retki-route-label">Tietopankki / Ulkoilu</span>
+        <span className="retki-route-label">Oppaat / Ulkoilu</span>
       </div>
       <AdtractionPreferences compact />
       <header className="retki-hero">
@@ -315,8 +356,28 @@ export default function OutdoorDogGuide() {
       </div>
 
       <div className="retki-story-layout">
-        <RetkiStage scene={active} />
+        <RetkiStage scene={active} id="retkikartta" />
         <div className="retki-story">
+          <div className="retki-mobile-map">
+            <Dialog open={mapOpen} onOpenChange={setMapOpen}>
+              <DialogTrigger asChild>
+                <Button ref={mapTrigger} type="button" className="editorial-primary rounded-full shadow-md">
+                  <Map size={17} aria-hidden="true" />
+                  Etapit {retkiScenes.indexOf(active) + 1}/{retkiScenes.length}
+                </Button>
+              </DialogTrigger>
+              <DialogContent
+                className="w-[calc(100%-1rem)] max-w-[26rem] rounded-xl p-4"
+                onCloseAutoFocus={focusSelectedStop}
+              >
+                <DialogHeader className="pr-10 text-left">
+                  <DialogTitle>Retken etapit</DialogTitle>
+                  <DialogDescription>Valitse kartalta etappi.</DialogDescription>
+                </DialogHeader>
+                <RetkiStage scene={active} onSelect={selectStop} />
+              </DialogContent>
+            </Dialog>
+          </div>
           <StoryScene scene={retkiScenes[0]}>
             <p>
               Valitse reitti, jolta voi tarvittaessa kääntyä takaisin. Pennulle

@@ -321,7 +321,7 @@ export default function AnnualBookBuilder({
           <h2 id="annual-builder-title">Teidän näköinen pentuvuosi.</h2>
           <p>
             Valitse kansi ja lempihetket. Päivät ovat valmiina. Lopuksi
-            esikatsele ja tallenna PDF.
+            esikatsele kirjaa ja tulosta tai tallenna se PDF-tiedostona.
           </p>
         </div>
       </header>
@@ -370,7 +370,7 @@ export default function AnnualBookBuilder({
                   )
                 }
               >
-                3. Esikatsele ja tallenna PDF
+                3. Esikatsele, tulosta tai tallenna PDF
               </button>
             </nav>
           )}

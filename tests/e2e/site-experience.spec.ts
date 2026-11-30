@@ -233,6 +233,64 @@ test("the Retki story exposes its stages and respects reduced motion", async ({
   }
 });
 
+test("home shortcuts open preparation, the book trial and the weighing form", async ({ page }) => {
+  await sourceFixtures(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Valmistaudu pennun tuloon" }).click();
+  await expect(page).toHaveURL(/\/guides\/pennun-hankinnat$/);
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Tee ensimmäinen kirjasivu" }).click();
+  await expect(page).toHaveURL(/\/puppy-book-landing#kokeile-kantta$/);
+  await expect(page.locator("#kokeile-kantta")).toBeFocused();
+  await expect(page.locator("#kokeile-kantta")).toBeInViewport();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Kirjaa paino" }).click();
+  await expect(page.locator("#uusi-punnitus")).toBeInViewport();
+});
+
+test("mobile navigation marks the active link and opens guides", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sourceFixtures(page);
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Alapalkin navigaatio" });
+  await expect(nav.getByRole("link")).toHaveText(["Koti", "Paino", "Laskuri", "Kirja", "Oppaat"]);
+  await expect(nav.getByRole("link", { name: "Siirry etusivulle" }).locator("[data-active-indicator]")).toHaveCount(1);
+
+  const guides = nav.getByRole("link", { name: "Siirry oppaisiin" });
+  await guides.click();
+  await page.getByRole("link", { name: "Avaa opas: Retki koiran kanssa" }).click();
+  await expect(page).toHaveURL(/\/guides\/retki$/);
+  await expect(guides).toHaveAttribute("aria-current", "page");
+  await expect(guides.locator("[data-active-indicator]")).toHaveCount(1);
+});
+
+test("mobile Retki map opens at the current stage and navigates to another", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await sourceFixtures(page);
+  await page.goto("/guides/retki#retki-polku");
+  const opener = page.getByRole("button", { name: "Etapit 3/4" });
+  await expect(opener).toBeInViewport();
+  await opener.focus();
+  const scrollY = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press("Enter");
+  const map = page.getByRole("dialog", { name: "Retken etapit" });
+  await expect(map.getByRole("link", { name: "03: Polulla" })).toHaveAttribute("aria-current", "step");
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
+
+  await opener.click();
+  await map.getByRole("link", { name: "02: Reppu mukaan" }).click();
+  await expect(map).toBeHidden();
+  await expect(page).toHaveURL(/#retki-reppu$/);
+  await expect(page.locator("#retki-reppu")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Etapit 2/4" })).toBeInViewport();
+});
+
 for (const width of [320, 768, 1024, 1440]) {
   for (const [route, screenshotName] of [
     ["/", "etusivu"],
@@ -693,7 +751,7 @@ test.describe("UX: the first measurement has a useful outcome", () => {
         page
           .getByRole("form", { name: "Uusi painomittaus" })
           .getByRole("status"),
-      ).toContainText("lisätty");
+      ).toContainText("tallennettu tähän selaimeen");
       await expect(
         page.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" }),
       ).toBeVisible();
