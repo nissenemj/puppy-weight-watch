@@ -6,6 +6,25 @@ const previewTag = process.env.VITE_GA4_PREVIEW_ID;
 const googleTag = "https://www.googletagmanager.com/gtag/js?*";
 const canonical = "https://www.pentulaskuri.com";
 
+test("public pages do not request advertising before or after the analytics choice", async ({ page }) => {
+  const adRequests: string[] = [];
+  await page.route(/https:\/\/[^/]*(?:googlesyndication\.com|doubleclick\.net)\//, (route) => {
+    adRequests.push(route.request().url());
+    return route.abort();
+  });
+  await page.route(googleTag, (route) => route.fulfill({ contentType: "application/javascript", body: "" }));
+  await page.goto("/");
+  await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Jatka ilman analytiikkaa" }).click();
+  await page.goto("/calculator");
+  await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(0);
+  await page.goto("/cookies");
+  await page.getByRole("button", { name: "Salli analytiikka", exact: true }).click();
+  await page.goto("/weight-tracker");
+  await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
+  expect(adRequests).toEqual([]);
+});
+
 async function calculatePuppyPortion(page: Page) {
   await page.getByLabel("Käytössä oleva penturuoka").selectOption("hau-hau-puppy");
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("20");
@@ -57,6 +76,9 @@ test("consent gates both GA4 milestones and the food result takes a mobile visit
   await weight.fill("4,2");
   await entry.getByRole("button", { name: "Lisää paino" }).click();
   await expect(entry.getByRole("status")).toContainText("4,2 kg lisätty");
+  const achievements = page.locator("details").filter({ hasText: "Näytä seurannan saavutukset" });
+  await expect(achievements).toHaveCount(1);
+  await expect(achievements).not.toHaveAttribute("open", "");
   const firstWeightEvent = ["event", "first_weight_saved", {
     life_stage: "puppy", storage_type: "browser",
     send_to: previewTag, page_location: canonical + "/weight-tracker", page_referrer: "",

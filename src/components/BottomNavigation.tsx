@@ -41,11 +41,12 @@ const navItems: NavItem[] = [
 ];
 
 interface BottomNavigationProps {
+  bookPath: '/puppy-book' | '/puppy-book-landing';
   onMenuClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   badges?: Record<string, number | string>;
 }
 
-export const BottomNavigation: React.FC<BottomNavigationProps> = ({ onMenuClick, badges = {} }) => {
+export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, onMenuClick, badges = {} }) => {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -57,6 +58,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ onMenuClick,
       if (path === '/') {
         return location.pathname === '/';
       }
+      if (path === '/puppy-book' && location.pathname === '/puppy-book-landing') return true;
       return location.pathname === path || location.pathname.startsWith(`${path}/`);
     },
     [location.pathname],
@@ -119,12 +121,13 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ onMenuClick,
           const Icon = item.icon;
           const active = isActive(item.href);
           const badge = badges[item.href];
+          const href = item.href === '/puppy-book' ? bookPath : item.href;
 
           return (
             <Link
               key={item.href}
-              to={item.href}
-              onClick={handleTabClick(item.label, item.href)}
+              to={href}
+              onClick={handleTabClick(item.label, href)}
               className={cn(
                 'relative flex min-h-[56px] touch-target flex-col items-center justify-center gap-1 px-3 py-2 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2 active:bg-stone-100 active:scale-95',
                 active

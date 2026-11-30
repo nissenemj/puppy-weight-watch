@@ -29,11 +29,15 @@ export function parseAdultWeight(value: string): number | null {
 
 /** Explain the product's labeled size restriction when the dog is outside it. */
 export function adultFoodWeightError(weight: number, food: AdultDogFood) {
-  if (food.minimumWeightKg && weight < food.minimumWeightKg) {
-    return `Valitse koirallesi tarkoitettu ruoka. Tämä tuote on suurille aikuisille koirille. Taulukko alkaa ${food.minimumWeightKg} kg:sta.`;
+  const { minimumWeightKg: min, maximumWeightKg: max } = food;
+  if (min && max && (weight < min || weight > max)) {
+    return `Valitse koirallesi sopiva ruoka. Tämä tuote on tarkoitettu ${min}–${max} kg painaville koirille.`;
   }
-  if (food.maximumWeightKg && weight > food.maximumWeightKg) {
-    return `Valitse koirallesi tarkoitettu ruoka. Tämä tuote on pienille aikuisille koirille. Taulukko ulottuu ${food.maximumWeightKg} kg:aan.`;
+  if (min && weight < min) {
+    return `Valitse koirallesi sopiva ruoka. Tämä tuote on tarkoitettu vähintään ${min} kg painaville koirille.`;
+  }
+  if (max && weight > max) {
+    return `Valitse koirallesi sopiva ruoka. Tämä tuote on tarkoitettu enintään ${max} kg painaville koirille.`;
   }
   return null;
 }

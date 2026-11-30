@@ -9,6 +9,7 @@ export interface PuppyDogFood {
   sourceLocale: string;
   checkedAt: string;
   ages: readonly string[];
+  transition?: { age: string; food: string };
   rows: readonly FeedingRow[];
 }
 
@@ -177,6 +178,72 @@ export const PUPPY_DOG_FOODS: readonly PuppyDogFood[] = [
       { weightKg: "70", gramsPerDay: [350, 550, 580, 570, 570, 540] },
       { weightKg: "80", gramsPerDay: [400, 610, 640, 640, 620, 600] },
       { weightKg: "yli 90", gramsPerDay: [410, 670, 690, 690, 680, 650] },
+    ],
+  },
+  {
+    id: "royal-canin-x-small-puppy-fi",
+    name: "Royal Canin X-Small Puppy, kuivaruoka",
+    energyKcalPerKg: 4054,
+    sourceUrl: "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---x-small-1002",
+    sourceLocale: "Valmistajan Suomen tuotesivu",
+    checkedAt: "2026-11-30",
+    ages: ["2","3","4","5","6","7","8","9","10","11"],
+    transition: { age: "11", food: "X-Small Adult" },
+    rows: [
+      { weightKg: "1", gramsPerDay: [29,32,33,33,29,24,24,23,23,null] },
+      { weightKg: "1,5", gramsPerDay: [39,44,45,44,38,32,32,31,31,null] },
+      { weightKg: "2", gramsPerDay: [49,55,56,56,48,40,40,39,39,null] },
+      { weightKg: "2,5", gramsPerDay: [57,63,66,66,57,48,47,47,46,null] },
+      { weightKg: "3", gramsPerDay: [64,72,75,76,69,62,54,54,53,null] },
+      { weightKg: "3,5", gramsPerDay: [71,80,84,84,77,69,61,60,60,null] },
+      { weightKg: "4", gramsPerDay: [79,89,93,93,85,76,67,67,66,null] },
+    ],
+  },
+  {
+    id: "royal-canin-giant-puppy-fi",
+    name: "Royal Canin Giant Puppy, kuivaruoka",
+    energyKcalPerKg: 3812,
+    sourceUrl: "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---giant-3030",
+    sourceLocale: "Valmistajan Suomen tuotesivu",
+    checkedAt: "2026-11-30",
+    ages: ["2","3","4","5","6","7","8","9"],
+    transition: { age: "9", food: "Giant Junior" },
+    rows: [
+      { weightKg: "45", gramsPerDay: [311,409,452,537,611,613,609,null] },
+      { weightKg: "50", gramsPerDay: [365,454,495,584,662,664,662,null] },
+      { weightKg: "55", gramsPerDay: [382,482,528,623,709,713,712,null] },
+      { weightKg: "60", gramsPerDay: [397,508,560,662,754,761,760,null] },
+      { weightKg: "65", gramsPerDay: [410,539,594,703,800,808,807,null] },
+      { weightKg: "70", gramsPerDay: [420,555,619,737,840,852,854,null] },
+      { weightKg: "75", gramsPerDay: [442,584,651,776,885,898,900,null] },
+      { weightKg: "80", gramsPerDay: [449,604,672,810,923,940,944,null] },
+      { weightKg: "85", gramsPerDay: [470,632,703,848,966,984,988,null] },
+      { weightKg: "90", gramsPerDay: [491,660,734,885,1008,1027,1031,null] },
+      { weightKg: "95", gramsPerDay: [511,688,765,922,1050,1069,1074,null] },
+      { weightKg: "100", gramsPerDay: [531,714,795,958,1091,1111,1116,null] },
+    ],
+  },
+  {
+    id: "royal-canin-maxi-puppy-fi",
+    name: "Royal Canin Maxi Puppy, kuivaruoka",
+    sourceUrl: "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---maxi-3006",
+    sourceLocale: "Valmistajan Suomen tuotesivu",
+    checkedAt: "2026-11-30",
+    ages: ["2","3","4","5","6","7","8","9","10","11","12","13","15","16"],
+    transition: { age: "16", food: "Maxi Adult" },
+    rows: [
+      { weightKg: "26", gramsPerDay: [268,331,359,386,410,408,379,353,323,294,292,290,289,null] },
+      { weightKg: "28", gramsPerDay: [273,339,369,402,433,432,402,374,341,310,308,307,306,null] },
+      { weightKg: "30", gramsPerDay: [277,348,379,419,455,456,424,396,360,327,325,324,322,null] },
+      // The 12-month value is pending manufacturer confirmation.
+      { weightKg: "32", gramsPerDay: [282,357,389,435,478,478,445,415,379,344,null,340,338,null] },
+      { weightKg: "34", gramsPerDay: [287,365,400,452,500,501,466,435,397,361,359,356,354,null] },
+      { weightKg: "35", gramsPerDay: [289,370,405,460,511,512,477,445,407,370,367,365,362,null] },
+      { weightKg: "36", gramsPerDay: [292,374,410,468,522,523,490,459,427,400,375,373,369,null] },
+      { weightKg: "38", gramsPerDay: [297,383,420,484,543,544,511,478,445,418,391,389,385,null] },
+      { weightKg: "40", gramsPerDay: [302,391,430,501,564,566,531,497,463,435,407,404,400,null] },
+      { weightKg: "42", gramsPerDay: [306,400,441,517,585,587,582,543,507,464,423,420,416,null] },
+      { weightKg: "44", gramsPerDay: [311,408,451,534,606,608,604,563,526,481,439,436,431,null] },
     ],
   },
 ];

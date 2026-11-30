@@ -36,6 +36,9 @@ describe("valmistajan penturuokataulukko", () => {
     ],
     ["royal-canin-labrador-puppy", "32", "4", "4", "312 g", "78 g / ateria"],
     ["royal-canin-mini-puppy-fi", "2,5", "4", "2", "65 g", "32,5 g / ateria"],
+    ["royal-canin-x-small-puppy-fi", "2,5", "4", "2", "66 g", "33 g / ateria"],
+    ["royal-canin-giant-puppy-fi", "60", "8", "4", "760 g", "190 g / ateria"],
+    ["royal-canin-maxi-puppy-fi", "32", "13", "4", "340 g", "85 g / ateria"],
     [
       "royal-canin-medium-puppy-fi",
       "20",
@@ -72,6 +75,19 @@ describe("valmistajan penturuokataulukko", () => {
       "4",
     );
     expect(result.getByText(/taulukossa ei ole annosta/)).toBeInTheDocument();
+    expect(result.queryByText(/g \/ ateria/)).not.toBeInTheDocument();
+  });
+
+  it("ei käytä Maxi Puppyn tarkistamatonta solua", () => {
+    const result = showPortion("royal-canin-maxi-puppy-fi", "32", "12", "2");
+    expect(result.getByText(/taulukossa ei ole annosta/)).toBeInTheDocument();
+    expect(result.queryByText(/442 g|342 g|g \/ ateria/)).not.toBeInTheDocument();
+  });
+
+  it("näyttää Giant Junioriin siirtymisen ilman annosta", () => {
+    const result = showPortion("royal-canin-giant-puppy-fi", "60", "9", "2");
+    expect(result.getByText("Valmistaja ohjaa vaihtamaan ruokaa")).toBeInTheDocument();
+    expect(result.getByText(/Giant Junior/)).toBeInTheDocument();
     expect(result.queryByText(/g \/ ateria/)).not.toBeInTheDocument();
   });
 

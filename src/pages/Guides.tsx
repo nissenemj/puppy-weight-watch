@@ -14,11 +14,6 @@ export default function Guides() {
       href: "/guides/pennun-hankinnat",
     },
     {
-      title: "Pennun ruokintaopas",
-      description: "Ravintoaineet, ruokintarutiinit ja pennun kasvu.",
-      href: "/guides/puppy-guide",
-    },
-    {
       title: "Sosialisaatio-opas",
       description:
         "Opettele sosialisoimaan pentusi turvallisesti ja tehokkaasti",
@@ -72,9 +67,9 @@ export default function Guides() {
           fetchPriority="high"
         />
         <div>
-          <h2 id="featured-guide">Pennun ensimmäiset viikot.</h2>
+          <h2 id="featured-guide">Pennun ruokintaopas.</h2>
           <p>
-            Opas kotiutumiseen, ruokintaan ja pennun ensimmäisiin kokemuksiin.
+            Ravintoaineet, ruokintarutiinit ja pennun kasvu.
           </p>
           <Link to="/guides/puppy-guide" className="site-link">
             Lue opas
@@ -85,9 +80,7 @@ export default function Guides() {
         aria-label="Kaikki pentuoppaat"
         className="site-guide-links editorial-guide-links"
       >
-        {guides
-          .filter(({ href }) => href !== "/guides/puppy-guide")
-          .map(({ title, description, href }) => {
+        {guides.map(({ title, description, href }) => {
             const linkText = href === "/guides/luettavaa" ? "Avaa lukuvinkit" : "Avaa opas";
 
             return (

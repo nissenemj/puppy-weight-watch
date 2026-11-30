@@ -7,7 +7,7 @@
     "/guides": { "heading": "Oppaat pennun arkeen", "description": "Lue pennun hankinnasta, kotiutumisesta, ruokinnasta, sosiaalistamisesta ja turvallisuudesta." },
     "/guides/luettavaa": { "heading": "Luettavaa koiran arkeen", "description": "Lukuvinkkejä positiivisesta vahvistamisesta, pennun ruokinnasta ja koiran ravitsemuksesta." },
     "/guides/pennun-hankinnat": { "heading": "Pennun hankinnat", "description": "Käy läpi pennun ensimmäisten viikkojen tarvikkeet ja valmistelut ennen kotiintuloa." },
-    "/guides/puppy-guide": { "heading": "Pennun ensimmäiset viikot", "description": "Valmistaudu pennun kotiinpaluuseen ja rakenna arkeen ruokailun, ulkoilun ja levon rutiinit." },
+    "/guides/puppy-guide": { "heading": "Pennun ruokintaopas", "description": "Tutustu pennun ravintoaineisiin, ruokintarutiineihin ja ruokamäärän arviointiin." },
     "/guides/socialization": { "heading": "Pennun sosiaalistaminen", "description": "Tutustuta pentu uusiin asioihin rauhallisesti sen omassa tahdissa." },
     "/guides/safety": { "heading": "Pennun turvallisuus", "description": "Katso pennun turvallisuusohjeet ja seuraa koiranomistajille tarkoitettuja turvallisuustiedotteita." },
     "/guides/feeding": { "heading": "Pennun ruokinta ja annostelutiedot", "description": "Lue, miten ruoan valmistajan annosteluohjeita käytetään pennun ruokinnassa." },
