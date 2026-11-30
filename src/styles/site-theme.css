@@ -207,6 +207,33 @@
 .analytics-preferences-actions {display:flex;flex-wrap:wrap;gap:0.5rem;}
 .analytics-preferences-actions button {min-height:44px;padding:0.5rem 0.75rem;border:1px solid #81929c;border-radius:0.25rem;background:#fff;font-size:0.875rem;color:#233f50;}
 .analytics-preferences-actions button[aria-pressed=true] {background:#233f50;color:#fff;}
+.affiliate-notice {margin-bottom:1.25rem;}
+p.affiliate-notice {font-size:0.875rem;line-height:1.6;}
+.affiliate-notice a {text-decoration:underline;text-underline-offset:3px;}
+.affiliate-food-store {
+  border-top:1px solid var(--editorial-line, #d4dfe4);
+  margin-top:0.75rem;
+  padding-top:0.65rem;
+}
+.affiliate-food-store > span {display:block;font-size:0.875rem;}
+.affiliate-store-link {
+  display:inline-flex;align-items:center;gap:0.5rem;min-height:44px;
+  font-weight:600;text-decoration:underline;text-underline-offset:3px;
+}
+.affiliate-store-link svg {flex:none;}
+.talking-buttons-hero {display:grid;align-items:center;gap:1.25rem;margin-bottom:2rem;}
+.talking-buttons-hero figure {max-width:25rem;margin:0;}
+.talking-buttons-hero img,.talking-buttons-video video {display:block;width:100%;height:auto;border-radius:0.375rem;}
+.talking-buttons-content {max-width:68ch;display:grid;gap:1.75rem;line-height:1.7;}
+.talking-buttons-content h2 {font:400 1.6rem/1.25 Georgia,serif;margin-bottom:0.65rem;}
+.talking-buttons-content ol {list-style:decimal;padding-left:1.5rem;margin:0 0 0.75rem;}
+.talking-buttons-content li + li {margin-top:0.35rem;}
+.talking-buttons-content section {scroll-margin-top:6rem;}
+.talking-buttons-video {max-width:26rem;margin:0;}
+.talking-buttons-video figcaption {margin-top:0.5rem;font-size:0.875rem;color:#53636a;}
+@media(min-width:768px) {
+ .talking-buttons-hero {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2.5rem;}
+}
 @media(max-width:767px) {
  .site-frame :is(.site-food-page,.site-weight-page) .site-page-intro {padding-top:0.5rem;padding-bottom:1rem;}
  .food-result-panel .food-result-total {padding-top:0;}

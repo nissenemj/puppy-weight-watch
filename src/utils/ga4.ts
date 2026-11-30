@@ -1,4 +1,5 @@
 import site from "@/data/sitePages.json";
+import type { ShopPlacement } from "@/features/affiliate/links";
 
 type AnalyticsChoice = "allowed" | "declined";
 type Stage = "puppy" | "adult";
@@ -8,6 +9,7 @@ type EventName =
   | "feeding_calculation_complete"
   | "feeding_product_missing"
   | "feeding_table_row_missing"
+  | "partner_shop_click"
   | "first_weight_saved";
 type GoogleTag = (...command: unknown[]) => void;
 declare global {
@@ -199,5 +201,15 @@ export function trackGa4FirstWeight(
   sendEvent("first_weight_saved", site.origin + "/weight-tracker", {
     life_stage: stage,
     storage_type: storage,
+  });
+}
+
+export function trackGa4ShopClick(placement: ShopPlacement, sponsored: boolean) {
+  const path = placement === "food_result" ? "/calculator" : "/guides/pennun-hankinnat";
+  if (window.location.pathname !== path) return;
+  sendEvent("partner_shop_click", site.origin + path, {
+    placement,
+    retailer: "peten",
+    link_type: sponsored ? "sponsored" : "direct",
   });
 }

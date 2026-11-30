@@ -4,6 +4,7 @@ import { Navigation } from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import { Section, Container } from '@/components/ui/Layout'
 import { trackPageViewed } from '@/utils/analytics'
+import { HAS_ADTRACTION_LINKS } from '@/features/affiliate/links'
 
 const PrivacyPolicy = () => {
   useEffect(() => {
@@ -159,6 +160,14 @@ const PrivacyPolicy = () => {
                   Käytämme välttämättömiä evästeitä palvelun toiminnan varmistamiseksi ja analytiikkaevästeitä palvelun kehittämiseen.
                   Lisätietoja evästeiden käytöstä löydät <a href="/cookies" className="text-[var(--color-primary-600)] hover:underline">evästekäytännöstä</a>.
                 </p>
+                {HAS_ADTRACTION_LINKS && (
+                  <p className="text-body">
+                    Mainoslinkkien avaaminen voi välittää tietoja Adtractionille, jos
+                    olet sallinut mainoslinkkien seurannan. Adtraction yhdistää
+                    klikkauksen ostokseen komission laskemista varten. Voit muuttaa
+                    valintaasi <a href="/cookies">evästeasetuksissa</a>.
+                  </p>
+                )}
               </section>
 
               <section>

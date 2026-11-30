@@ -8,7 +8,6 @@ import { AlertTriangle, Calculator, Weight, Utensils, PawPrint } from 'lucide-re
 import FAQ from '@/components/FAQ';
 import { Navigation } from '@/components/Navigation';
 import InfoCard from '@/components/InfoCard';
-import AdBanner from '@/components/AdBanner';
 import InfoSection from '@/components/InfoSection';
 import InfoBadge from '@/components/InfoBadge';
 import BackToTopButton from '@/components/BackToTopButton';
@@ -46,7 +45,7 @@ const PuppyGuide = () => {
         <Navigation />
         <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-full min-w-0">
 
-          <div className="lg:grid lg:grid-cols-[1fr_160px] lg:gap-8">
+          <div>
             <div className="space-y-8 min-w-0">
               <IllustratedGuideIntro
                 title="Kattava opas pennun ruokintaan"
@@ -349,6 +348,9 @@ const PuppyGuide = () => {
               </section>
 
               {/* Osa 3: Liikunta ja Leikki */}
+              <Link to="/guides/koiran-puhenapit" className="site-link">
+                Lue Ludon puhenapeista
+              </Link>
               <section id="liikunta-leikki">
                 <Card>
                   <CardHeader>
@@ -1086,14 +1088,6 @@ const PuppyGuide = () => {
                 </Card>
               </section>
 
-            </div>
-
-            {/* Sidebar Ad (Desktop Only) */}
-            <div className="hidden lg:block space-y-8 relative">
-              <div className="sticky top-24">
-                <div className="text-xs font-medium text-stone-500 mb-2 text-center uppercase tracking-wider">Mainos</div>
-                <AdBanner variant="skyscraper" />
-              </div>
             </div>
 
           </div>

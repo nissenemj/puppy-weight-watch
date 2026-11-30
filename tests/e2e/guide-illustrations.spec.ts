@@ -195,24 +195,16 @@ test("AVIF loading failure falls back to WebP without hiding the guide", async (
   await expect(page.locator(".guide-illustration-error")).toHaveCount(0);
 });
 
-test("a store card stays usable without external tracking images", async ({
+test("the puppy guide links to the talking buttons guide without a sidebar advert", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await openPage(page, "/guides/puppy-guide");
-  const advert = page.locator("[data-ad-banner]");
-  await advert.scrollIntoViewIfNeeded();
-  await expect(advert).toHaveAccessibleName("Kauppalinkki");
-  const link = advert.getByRole("link", {
-    name: "Muotitassu Tutustu koiratarvikkeisiin Avautuu uuteen välilehteen",
-  });
-  await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute(
-    "href",
-    "https://muotitassu.fi/",
-  );
-  await expect(advert.locator("img")).toHaveCount(0);
-  await expectAccessible(page, "[data-ad-banner]");
+  await expect(page.locator("[data-ad-banner]")).toHaveCount(0);
+  await expect(page.locator('a[href="https://muotitassu.fi/"]')).toHaveCount(0);
+  await page.getByRole("link", { name: "Lue Ludon puhenapeista" }).click();
+  await expect(page.getByRole("heading", { name: "Ludon puhenapit", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: /PLOS ONE/ })).toBeVisible();
 });
 
 test("a failed illustration can be retried with the keyboard on mobile", async ({

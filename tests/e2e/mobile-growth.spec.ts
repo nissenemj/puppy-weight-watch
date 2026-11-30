@@ -257,11 +257,9 @@ test("consented food analytics distinguish catalog gaps, table gaps and a comple
     );
 });
 
-test("the preparation guide explains the current direct shop links", async ({ page }) => {
+test("the preparation guide no longer includes the legacy storefront links", async ({ page }) => {
   await page.goto("/guides/pennun-hankinnat");
-  await expect(page.getByText("Pentulaskuri ei saa niistä palkkiota.", { exact: false })).toBeVisible();
-  await expect(page.getByText("Sisältää mainoslinkkejä.", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Peten Koiratarvike/ })).toHaveAttribute(
-    "href", "https://www.petenkoiratarvike.com/",
-  );
+  await expect(page.getByRole("heading", { name: "Pennun hankintalista" })).toBeVisible();
+  await expect(page.locator('a[href="https://www.petenkoiratarvike.com/"]')).toHaveCount(0);
+  await expect(page.locator('a[href="https://koiratarvikehaukkula.fi/"]')).toHaveCount(0);
 });

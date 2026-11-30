@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ShoppingBag, Shield, HeartHandshake } from "lucide-react";
+import { ArrowRight, ShoppingBag, Shield, HeartHandshake, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
@@ -28,6 +28,12 @@ const guides = [
     title: "Kotikierros pennun korkeudelta",
     text: "Käy läpi kodin turvallisuutta ja pennun ympäristöä.",
     href: "/guides/pennun-hankinnat#kotikierros",
+  },
+  {
+    icon: MessageCircle,
+    title: "Ludon puhenapit",
+    text: "Tutustu puhenappeihin ja kokeile yhtä tuttua sanaa koiran kanssa.",
+    href: "/guides/koiran-puhenapit",
   },
 ];
 

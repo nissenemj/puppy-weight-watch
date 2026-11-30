@@ -3,11 +3,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  ExternalLink,
   ShoppingBag,
 } from "lucide-react";
 import SEO from "@/components/SEO";
-import { PREPARATION_RETAILERS } from "@/data/retailers";
+import { AdtractionPreferences, PetenShopLink } from "@/features/affiliate/AffiliateLinks";
+import { ADTRACTION_LINKS } from "@/features/affiliate/links";
 import puppyHome from "@/assets/puppy-home-1200.webp";
 import puppyHomeSmall from "@/assets/puppy-home-640.webp";
 import {
@@ -84,8 +84,6 @@ const essentials = [
   },
 ] as const;
 
-const partners = PREPARATION_RETAILERS;
-
 export default function PuppyStarterGuide() {
   const preparation = usePreparation();
   const checked = preparation.document.checked;
@@ -103,6 +101,7 @@ export default function PuppyStarterGuide() {
       <Link className="journal-back" to="/guides">
         <ArrowLeft size={16} aria-hidden="true" /> Takaisin oppaisiin
       </Link>
+      {ADTRACTION_LINKS.preparation && <AdtractionPreferences compact />}
 
       <section className="journal-hero" aria-labelledby="starter-title">
         <div>
@@ -229,31 +228,13 @@ export default function PuppyStarterGuide() {
 
       <PreparationMemory controller={preparation} />
 
-      <section className="journal-section" aria-labelledby="stores-title">
-        <h2 id="stores-title">Kun tiedät, mitä tarvitset</h2>
-        <p>
-          Vertaa sopivuutta, kokonaishintaa ja toimitusehtoja ennen tilausta.
-          Linkit avaavat kauppojen etusivut. Pentulaskuri ei saa niistä palkkiota.
-        </p>
-        <div className="starter-partners">
-          {partners.map((partner) => (
-            <a
-              key={partner.name}
-              className="starter-partner"
-              href={partner.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>
-                <span className="journal-note">Kauppalinkki</span>
-                <strong>{partner.name}</strong>
-                <span>Siirry kauppaan (avautuu uuteen välilehteen)</span>
-              </span>
-              <ExternalLink size={20} aria-hidden="true" />
-            </a>
-          ))}
-        </div>
-      </section>
+      {ADTRACTION_LINKS.preparation && (
+        <section className="journal-section" aria-labelledby="stores-title">
+          <h2 id="stores-title">Pennun tarvikkeita verkkokaupassa</h2>
+          <p>Vertaa sopivuutta, kokonaishintaa ja toimitusehtoja ennen tilausta.</p>
+          <PetenShopLink destination="preparation" />
+        </section>
+      )}
 
       <section className="journal-callout" aria-labelledby="first-memory-title">
         <div>

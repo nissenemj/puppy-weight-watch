@@ -10,7 +10,6 @@ import shore from "@/assets/puppy-journal-shore.webp";
 import bookMockup from "@/assets/puppy-journal-books.webp";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
-import AdBanner from "@/components/AdBanner";
 
 interface DashboardProps {
   user: User;
@@ -208,9 +207,6 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
           </p>
         </div>
       </section>
-      <div className="mt-8 flex justify-center">
-        <AdBanner variant="rectangle" className="w-full max-w-sm" />
-      </div>
       <Footer compact />
     </div>
   );
