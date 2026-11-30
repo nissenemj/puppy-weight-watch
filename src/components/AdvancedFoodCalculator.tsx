@@ -8,6 +8,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
+import { FoodCatalogField } from "@/components/FoodCatalogField";
 import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
 import {
   trackGa4FoodIssue,
@@ -82,26 +83,21 @@ export default function AdvancedFoodCalculator() {
                 trackGa4FoodIssue("puppy", "table_row");
             }}
           >
-            <label className="puppy-food-field">
-              Käytössä oleva penturuoka
-              <select
-                value={foodId}
-                onChange={(event) => {
-                  if (event.target.value) trackGa4FoodStart("puppy");
-                  setFoodId(event.target.value);
-                  setAge("");
-                  setWeightKg("");
-                }}
-                required
-              >
-                <option value="">Valitse ruoka</option>
-                {PUPPY_DOG_FOODS.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <FoodCatalogField
+              id={`${id}-food`}
+              foods={PUPPY_DOG_FOODS}
+              label="Käytössä oleva penturuoka"
+              placeholder="Valitse ruoka"
+              value={foodId}
+              onChange={(nextFoodId) => {
+                if (nextFoodId) trackGa4FoodStart("puppy");
+                if (submitted) setStale(true);
+                setSubmitted(false);
+                setFoodId(nextFoodId);
+                setAge("");
+                setWeightKg("");
+              }}
+            />
             {food && (
               <>
                 <label className="puppy-food-field">

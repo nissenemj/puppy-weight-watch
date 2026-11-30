@@ -128,4 +128,25 @@ describe("valmistajan penturuokataulukko", () => {
     ).toHaveValue("");
     expect(screen.getByLabelText("Pennun ikä taulukossa")).toHaveValue("");
   });
+
+  it("tyhjentää valitun ruoan ja tuloksen, jos ainesosa rajataan pois", () => {
+    showPortion("brit-care-hypoallergenic-puppy", "10", "4–6", "3");
+    const food = screen.getByLabelText("Käytössä oleva penturuoka");
+    fireEvent.click(screen.getByText("Suodata proteiinin ja ainesosien mukaan"));
+    select("Eläinproteiinin lähde", "lamb");
+    expect(food).toHaveValue("brit-care-hypoallergenic-puppy");
+    expect(screen.getByRole("region", { name: "Pennun ruoka-annoksen tulos" })).toBeInTheDocument();
+    expect(within(food).getAllByRole("option")).toHaveLength(3);
+
+    select("Rajaa pois ainesosa", "chicken");
+    expect(food).toHaveValue("");
+    expect(within(food).getAllByRole("option")).toHaveLength(1);
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    expect(screen.getByText(/rajauksilla ei löytynyt ruokia/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Poista rajaus Kana" }));
+    expect(within(food).getAllByRole("option")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "Tyhjennä suodattimet" }));
+    expect(within(food).getAllByRole("option")).toHaveLength(10);
+  });
 });
