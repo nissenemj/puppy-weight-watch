@@ -137,6 +137,7 @@ export default function OutdoorDogGuide() {
               Koiramme · Kansallispuistot kutsuvat
             </a>
           </div>
+          <PartioaittaBanner />
           <section
             id="koirametsat"
             className="outdoor-map-card"
@@ -160,7 +161,6 @@ export default function OutdoorDogGuide() {
           </section>
         </section>
       </div>
-      <PartioaittaBanner />
     </article>
   );
 }
