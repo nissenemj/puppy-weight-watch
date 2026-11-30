@@ -1,0 +1,110 @@
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import Footer from "@/components/Footer";
+import { PageIntro } from "@/components/PageIntro";
+import SEO from "@/components/SEO";
+
+const study =
+  "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0307189";
+
+export default function TalkingButtonsGuide() {
+  return (
+    <article className="site-page">
+      <SEO
+        title="Koiran puhenapit ja Ludon kokemus"
+        siteName="Pentulaskuri"
+        description="Ludo käyttää Hunger for Words -puhenappeja. Katso videolta, miten Frodo käyttää ruokaan liittyvää nappia, ja kokeile yhtä sanaa koirasi kanssa."
+        image="/media/ludo-puhenapit.webp"
+        type="article"
+      />
+      <Link to="/guides" className="site-link">
+        <ArrowLeft size={16} aria-hidden="true" /> Takaisin tietopankkiin
+      </Link>
+      <div className="talking-buttons-hero">
+        <div>
+          <PageIntro
+            title="Ludon puhenapit"
+            description="Ludo käyttää Hunger for Words -puhenappeja aktiivisesti. Puhenappiin voi tallentaa oman äänen, joka toistuu painettaessa. Yhdellä napilla ja tutulla sanalla pääsee alkuun."
+          />
+          <a className="site-link" href="#frodo-puhenappi">
+            Katso video Frodosta
+          </a>
+        </div>
+        <figure>
+          <img
+            src="/media/ludo-puhenapit.webp"
+            alt="Punaruskea koira seisoo värikkäiden puhenappien vieressä."
+            width={900}
+            height={1200}
+            fetchPriority="high"
+          />
+        </figure>
+      </div>
+      <div className="talking-buttons-content">
+        <section id="frodo-puhenappi" aria-labelledby="frodo-video-title">
+          <h2 id="frodo-video-title">Frodo painaa ruokaan liittyvää nappia</h2>
+          <figure className="talking-buttons-video">
+            <video
+              controls
+              playsInline
+              preload="none"
+              width={498}
+              height={532}
+              poster="/media/frodo-puhenappi.webp"
+              aria-labelledby="frodo-video-title"
+            >
+              <source src="/media/frodo-puhenappi.webm" type="video/webm" />
+              <source src="/media/frodo-puhenappi.mp4" type="video/mp4" />
+              <track
+                kind="captions"
+                src="/media/frodo-puhenappi-fi.vtt"
+                srcLang="fi"
+                label="Suomi"
+              />
+            </video>
+            <figcaption>
+              Frodo istuu ruokakupin vieressä, painaa tassulla oranssia nappia
+              ja katsoo ylös.
+            </figcaption>
+          </figure>
+        </section>
+        <section aria-labelledby="button-practice">
+          <h2 id="button-practice">Kokeile yhtä sanaa arjessa</h2>
+          <ol>
+            <li>Valitse tuttu tilanne, esimerkiksi ulos lähteminen.</li>
+            <li>
+              Tallenna nappiin sana ”ulos”. Paina nappia itse, kun olette jo
+              lähdössä, ja jatka sitten ulos normaalisti.
+            </li>
+            <li>
+              Anna koiran tutustua nappiin omassa tahdissaan. Jos se painaa
+              nappia, huomioi myös tilanne ja koiran muu viestintä.
+            </li>
+          </ol>
+          <p>
+            Vie koira tarpeilleen ja vastaa sen tarpeisiin tavalliseen tapaan.
+            Nappia voi kokeilla arjen muun viestinnän rinnalla.
+          </p>
+        </section>
+        <section aria-labelledby="button-research">
+          <h2 id="button-research">Mitä tutkimuksessa havaittiin?</h2>
+          <p>
+            Vuoden 2024 tutkimuksessa nappeihin tottuneet koirat reagoivat
+            tilanteeseen sopivasti leikkiin ja ulkoiluun liittyviin sanoihin.
+            Tutkimus tarkasteli koirien reaktioita ihmisen painamiin nappeihin.
+          </p>
+          <a
+            className="site-link"
+            href={study}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Lue tutkimus PLOS ONE -lehdessä
+            <span className="sr-only"> (avautuu uuteen välilehteen)</span>
+          </a>
+        </section>
+      </div>
+      <Footer />
+    </article>
+  );
+}

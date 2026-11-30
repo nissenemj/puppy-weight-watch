@@ -9,6 +9,8 @@ import AdultFoodCalculator from "@/components/AdultFoodCalculator";
 import "@/styles/adult-food.css";
 import VeterinaryDisclaimer from "@/components/VeterinaryDisclaimer";
 import { trackPageViewed } from "@/utils/analytics";
+import { AdtractionPreferences } from "@/features/affiliate/AffiliateLinks";
+import { HAS_CALCULATOR_ADTRACTION_LINKS } from "@/features/affiliate/links";
 
 const MANUFACTURER_LINKS = {
   kuivaruoat: [
@@ -50,6 +52,7 @@ export default function Calculator() {
         title="Ruokamäärät arkeen."
         description="Valitse pentu tai aikuinen koira ja käytössä oleva ruoka. Näet annoksen sekä laskennan perusteet."
       />
+      {HAS_CALCULATOR_ADTRACTION_LINKS && <AdtractionPreferences compact />}
       <div className="dog-life-stage">
         <label htmlFor="food-life-stage">Koiran elämänvaihe</label>
         <select

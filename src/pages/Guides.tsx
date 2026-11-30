@@ -41,6 +41,11 @@ export default function Guides() {
       description: "Juttuja palkitsemisesta, pentuarjesta ja ruokinnasta.",
       href: "/guides/luettavaa",
     },
+    {
+      title: "Ludon puhenapit",
+      description: "Näin voit kokeilla tallennettavaa puhenappia koiran kanssa.",
+      href: "/guides/koiran-puhenapit",
+    },
   ] as const;
 
   return (

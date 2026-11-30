@@ -86,7 +86,7 @@ export const DOG_FOOD_INGREDIENTS: Readonly<
     ...britCareLamb,
     crudeProteinPercent: 32,
     sourceUrl:
-      "https://www.petenkoiratarvike.com/tuote/brit-care-dog-puppy-hypoallergenic-P201829?pid=201830",
+      "https://brit-petfood.es/producto/brit-care-dog-hipoalergenico-puppy/",
   },
   "brit-care-hypoallergenic-junior-large": {
     ...britCareLamb,

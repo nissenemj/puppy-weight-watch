@@ -230,20 +230,7 @@ test("the checklist works by keyboard and opens verified direct store links", as
   await expect(
     page.locator("#hankintalista").getByRole("status"),
   ).toContainText("0/8 valmiina");
-  const partners = page.locator(".starter-partner");
-  await expect(partners).toHaveCount(2);
-  for (const link of await partners.all()) {
-    await expect(link).toContainText("Kauppalinkki");
-    await expect(link).toContainText("avautuu uuteen välilehteen");
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveAttribute("rel", /noopener/);
-    const url = new URL((await link.getAttribute("href"))!);
-    expect(["www.petenkoiratarvike.com", "koiratarvikehaukkula.fi"]).toContain(
-      url.hostname,
-    );
-    expect(url.search).toBe("");
-  }
-  // External destinations are checked separately; this browser test stays on the site.
+  await expect(page.locator(".starter-partner")).toHaveCount(0);
 });
 
 test("the example can be browsed, linked directly and followed to an honest interest form", async ({

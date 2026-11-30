@@ -10,6 +10,7 @@ import {
 import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
 import { FoodCatalogField } from "@/components/FoodCatalogField";
 import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
+import { FoodShopLink } from "@/features/affiliate/AffiliateLinks";
 import {
   trackGa4FoodIssue,
   trackGa4FoodResult,
@@ -290,6 +291,7 @@ export default function AdvancedFoodCalculator() {
                 Tallenna pennun paino
               </Link>
             )}
+            {amount !== null && <FoodShopLink foodId={food.id} />}
           </CardContent>
         </Card>
       )}

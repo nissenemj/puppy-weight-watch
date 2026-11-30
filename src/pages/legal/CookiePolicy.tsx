@@ -3,6 +3,8 @@ import { MobileOptimizedLayout } from '@/components/MobileOptimizedLayout'
 import { Navigation } from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import { AnalyticsPreferences } from '@/components/AnalyticsPreferences'
+import { AdtractionPreferences } from '@/features/affiliate/AffiliateLinks'
+import { HAS_ADTRACTION_LINKS } from '@/features/affiliate/links'
 import { Section, Container } from '@/components/ui/Layout'
 import { trackPageViewed } from '@/utils/analytics'
 
@@ -150,6 +152,17 @@ const CookiePolicy = () => {
                     <strong>Google Analytics</strong> mittaa palvelun käyttöä, kun sallit analytiikan evästeasetuksista.
                   </li>
                 </ul>
+                {HAS_ADTRACTION_LINKS && (
+                  <p className="text-body mt-4">
+                    Kun sallit Adtraction-seurannan ja avaat mainoslinkin, Adtraction voi
+                    vastaanottaa IP-osoitteen ja selaintietoja sekä käyttää evästettä
+                    klikkauksen ja ostoksen yhdistämiseen. Valintasi tallentuu selaimeesi.
+                    Kauppaan voi siirtyä myös suoralla linkillä.{" "}
+                    <a href="https://adtraction.com/privacy-policy/" target="_blank" rel="noopener noreferrer">
+                      Adtractionin tietosuojakäytäntö
+                    </a>
+                  </p>
+                )}
                 <p className="text-body mt-4">
                   Näiden palvelujen tietosuojakäytännöt:
                 </p>
@@ -216,6 +229,7 @@ const CookiePolicy = () => {
 
                 <h3 className="text-h3 mb-2 mt-6">Analytiikan valinta</h3>
                 <AnalyticsPreferences />
+                <AdtractionPreferences />
               </section>
 
               <section>

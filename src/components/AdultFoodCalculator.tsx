@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ADULT_DOG_FOODS } from "@/data/adultDogFoods";
 import { FoodCatalogField } from "@/components/FoodCatalogField";
 import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
+import { FoodShopLink } from "@/features/affiliate/AffiliateLinks";
 import {
   trackGa4FoodIssue,
   trackGa4FoodResult,
@@ -313,6 +314,7 @@ export default function AdultFoodCalculator({
               Seuraa aikuisen koiran painoa
             </Link>
           )}
+          {result && <FoodShopLink foodId={food.id} />}
         </div>
       )}
       {food && (
