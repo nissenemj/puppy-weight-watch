@@ -19,8 +19,8 @@ const guides = [
   },
   {
     icon: HeartHandshake,
-    title: "Yhteinen arki",
-    text: "Tutustu pentuoppaaseen ja löydä aiheita ensimmäisiin yhteisiin viikkoihin.",
+    title: "Pennun ruokintaopas",
+    text: "Lue ruokavalinnasta, ruokintarytmistä ja annostelusta.",
     href: "/guides/puppy-guide",
   },
   {

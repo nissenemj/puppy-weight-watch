@@ -303,7 +303,7 @@ export default function AchievementSystem({
 
           <div className="mt-4">
             <Progress
-              value={(unlockedAchievements.length / achievements.length) * 100}
+              value={achievements.length ? (unlockedAchievements.length / achievements.length) * 100 : 0}
               aria-label="Avattujen saavutusten osuus"
               className="h-2"
             />

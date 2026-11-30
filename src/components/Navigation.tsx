@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
-import { Menu, PawPrint, Scale, Calculator, Book, Info, Home, LogOut, PlusCircle, Dog, ChevronDown, Check, Cloud } from 'lucide-react';
+import { Menu, PawPrint, Scale, Calculator, Book, Info, Home, LogOut, PlusCircle, Dog, ChevronDown, Check, Cloud, Images } from 'lucide-react';
 import { BottomNavigation } from './BottomNavigation';
 import { useUser } from '@/contexts/UserContext';
 import { useDog } from '@/contexts/DogContext';
@@ -39,7 +39,7 @@ const primaryLinks: PrimaryLink[] = [
   {
     href: '/puppy-book',
     title: 'Pentukirja',
-    description: 'Tallenna muistot ja milestone-tapahtumat',
+    description: 'Kokoa pennun kuvat ja muistot kirjaksi',
     icon: Book,
   },
   {
@@ -50,6 +50,13 @@ const primaryLinks: PrimaryLink[] = [
   },
 ];
 
+const mobileLinks: PrimaryLink[] = [...primaryLinks, {
+  href: '/satukuvat',
+  title: 'Satukuvat',
+  description: 'Tutustu koirakuvien tyyleihin',
+  icon: Images,
+}];
+
 const NavigationWithRouter: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,6 +64,7 @@ const NavigationWithRouter: React.FC = () => {
 
   // Use global contexts instead of local state
   const { user, isAuthenticated } = useUser();
+  const bookPath = isAuthenticated ? '/puppy-book' : '/puppy-book-landing';
   const { activeDog, dogs, loading: dogLoading, setActiveDog } = useDog();
   const { isGuest, guestWeightEntries } = useGuestAuth();
 
@@ -68,6 +76,7 @@ const NavigationWithRouter: React.FC = () => {
       if (path === '/') {
         return location.pathname === '/';
       }
+      if (path === '/puppy-book' && location.pathname === '/puppy-book-landing') return true;
       return location.pathname === path || location.pathname.startsWith(`${path}/`);
     },
     [location.pathname],
@@ -106,7 +115,7 @@ const NavigationWithRouter: React.FC = () => {
         return (
           <li key={item.href}>
             <Link
-              to={item.href}
+              to={item.href === '/puppy-book' ? bookPath : item.href}
               className={cn(
                 'flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2',
                 active ? 'bg-white text-stone-900 shadow-sm border border-stone-200' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
@@ -332,13 +341,13 @@ const NavigationWithRouter: React.FC = () => {
                       <Home className="h-4 w-4" aria-hidden="true" /> Etusivu
                     </Link>
                     <Separator className="my-2" />
-                    {primaryLinks.map((item) => {
+                    {mobileLinks.map((item) => {
                       const Icon = item.icon;
                       const active = isActive(item.href);
                       return (
                         <Link
                           key={item.href}
-                          to={item.href}
+                          to={item.href === '/puppy-book' ? bookPath : item.href}
                           onClick={() => setIsMobileOpen(false)}
                           className={cn(
                             'flex flex-col gap-1 rounded-xl px-4 py-3 text-left transition-colors duration-200 motion-reduce:transition-none border',
@@ -387,7 +396,7 @@ const NavigationWithRouter: React.FC = () => {
       </header>
 
       {/* Bottom Navigation for Mobile */}
-      <BottomNavigation onMenuClick={(event) => {
+      <BottomNavigation bookPath={bookPath} onMenuClick={(event) => {
         mobileMenuOpener.current = event.currentTarget;
         setIsMobileOpen(true);
       }} />

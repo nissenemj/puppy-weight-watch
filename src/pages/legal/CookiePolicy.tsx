@@ -21,7 +21,7 @@ const CookiePolicy = () => {
 
             <div className="prose prose-lg max-w-none space-y-6">
               <p className="text-body-lg text-muted-foreground mb-8">
-                Viimeksi päivitetty: {new Date().toLocaleDateString('fi-FI')}
+                Viimeksi päivitetty 30.11.2026
               </p>
 
               <section>
@@ -126,7 +126,7 @@ const CookiePolicy = () => {
                   <div className="border-l-4 border-[var(--color-tertiary-500)] pl-4">
                     <h3 className="text-h3 mb-2">Analytiikkaevästeet</h3>
                     <p className="text-body mb-2">
-                      Jos sallit Google Analyticsin (GA4), mittaamme sivukäyntejä sekä sitä, kuinka usein annoslasku ja ensimmäinen punnituksen tallennus onnistuvat. GA4 voi asettaa analytiikkaevästeitä, kuten <code>_ga</code>. Mittaukseen ei lähetetä punnituksen painoa, annoksen kokoa tai koirasi tietoja.
+                      Jos sallit Google Analyticsin (GA4), mittaamme sivukäyntejä, annoslaskurin aloituksia ja tuloksia, tuote- ja taulukkopuutteita sekä ensimmäisen punnituksen tallennuksia. GA4 voi asettaa analytiikkaevästeitä, kuten <code>_ga</code>. Mittaukseen ei lähetetä punnituksen painoa, annoksen kokoa tai koirasi tietoja.
                     </p>
                   </div>
                 </div>
@@ -146,6 +146,9 @@ const CookiePolicy = () => {
                     <strong>Vercel/Cloudflare</strong> - Hosting ja CDN-palvelu.
                     Asettaa teknisiä evästeitä turvallisuuden ja suorituskyvyn parantamiseksi.
                   </li>
+                  <li>
+                    <strong>Google Analytics</strong> mittaa palvelun käyttöä, kun sallit analytiikan evästeasetuksista.
+                  </li>
                 </ul>
                 <p className="text-body mt-4">
                   Näiden palvelujen tietosuojakäytännöt:
@@ -154,6 +157,11 @@ const CookiePolicy = () => {
                   <li>
                     <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary-600)] hover:underline">
                       Supabase Privacy Policy
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://policies.google.com/privacy?hl=fi" target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary-600)] hover:underline">
+                      Googlen tietosuojakäytäntö
                     </a>
                   </li>
                   <li>
@@ -242,7 +250,7 @@ const CookiePolicy = () => {
                   Jos sinulla on kysymyksiä evästekäytännöstämme, ota yhteyttä:
                 </p>
                 <p className="text-body">
-                  Sähköposti: nissenemj@gmail.com
+                  <a href="mailto:asiakaspalvelu@pentulaskuri.com" className="break-all underline">asiakaspalvelu@pentulaskuri.com</a>
                 </p>
                 <p className="text-body mt-4">
                   Lisätietoja tietosuojastamme löydät <a href="/privacy" className="text-[var(--color-primary-600)] hover:underline">tietosuojaselosteesta</a>.

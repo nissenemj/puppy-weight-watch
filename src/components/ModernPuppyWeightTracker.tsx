@@ -879,16 +879,14 @@ export default function ModernPuppyWeightTracker({
                   </Card>
                 )}
 
-                {/* Achievement System */}
-                <AchievementSystem
-                  weightData={entries}
-                  onCelebration={() => {
-                    toast({
-                      title: "🎉 Uusi saavutus avattu!",
-                      description: "Hienoa työtä painonseurannassa!",
-                    });
-                  }}
-                />
+                {entries.length > 0 && (
+                  <details className="border-t border-stone-300">
+                    <summary className="min-h-11 cursor-pointer py-3 font-semibold">
+                      Näytä seurannan saavutukset
+                    </summary>
+                    <AchievementSystem weightData={entries} />
+                  </details>
+                )}
               </>
             ) : (
               <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl rounded-2xl">

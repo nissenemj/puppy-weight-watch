@@ -31,6 +31,14 @@ export default function AdvancedFoodCalculator() {
   const food = PUPPY_DOG_FOODS.find((item) => item.id === foodId);
   const row = food?.rows.find((item) => item.weightKg === weightKg);
   const amount = row?.gramsPerDay[food?.ages.indexOf(age) ?? -1] ?? null;
+  const transition = food?.transition;
+  const nextFood = transition?.age === age ? transition.food : undefined;
+  const nextStep = [
+    [foodId, "Valitse ensin käytössä oleva penturuoka."],
+    [weightKg, "Valitse pennun arvioitua aikuispainoa vastaava taulukon rivi."],
+    [age, "Valitse pennun nykyistä ikää vastaava taulukon sarake."],
+    [meals, "Valitse, montako ateriaa pentu syö päivässä."],
+  ].find(([value]) => !value)?.[1];
   const dailyKcal =
     amount !== null && food?.energyKcalPerKg
       ? (amount * food.energyKcalPerKg) / 1000
@@ -70,7 +78,7 @@ export default function AdvancedFoodCalculator() {
               setSubmitted(true);
               if (submitted) revealResult();
               if (amount !== null) trackGa4FoodResult("puppy", "table");
-              else if (row && food?.ages.includes(age))
+              else if (!nextFood && row && food?.ages.includes(age))
                 trackGa4FoodIssue("puppy", "table_row");
             }}
           >
@@ -149,7 +157,10 @@ export default function AdvancedFoodCalculator() {
                 </label>
               </>
             )}
-            <Button type="submit" className="min-h-11 w-full" disabled={!food}>
+            <p id={`${id}-next-step`} className="site-field-hint" aria-live="polite">
+              {nextStep}
+            </p>
+            <Button type="submit" className="min-h-11 w-full" disabled={!food} aria-describedby={`${id}-next-step`}>
               Laske päiväannos
             </Button>
             {stale && (
@@ -158,6 +169,9 @@ export default function AdvancedFoodCalculator() {
               </p>
             )}
           </form>
+          <div className="mt-4">
+            <MissingFoodFeedback stage="puppy" />
+          </div>
           {food && (
             <details key={food.id} className="mt-5 border-t border-stone-300">
               <summary className="min-h-11 cursor-pointer py-3 font-semibold">
@@ -185,7 +199,11 @@ export default function AdvancedFoodCalculator() {
                           {ageBand} kk
                         </th>
                         <td className="py-2">
-                          {row.gramsPerDay[column] ?? "Ei taulukkoannosta"}
+                          {row.gramsPerDay[column] ?? (
+                            transition?.age === ageBand
+                              ? `Siirry ruokaan ${transition.food}`
+                              : "Ei taulukkoannosta"
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -218,16 +236,20 @@ export default function AdvancedFoodCalculator() {
         >
           <CardHeader>
             <h2 className="food-panel-title">
-              {amount === null
-                ? "Valmistajan taulukossa ei ole annosta tälle yhdistelmälle"
-                : "Valmistajan taulukkoannos"}
+              {nextFood && amount === null ? "Valmistaja ohjaa vaihtamaan ruokaa" :
+                amount === null ? "Valmistajan taulukossa ei ole annosta tälle yhdistelmälle" :
+                "Valmistajan taulukkoannos"}
             </h2>
           </CardHeader>
           <CardContent className="space-y-4">
             {amount === null ? (
               <>
                 <p>{food.name}</p>
-                <p>Tarkista annos pakkauksesta tai kysy valmistajalta.</p>
+                <p>
+                  {nextFood
+                    ? `Valmistajan ilmoittama seuraava ruoka on ${nextFood}. Katso annos sen omasta taulukosta.`
+                    : "Tarkista annos pakkauksesta tai kysy valmistajalta."}
+                </p>
               </>
             ) : (
               <>
@@ -285,7 +307,6 @@ export default function AdvancedFoodCalculator() {
             Laskuri kattaa tarkistetut tuotteet. Katso muun ruoan annos
             pakkauksesta tai valmistajan sivulta.
           </p>
-          <MissingFoodFeedback stage="puppy" />
           <Link className="journal-text-link" to="/guides/feeding">
             Lue pennun ruokintaohjeet
           </Link>

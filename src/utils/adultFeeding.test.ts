@@ -57,7 +57,7 @@ describe("adult maintenance feeding", () => {
         .gramsPerDay,
     ).toBe(320);
     for (const food of ADULT_DOG_FOODS) {
-      expect(food.sourceUrl).toMatch(/^https:\/\/(hauhau\.fi|brit\.pet)\//);
+      expect(food.sourceUrl).toMatch(/^https:\/\/(hauhau\.fi|brit\.pet|www\.royalcanin\.com|primadog\.fi)\//);
       expect(food.lifeStage).toBe("adult");
       expect(food.nutritionType).toBe("complete");
       expect(food.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -69,7 +69,7 @@ describe("adult maintenance feeding", () => {
   it("rejects invalid weights and meal counts at the calculation boundary", () => {
     expect(() =>
       adultFoodAmount(10, ADULT_DOG_FOODS[2], "energy", "low", 2),
-    ).toThrow(/suurille/);
+    ).toThrow(/vähintään/);
     for (const value of [NaN, Infinity, -10, 0, 151])
       expect(() =>
         adultFoodAmount(value, ADULT_DOG_FOODS[0], "energy", "low", 2),
@@ -81,6 +81,7 @@ describe("adult maintenance feeding", () => {
   it.each([
     ["hauhau-kana-riisi-kaura-small-fi", 140, 3890],
     ["brit-premium-by-nature-adult-s-en", 120, 3820],
+    ["royal-canin-mini-adult-fi", 159, 3890],
   ])(
     "uses the %s table at 10 kg and rejects larger dogs",
     (id, grams, energy) => {
@@ -90,8 +91,13 @@ describe("adult maintenance feeding", () => {
       expect(result.kcalPerDay).toBeCloseTo((grams * energy) / 1000, 8);
       expect(adultFoodAmount(7.5, food, "manufacturer", "low", 2)).toBeNull();
       expect(() => adultFoodAmount(10.1, food, "energy", "low", 2)).toThrow(
-        /pienille/,
+        /enintään 10 kg/,
       );
     },
   );
+  it("uses the Finnish PrimaDog Adult manufacturer's exact day portion", () => {
+    const food = ADULT_DOG_FOODS.find((item) => item.id === "primadog-adult-fi")!;
+    expect(adultFoodAmount(15, food, "manufacturer", "low", 2)?.gramsPerDay).toBe(170);
+    expect(adultFoodAmount(15.1, food, "manufacturer", "low", 2)).toBeNull();
+  });
 });

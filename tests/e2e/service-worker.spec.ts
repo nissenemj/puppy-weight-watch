@@ -17,7 +17,7 @@ test("online navigation replaces old cached HTML and the refreshed page remains 
     .toBe(true);
   const target = "/calculator?vaihe=aikuinen&cachetest=1";
   await page.evaluate(async (path) => {
-    const cache = await caches.open("dynamic-v5");
+    const cache = await caches.open("dynamic-v6");
     await cache.put(
       new URL(path, location.origin).href,
       new Response(

@@ -40,6 +40,11 @@ export default function AdultFoodCalculator({
   const [calculatedFor, setCalculatedFor] = useState("");
   const output = useRef<HTMLDivElement>(null);
   const food = ADULT_DOG_FOODS.find((item) => item.id === foodId);
+  const nextStep = [
+    [parseAdultWeight(weight) !== null, "Syötä koiran nykyinen paino."],
+    [Boolean(food), "Valitse käytössä oleva aikuisen koiran ruoka."],
+    [confirmed, "Vahvista, että laskuri sopii koirallesi."],
+  ].find(([ready]) => !ready)?.[1];
   const signature = JSON.stringify([
     weight,
     foodId,
@@ -235,7 +240,10 @@ export default function AdultFoodCalculator({
             {error}
           </p>
         )}
-        <button type="submit" className="journal-button">
+        <p id={`${id}-next-step`} className="site-field-hint" aria-live="polite">
+          {nextStep}
+        </p>
+        <button type="submit" className="journal-button" aria-describedby={`${id}-next-step`}>
           Laske aikuisen ruoka-annos
         </button>
       </form>
@@ -260,6 +268,7 @@ export default function AdultFoodCalculator({
               <p className="adult-food-amount">
                 {number(result.gramsPerDay)} g / päivä
               </p>
+              {method === "manufacturer" && food.tableNote && <p>{food.tableNote}</p>}
               <p>
                 {number(result.gramsPerMeal)} g / ateria, {meals} ateriaa.{" "}
                 {number(result.kcalPerDay)} kcal / päivä.
@@ -321,7 +330,7 @@ export default function AdultFoodCalculator({
             aktiivisuuskertoimilla.
           </p>
           <table>
-            <caption>Valmistajan päiväannokset</caption>
+            <caption>Valmistajan päiväannokset{food.tableNote && ` · ${food.tableNote}`}</caption>
             <thead>
               <tr>
                 <th scope="col">Paino (kg)</th>

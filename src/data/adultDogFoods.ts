@@ -9,6 +9,7 @@ export interface AdultDogFood {
   checkedAt: string;
   minimumWeightKg?: number;
   maximumWeightKg?: number;
+  tableNote?: string;
   feeding: ReadonlyArray<{ weightKg: number; gramsPerDay: number }>;
 }
 
@@ -140,5 +141,29 @@ export const ADULT_DOG_FOODS: readonly AdultDogFood[] = [
       [7, 85],
       [10, 120],
     ].map(([weightKg, gramsPerDay]) => ({ weightKg, gramsPerDay })),
+  },
+  {
+    id: "royal-canin-mini-adult-fi",
+    name: "Royal Canin Mini Adult, kuivaruoka",
+    lifeStage: "adult",
+    nutritionType: "complete",
+    energyKcalPerKg: 3890,
+    maximumWeightKg: 10,
+    tableNote: "Valmistajan kohtalaisen aktiivisuuden sarake, pelkkä kuivaruoka.",
+    sourceUrl: "https://www.royalcanin.com/fi/dogs/products/retail-products/mini-adult-3001",
+    sourceLocale: "Valmistajan Suomen tuotesivu",
+    checkedAt: "2026-11-30",
+    feeding: [[2,48],[4,80],[6,108],[8,135],[10,159]].map(([weightKg, gramsPerDay]) => ({ weightKg, gramsPerDay })),
+  },
+  {
+    id: "primadog-adult-fi",
+    name: "PrimaDog Adult Kana & Peruna, kuivaruoka",
+    lifeStage: "adult",
+    nutritionType: "complete",
+    energyKcalPerKg: 3750,
+    sourceUrl: "https://primadog.fi/products/vehnaton-kana-peruna-kuivaruoka-aikuisille-koirille",
+    sourceLocale: "Valmistajan Suomen tuotesivu",
+    checkedAt: "2026-11-30",
+    feeding: [[5,80],[10,125],[15,170],[20,210],[25,250],[30,290],[40,350],[50,420],[60,480],[70,540],[80,600]].map(([weightKg, gramsPerDay]) => ({ weightKg, gramsPerDay })),
   },
 ];

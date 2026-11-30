@@ -4,7 +4,7 @@ import puppyLogo from '@/assets/puppy-logo.png';
 export const createOrganizationSchema = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
-  "name": "Koiranpennun Painonseuranta",
+  "name": "Pentulaskuri",
   "description": "Koiranpentujen kasvun ja kehityksen seurantapalvelu",
   "url": window.location.origin,
   "logo": `${window.location.origin}${puppyLogo}`,
@@ -19,7 +19,7 @@ export const createOrganizationSchema = () => ({
 export const createWebApplicationSchema = () => ({
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Koiranpennun Painonseuranta",
+  "name": "Pentulaskuri",
   "description": "Seuraa koiranpentusi kasvua ja kehitystä helposti. Laskuri ruokamäärille, painoseuranta ja annostelutaulukot.",
   "url": window.location.origin,
   "applicationCategory": "PetCareApplication",
@@ -113,12 +113,12 @@ export const createArticleSchema = (title: string, description: string, image?: 
   "image": image ? (image.startsWith('http') ? image : `${window.location.origin}${image}`) : undefined,
   "author": {
     "@type": "Organization",
-    "name": "Koiranpennun Painonseuranta",
+    "name": "Pentulaskuri",
     "url": window.location.origin
   },
   "publisher": {
     "@type": "Organization",
-    "name": "Koiranpennun Painonseuranta",
+    "name": "Pentulaskuri",
     "logo": {
       "@type": "ImageObject",
       "url": `${window.location.origin}/icon-512x512.png` // using existing icon as logo

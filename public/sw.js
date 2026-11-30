@@ -1,9 +1,9 @@
 // Service Worker for Puppy Weight Tracker - Production Enhanced
-const CACHE_NAME = 'puppy-tracker-v5';
-const STATIC_CACHE = 'static-v5';
-const DYNAMIC_CACHE = 'dynamic-v5';
-const IMAGE_CACHE = 'images-v5';
-const API_CACHE = 'api-v5';
+const CACHE_NAME = 'puppy-tracker-v6';
+const STATIC_CACHE = 'static-v6';
+const DYNAMIC_CACHE = 'dynamic-v6';
+const IMAGE_CACHE = 'images-v6';
+const API_CACHE = 'api-v6';
 
 // Static assets to cache immediately - use root paths
 const STATIC_ASSETS = [
