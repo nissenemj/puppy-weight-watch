@@ -1,0 +1,87 @@
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import SEO from "@/components/SEO";
+import snowPhoto from "@/assets/editorial-snow.webp";
+
+const visibilityGuide = "https://www.liikenneturva.fi/liikenteessa/heijastin/";
+const walkingChecklist =
+  "https://www.liikenneturva.fi/wp-content/uploads/2025/10/Turvallisesti-tien-yli_turvallisen_kavelyn_tarkastuslista_A5-ID-35823.pdf";
+const trailEtiquette = "https://www.luontoon.fi/fi/lajit/retkeily-ja-ulkoilu/etiketti";
+
+export default function OutdoorDogGuide() {
+  return (
+    <article className="site-page">
+      <SEO
+        title="Talvilenkille ja lähiretkelle koiran kanssa"
+        siteName="Pentulaskuri"
+        description="Valitse pitävät kengät, huolehdi näkyvyydestä ja pakkaa koiran lähiretkelle vettä sekä muutama tarpeellinen varuste."
+        type="article"
+      />
+      <Link to="/guides" className="site-link">
+        <ArrowLeft size={16} aria-hidden="true" /> Takaisin tietopankkiin
+      </Link>
+      <header className="outdoor-guide-hero">
+        <div>
+          <h1>Talvilenkille ja lähiretkelle koiran kanssa</h1>
+          <p>
+            Aamulenkin jäinen jalkakäytävä ja viikonlopun metsäpolku vaativat
+            eri asioita. Valitse varusteet sen mukaan, missä liikutte ja mitä
+            teillä on jo kotona.
+          </p>
+          <nav aria-label="Ulkoiluoppaan osiot">
+            <a className="site-link" href="#talvilenkki">Talvilenkki</a>
+            <a className="site-link" href="#lahiretki">Lähiretki</a>
+          </nav>
+        </div>
+        <img
+          src={snowPhoto}
+          alt="Kaksi koiraa seisoo lumessa ulkoilutakeissa."
+          width={768}
+          height={1024}
+          fetchPriority="high"
+        />
+      </header>
+      <div className="outdoor-guide-content">
+        <section id="talvilenkki" aria-labelledby="talvilenkki-title">
+          <h2 id="talvilenkki-title">Kun lenkkitie on jäinen tai pimeä</h2>
+          <ul>
+            <li>
+              <strong>Valitse kengät tavalliselle reitillesi.</strong> Jos jäätä
+              on usein, sovita nastakenkiä. Satunnaisille liukkaille voi riittää
+              omaan kenkään sopiva irrotettava liukueste.
+            </li>
+            <li>
+              <strong>Huolehdi molempien näkyvyydestä.</strong> Ota itsellesi
+              heijastin ja koiralle heijastava liivi, valjaat tai talutin.
+              Otsalamppu auttaa näkemään päivän viimeisellä lenkillä, kun reitti
+              jää katuvalojen ulkopuolelle.
+            </li>
+          </ul>
+          <div className="outdoor-guide-sources">
+            <a className="site-link" href={visibilityGuide}>Liikenneturvan heijastinohje</a>
+            <a className="site-link" href={walkingChecklist}>Kävelyn tarkistuslista (PDF)</a>
+          </div>
+        </section>
+        <section id="lahiretki" aria-labelledby="lahiretki-title">
+          <h2 id="lahiretki-title">Ensimmäiselle lähiretkelle</h2>
+          <ul>
+            <li>
+              <strong>Valitse lyhyt reitti, jolta voi kääntyä.</strong> Jätä
+              aikaa nuuskimiseen ja taukoon. Tarkista kohteen ohjeet etukäteen
+              ja pidä koira kytkettynä.
+            </li>
+            <li>
+              <strong>Pakkaa vettä molemmille ja koiralle kuppi.</strong> Ota
+              mukaan myös tuttu talutin ja kakkapusseja. Pakkaa otsalamppu,
+              jos retki voi venyä hämärään. Lyhyelle retkelle riittää usein
+              tavallinen reppu.
+            </li>
+          </ul>
+          <div className="outdoor-guide-sources">
+            <a className="site-link" href={trailEtiquette}>Luontoon-palvelun retkietiketti</a>
+          </div>
+        </section>
+      </div>
+    </article>
+  );
+}

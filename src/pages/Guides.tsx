@@ -46,6 +46,11 @@ export default function Guides() {
       description: "Näin voit kokeilla tallennettavaa puhenappia koiran kanssa.",
       href: "/guides/koiran-puhenapit",
     },
+    {
+      title: "Talvilenkille ja lähiretkelle koiran kanssa",
+      description: "Pitoa jäiselle lenkille, näkyvyyttä pimeään ja varusteet koiran lähiretkelle.",
+      href: "/guides/koiran-talviulkoilu",
+    },
   ] as const;
 
   return (

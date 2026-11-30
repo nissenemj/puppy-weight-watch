@@ -12,6 +12,14 @@ Peten ohjelmahakemus lähetettiin Pentulaskurin nykyiselle Adtraction-kanavalle 
 
 Salli Adtraction-seuranta ja suora kauppalinkki ovat samanarvoisia valintoja. Mainostajan nimi ja Mainoslinkki näkyvät seurantalinkin tekstissä. Kauppaan voi siirtyä myös suoralla linkillä. Seuranta alkaa klikkauksesta, ja valinnan voi perua evästeasetuksista.
 
+## Icebug FI ja Partioaitta
+
+Hakemukset lähetettiin Pentulaskurin Adtraction-kanavalle 30.11.2026. Ohjelmakorteissa Icebug FI:n provisio oli 8 % ja seuranta-aika 30 päivää. Partioaitan provisio oli 5,40 % ja seuranta-aika 14 päivää. Tarkista molemmat ohjelmakortit uudelleen käyttöönotossa.
+
+[Talvilenkille ja lähiretkelle koiran kanssa](https://www.pentulaskuri.com/guides/koiran-talviulkoilu) tarjoaa kaksi sijoittelua. Icebug FI sopii nastakävelykenkiin liukkaalla lenkkitiellä. Partioaitassa ensimmäinen kohde on [otsalamppujen valikoima](https://www.partioaitta.fi/varusteet/valaisimet/otsalamput/). Kumpikin sijoittelu voidaan ottaa käyttöön erikseen, kun ohjelma hyväksyy kanavan. Tarkista Icebugin linkkigeneraattorilla Suomen nastakävelykenkien sivu, lopullinen kohde ja toimitus Suomeen.
+
+Luo hakemuksen hyväksynnän jälkeen ohjelman omalla linkkigeneraattorilla pitkä linkki, jonka kohde vastaa oppaan suoraa kauppalinkkiä. Käytä EPI 1 -kentässä tunnistetta `talvilenkki` tai `lahiretki`. Lisää kohteet ja kauppakohtainen mittaus nykyiseen Adtraction-toteutukseen. Ensimmäisessä versiossa riittää yksi linkki käyttötarvetta kohti. Merkitse sponsoroitu linkki mainoslinkiksi ja nimeä mainostaja heti linkin yhteydessä.
+
 ## Ensimmäisen kuukauden mittaus
 
 Vertaa ruokalaskurin tuloksista kauppaan siirtymisiä laskentojen määrään. GA4:n `partner_shop_click` käyttää vain sijoittelua, kauppaa ja linkkityyppiä. Mittaus edellyttää analytiikkasuostumusta. Adtractionissa vertaa sijoittelujen klikkejä, hyväksyttyjä myyntejä ja komissiota EPI-tunnisteilla. GA4- ja Adtraction-luvut kuvaavat eri käyttäjäjoukkoja. Tarkista myös, säilyykö ruoka-annoksen laskennan valmistumisaste.
