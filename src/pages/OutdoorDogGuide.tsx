@@ -11,6 +11,8 @@ const coldWeatherGuide =
   "https://evidensia.fi/hoitovinkit/elainlaakari-nain-suojaat-lemmikkisi-pakkasilla/";
 const winterPawCare =
   "https://www.agria.fi/artikkelit/koira/hoito-ja-kaytos/koiran-tassuhuolto-talvella/";
+const unscentedPawWax =
+  "https://www.pienisaippuapaja.fi/tuote/nalan-tassuvaha/";
 const hikingWithDog =
   "https://www.luontoon.fi/fi/lajit/retkeily-ja-ulkoilu/vinkit/retkensuunnittelu/koiran-kanssa-retkelle";
 const dogNationalParkArticle =
@@ -85,6 +87,16 @@ export default function OutdoorDogGuide() {
             </a>
             <a className="site-link" href={winterPawCare}>
               Agria · Koiran tassuhuolto talvella
+            </a>
+          </div>
+          <div className="mt-4">
+            <p>
+              Kuiville anturoille yksi hajusteeton vaihtoehto on kotimainen
+              Nalan tassuvaha. Valmistajan mukaan siinä on sheavoita,
+              kookosrasvaa, mehiläisvahaa ja rypsiöljyä.
+            </p>
+            <a className="site-link" href={unscentedPawWax}>
+              Nalan tassuvaha · Pieni Saippuapaja
             </a>
           </div>
         </section>
