@@ -6,7 +6,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import SEO from "@/components/SEO";
-import { AdtractionPreferences, PetenShopLink } from "@/features/affiliate/AffiliateLinks";
+import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/AffiliateLinks";
 import { ADTRACTION_LINKS } from "@/features/affiliate/links";
 import puppyHome from "@/assets/puppy-home-1200.webp";
 import puppyHomeSmall from "@/assets/puppy-home-640.webp";
@@ -232,7 +232,7 @@ export default function PuppyStarterGuide() {
         <section className="journal-section" aria-labelledby="stores-title">
           <h2 id="stores-title">Pennun tarvikkeita verkkokaupassa</h2>
           <p>Vertaa sopivuutta, kokonaishintaa ja toimitusehtoja ennen tilausta.</p>
-          <PetenShopLink destination="preparation" />
+          <PartnerShopLink destination="preparation" />
         </section>
       )}
 

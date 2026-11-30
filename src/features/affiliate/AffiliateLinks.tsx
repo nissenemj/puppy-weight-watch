@@ -4,10 +4,9 @@ import { setAdtractionChoice, useAdtractionChoice } from "./choice";
 import {
   ADTRACTION_LINKS,
   HAS_ADTRACTION_LINKS,
+  getShopDestination,
   isPetenDestination,
-  PETEN_DESTINATIONS,
-  PETEN_NAME,
-  type PetenDestination,
+  type ShopDestination,
 } from "./links";
 import { trackGa4ShopClick } from "@/utils/ga4";
 
@@ -34,8 +33,9 @@ export function AdtractionPreferences({
       aria-label="Mainoslinkkien seuranta"
     >
       <p>
-        Adtraction voi yhdistää mainoslinkin klikkauksen ja ostoksen evästeen
-        avulla. Pentulaskuri voi saada ostoksesta komission.{" "}
+        {compact && <strong>Sisältää mainoslinkkejä. </strong>}
+        Adtraction voi yhdistää mainoslinkin klikkauksen ja ostoksen evästeiden
+        ja selaintietojen avulla. Pentulaskuri voi saada ostoksesta komission.{" "}
         {compact && <Link to="/cookies">Lisätiedot ja evästeasetukset</Link>}
       </p>
       <div className="analytics-preferences-actions">
@@ -67,27 +67,30 @@ export function AdtractionPreferences({
   );
 }
 
-export function PetenShopLink({
+export function PartnerShopLink({
   destination,
+  label,
 }: {
-  destination: PetenDestination;
+  destination: ShopDestination;
+  label?: string;
 }) {
   const choice = useAdtractionChoice();
   const affiliateHref =
     choice === "allowed" ? ADTRACTION_LINKS[destination] : undefined;
-  const placement =
-    destination === "preparation" ? "preparation_guide" : "food_result";
+  const shop = getShopDestination(destination);
   return (
     <a
       className="affiliate-store-link"
-      href={affiliateHref ?? PETEN_DESTINATIONS[destination]}
+      href={affiliateHref ?? shop.url}
       target="_blank"
       rel={
         affiliateHref ? "sponsored noopener noreferrer" : "noopener noreferrer"
       }
-      onClick={() => trackGa4ShopClick(placement, Boolean(affiliateHref))}
+      onClick={() => trackGa4ShopClick(shop.placement, Boolean(affiliateHref))}
     >
-      {affiliateHref ? `Mainoslinkki · ${PETEN_NAME}` : PETEN_NAME}
+      {affiliateHref && "Mainoslinkki · "}
+      {shop.name}
+      {label && ` · ${label}`}
       <ExternalLink size={16} aria-hidden="true" />
       <span className="sr-only"> (avautuu uuteen välilehteen)</span>
     </a>
@@ -99,7 +102,7 @@ export function FoodShopLink({ foodId }: { foodId: string }) {
   return (
     <div className="affiliate-food-store">
       <span>Sama tuote verkkokaupassa</span>
-      <PetenShopLink destination={foodId} />
+      <PartnerShopLink destination={foodId} />
     </div>
   );
 }

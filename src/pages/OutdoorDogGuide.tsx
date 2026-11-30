@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
+import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/AffiliateLinks";
+import { ADTRACTION_LINKS, HAS_OUTDOOR_ADTRACTION_LINKS } from "@/features/affiliate/links";
 import snowPhoto from "@/assets/editorial-snow.webp";
 
 const visibilityGuide = "https://www.liikenneturva.fi/liikenteessa/heijastin/";
@@ -32,6 +34,7 @@ export default function OutdoorDogGuide() {
       <Link to="/guides" className="site-link">
         <ArrowLeft size={16} aria-hidden="true" /> Takaisin tietopankkiin
       </Link>
+      {HAS_OUTDOOR_ADTRACTION_LINKS && <AdtractionPreferences compact />}
       <header className="outdoor-guide-hero">
         <div>
           <h1>Talvilenkille ja lähiretkelle koiran kanssa</h1>
@@ -67,6 +70,11 @@ export default function OutdoorDogGuide() {
               heijastin ja koiralle heijastava liivi, valjaat tai talutin.
               Otsalamppu auttaa näkemään päivän viimeisellä lenkillä, kun reitti
               jää katuvalojen ulkopuolelle.
+              {ADTRACTION_LINKS.partioaitta_headlamps && (
+                <div className="mt-2">
+                  <PartnerShopLink destination="partioaitta_headlamps" label="Otsalamput" />
+                </div>
+              )}
             </li>
             <li>
               <strong>Sovita lenkki koiran kylmänsietoon.</strong> Pakkasessa
@@ -113,6 +121,11 @@ export default function OutdoorDogGuide() {
               mukaan myös tuttu talutin ja kakkapusseja. Pakkaa otsalamppu,
               jos retki voi venyä hämärään. Lyhyelle retkelle riittää usein
               tavallinen reppu.
+              {ADTRACTION_LINKS.partioaitta_thermos && (
+                <div className="mt-2">
+                  <PartnerShopLink destination="partioaitta_thermos" label="Termospullot" />
+                </div>
+              )}
             </li>
           </ul>
           <div className="outdoor-guide-sources">
