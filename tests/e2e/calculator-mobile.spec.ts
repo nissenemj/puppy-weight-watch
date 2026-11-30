@@ -161,14 +161,20 @@ for (const width of [320, 1440]) {
     const food = page.getByLabel("Aikuisen koiran ruoka *", { exact: true });
     await page.getByText("Suodata proteiinin ja ainesosien mukaan", { exact: true }).click();
     await page.getByLabel("Eläinproteiinin lähde").selectOption("lamb");
-    await page.getByLabel("Rajaa pois ainesosa").selectOption("fish");
+    const exclusions = page.getByRole("group", { name: "Poissuljettavat ainesosat" });
+    const fish = exclusions.getByRole("checkbox", { name: "Kala", exact: true });
+    const chicken = exclusions.getByRole("checkbox", { name: "Kana", exact: true });
+    await fish.check();
     await expect(food.locator("option")).toHaveCount(2);
     await food.selectOption("hauhau-lammas-riisi-kaura-adult-fi");
     await page.getByText("Koostumus · 23 % raakavalkuaista", { exact: true }).click();
     const composition = page.locator(".food-catalog-composition");
     await expect(composition).toContainText("Lammas, Kana");
     await expect(composition.getByRole("link", { name: "Avaa ainesosaluettelo" })).toBeVisible();
-    await page.getByLabel("Rajaa pois ainesosa").selectOption("chicken");
+    await chicken.focus();
+    await chicken.press("Space");
+    await expect(chicken).toBeChecked();
+    await expect(fish).toBeChecked();
     await expect(food).toHaveValue("");
     await expect(page.getByText(/rajauksilla ei löytynyt ruokia/i)).toBeVisible();
     expect(
@@ -180,6 +186,20 @@ for (const width of [320, 1440]) {
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze()).violations,
     ).toEqual([]);
+    await page.getByRole("button", { name: "Tyhjennä suodattimet" }).click();
+    await expect(chicken).not.toBeChecked();
+    await expect(fish).not.toBeChecked();
+    await expect(food.locator("option")).toHaveCount(9);
+
+    const wheat = exclusions.getByRole("checkbox", { name: "Vehnä", exact: true });
+    const oat = exclusions.getByRole("checkbox", { name: "Kaura", exact: true });
+    await wheat.check();
+    await expect(food.locator("option")).toHaveCount(7);
+    await oat.check();
+    await expect(food.locator("option")).toHaveCount(3);
+    await wheat.uncheck();
+    await expect(oat).toBeChecked();
+    await expect(food.locator("option")).toHaveCount(4);
   });
 }
 
