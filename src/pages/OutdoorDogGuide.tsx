@@ -7,12 +7,8 @@ import {
   Backpack,
   Check,
   Compass,
-  Footprints,
-  Leaf,
   Map,
   Moon,
-  Sparkles,
-  Sun,
   Trees,
   Wind,
 } from "lucide-react";
@@ -23,6 +19,7 @@ import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/Aff
 import { ADTRACTION_LINKS } from "@/features/affiliate/links";
 import { PartioaittaBanner } from "@/features/affiliate/PartioaittaBanner";
 import snowPhoto from "@/assets/editorial-snow.webp";
+import retkiLandscape from "@/assets/retki-map-landscape.webp";
 import "@/styles/retki.css";
 
 const visibilityGuide = "https://www.liikenneturva.fi/liikenteessa/heijastin/";
@@ -52,6 +49,7 @@ type RetkiScene = {
   title: string;
   accent: string;
   icon: LucideIcon;
+  mapPoint: [number, number];
 };
 
 function StoryScene({
@@ -90,59 +88,69 @@ function StoryScene({
 function RetkiStage({ scene }: { scene: RetkiScene }) {
   const reducedMotion = useReducedMotion();
   const StageIcon = scene.icon;
+  const activeIndex = retkiScenes.indexOf(scene);
+  const [x, y] = scene.mapPoint;
 
   return (
-    <aside className="retki-stage" aria-label="Retken eteneminen">
+    <aside id="retkikartta" className="retki-stage" aria-label="Retken eteneminen">
       <div className="retki-stage-topline">
         <span>Retkikartta</span>
-        <span aria-hidden="true">{scene.number} / 04</span>
+        <span aria-hidden="true">{scene.number} / {retkiScenes.length}</span>
       </div>
-      <div className="retki-stage-art" aria-hidden="true">
-        <div className="retki-stage-horizon" />
+      <div className="retki-stage-art">
+        <img
+          src={retkiLandscape}
+          alt=""
+          width={768}
+          height={960}
+          loading="lazy"
+          decoding="async"
+        />
         <motion.div
-          className="retki-stage-sun"
-          animate={reducedMotion ? undefined : { rotate: 360 }}
-          transition={{ duration: 38, repeat: Infinity, ease: "linear" }}
+          className="retki-map-light"
+          aria-hidden="true"
+          initial={false}
+          animate={{ left: `${x}%`, top: `${y}%` }}
+          transition={{ duration: reducedMotion ? 0 : 0.7, ease: "easeInOut" }}
+        />
+        <svg
+          className="retki-map-trail"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
         >
-          <Sun size={38} strokeWidth={1.2} />
-        </motion.div>
-        <motion.div
-          className="retki-stage-leaf retki-stage-leaf-one"
-          animate={reducedMotion ? undefined : { y: [0, -7, 0], rotate: [-9, 4, -9] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Leaf size={32} strokeWidth={1.2} />
-        </motion.div>
-        <motion.div
-          className="retki-stage-leaf retki-stage-leaf-two"
-          animate={reducedMotion ? undefined : { y: [0, 8, 0], rotate: [12, 0, 12] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-        >
-          <Leaf size={24} strokeWidth={1.2} />
-        </motion.div>
-        <div className="retki-stage-path retki-stage-path-back" />
-        <motion.div
-          className="retki-stage-puppy"
-          animate={reducedMotion ? undefined : { y: [0, -5, 0], rotate: [-2, 1, -2] }}
-          transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Footprints size={78} strokeWidth={1.05} />
-        </motion.div>
-        <div className="retki-stage-path retki-stage-path-front" />
-        <motion.div
-          className="retki-stage-sparkle retki-stage-sparkle-one"
-          animate={reducedMotion ? undefined : { opacity: [0.35, 1, 0.35], scale: [0.85, 1.1, 0.85] }}
-          transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Sparkles size={21} strokeWidth={1.2} />
-        </motion.div>
-        <motion.div
-          className="retki-stage-sparkle retki-stage-sparkle-two"
-          animate={reducedMotion ? undefined : { opacity: [0.25, 0.8, 0.25], scale: [1, 0.8, 1] }}
-          transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        >
-          <Sparkles size={14} strokeWidth={1.2} />
-        </motion.div>
+          <path className="retki-map-trail-shadow" d={mapTrail.join(" ")} />
+          <path className="retki-map-trail-guide" d={mapTrail.join(" ")} />
+          {mapTrail.map((segment, index) => (
+            <motion.path
+              key={segment}
+              className="retki-map-trail-travelled"
+              d={segment}
+              strokeOpacity={index < activeIndex ? 1 : 0}
+              initial={false}
+              animate={{ pathLength: index < activeIndex ? 1 : 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.7, ease: "easeInOut" }}
+            />
+          ))}
+        </svg>
+        <ol className="retki-map-stops" role="list" aria-label="Retken vaiheet">
+          {retkiScenes.map((step) => (
+            <li
+              key={step.id}
+              style={{ left: `${step.mapPoint[0]}%`, top: `${step.mapPoint[1]}%` }}
+            >
+              <a
+                href={`#retki-${step.id}`}
+                aria-label={`${step.number}: ${step.label}`}
+                aria-current={step.id === scene.id ? "step" : undefined}
+                title={step.label}
+              >
+                <span aria-hidden="true">{step.number}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -162,20 +170,6 @@ function RetkiStage({ scene }: { scene: RetkiScene }) {
           </div>
         </motion.div>
       </AnimatePresence>
-      <ol className="retki-stage-progress" aria-label="Retken vaiheet">
-        {retkiScenes.map((step) => (
-          <li key={step.id} className={step.id === scene.id ? "is-active" : undefined}>
-            <a
-              href={`#retki-${step.id}`}
-              aria-label={`${step.number}: ${step.label}`}
-              aria-current={step.id === scene.id ? "step" : undefined}
-            >
-              <span aria-hidden="true" />
-              <span>{step.number}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
     </aside>
   );
 }
@@ -188,6 +182,7 @@ const retkiScenes: RetkiScene[] = [
     title: "Pieni reitti on hyvä alku.",
     accent: "#d8b35d",
     icon: Compass,
+    mapPoint: [21, 79],
   },
   {
     id: "reppu",
@@ -196,6 +191,7 @@ const retkiScenes: RetkiScene[] = [
     title: "Pakkaa vain se, mikä tekee olosta hyvän.",
     accent: "#75986d",
     icon: Backpack,
+    mapPoint: [62, 61],
   },
   {
     id: "polku",
@@ -204,6 +200,7 @@ const retkiScenes: RetkiScene[] = [
     title: "Nuuhkiminen kuuluu matkaan.",
     accent: "#6f9aaa",
     icon: Trees,
+    mapPoint: [32, 39],
   },
   {
     id: "paluu",
@@ -212,7 +209,14 @@ const retkiScenes: RetkiScene[] = [
     title: "Hyvä retki jättää tilaa seuraavalle.",
     accent: "#b77b5b",
     icon: Moon,
+    mapPoint: [76, 20],
   },
+];
+
+const mapTrail = [
+  "M 21 79 C 27 84 35 82 44 74 C 50 68 57 69 62 61",
+  "M 62 61 C 67 51 50 53 39 49 C 31 46 27 43 32 39",
+  "M 32 39 C 39 34 47 44 57 34 C 64 27 65 23 76 20",
 ];
 
 export default function OutdoorDogGuide() {

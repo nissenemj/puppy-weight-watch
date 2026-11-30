@@ -139,71 +139,138 @@
 .retki-stage {
   position: sticky;
   top: 5.5rem;
+  scroll-margin-top: 5.5rem;
   min-width: 0;
-  padding: 1.25rem;
-  background: var(--retki-paper);
+  padding: 0.875rem;
+  border: 1px solid #355347;
+  border-radius: 1rem;
+  background: #142b24;
+  color: #fff4de;
+  box-shadow: 0 18px 38px rgb(19 42 34 / 21%);
 }
 
 .retki-stage-topline {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  color: var(--retki-muted);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  padding: 0.2rem 0.2rem 0.8rem;
+  font: 400 1.38rem/1.1 Georgia, serif;
+}
+
+.retki-stage-topline > span:last-child {
+  flex: none;
+  color: #e7cca0;
+  font: 600 0.82rem/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 .retki-stage-art {
   position: relative;
-  min-height: 16rem;
-  margin: 1rem -0.25rem 0;
+  isolation: isolate;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: linear-gradient(180deg, #f3e9cc 0%, #f8f5e9 54%, #e5eee0 54%, #e5eee0 100%);
+  border-radius: 0.7rem;
+  background: #344936;
 }
 
-.retki-stage-horizon {
+.retki-stage-art > img,
+.retki-map-trail {
   position: absolute;
-  right: -12%;
-  bottom: 28%;
-  left: -12%;
-  height: 18%;
-  border-radius: 50% 50% 0 0;
-  background: #cadbc5;
-  opacity: 0.65;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.retki-stage-sun { position: absolute; top: 1.3rem; right: 1.5rem; color: #c28d3c; }
-.retki-stage-leaf { position: absolute; color: #6c8e70; }
-.retki-stage-leaf-one { top: 2.75rem; left: 1.5rem; }
-.retki-stage-leaf-two { top: 5rem; left: 3.9rem; color: #9caf87; }
-
-.retki-stage-path {
+.retki-stage-art > img { object-fit: cover; }
+.retki-stage-art::after {
   position: absolute;
-  right: 18%;
-  bottom: -13%;
-  left: 26%;
-  height: 70%;
-  border: 2px solid rgba(82, 116, 93, 0.28);
-  border-bottom: 0;
-  border-radius: 55% 45% 0 0;
-  transform: rotate(-17deg);
+  z-index: 1;
+  inset: 0;
+  box-shadow: inset 0 0 25px rgb(12 24 20 / 48%);
+  content: "";
+  pointer-events: none;
 }
 
-.retki-stage-path-front { right: 5%; bottom: -32%; left: 42%; transform: rotate(18deg); opacity: 0.75; }
-.retki-stage-puppy { position: absolute; right: 27%; bottom: 18%; color: var(--retki-ink); transform: rotate(-12deg); }
-.retki-stage-sparkle { position: absolute; color: #c28d3c; }
-.retki-stage-sparkle-one { top: 40%; left: 27%; }
-.retki-stage-sparkle-two { right: 24%; bottom: 28%; }
+.retki-map-light {
+  position: absolute;
+  z-index: 2;
+  width: 56%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgb(255 213 133 / 34%), transparent 70%);
+  pointer-events: none;
+}
+
+.retki-map-trail { z-index: 3; pointer-events: none; }
+.retki-map-trail path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.retki-map-trail :is(.retki-map-trail-shadow, .retki-map-trail-guide) {
+  vector-effect: non-scaling-stroke;
+}
+.retki-map-trail-shadow { stroke: rgb(12 29 23 / 78%); stroke-width: 6; }
+.retki-map-trail-guide { stroke: #fff0ce; stroke-width: 2.5; stroke-dasharray: 2.5 5; }
+.retki-map-trail-travelled {
+  stroke: #ffda84;
+  stroke-width: 0.9;
+  filter: drop-shadow(0 0 3px #edac51);
+}
+
+.retki-map-stops {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.retki-map-stops li { position: absolute; transform: translate(-50%, -50%); }
+.retki-map-stops a {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: #183126;
+  font-size: 0.8rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.retki-map-stops a > span {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border: 2px solid #233c31;
+  border-radius: 50%;
+  background: #fff3d9;
+  box-shadow: 0 2px 6px #142a24;
+  transition: transform 250ms ease, background-color 250ms ease, box-shadow 250ms ease;
+}
+.retki-map-stops a:is(:hover, [aria-current="step"]) > span {
+  transform: scale(1.17);
+  background: #ffd280;
+}
+.retki-map-stops [aria-current="step"] > span {
+  box-shadow: 0 0 0 3px #ffe8ac, 0 0 18px 4px #e49f58;
+}
+.site-frame .retki-map-stops a:focus-visible {
+  outline-color: #fff3d9 !important;
+  outline-offset: 3px !important;
+}
 
 .retki-stage-caption {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  min-height: 4.5rem;
-  padding: 1rem 0 0.85rem;
-  border-bottom: 1px solid var(--retki-line);
+  min-height: 5.25rem;
+  padding: 0.85rem 0.15rem 0.3rem;
 }
 
 .retki-stage-icon {
@@ -213,19 +280,12 @@
   height: 2.65rem;
   place-items: center;
   border-radius: 50%;
-  color: var(--retki-ink);
-  background: color-mix(in srgb, var(--retki-moss) 16%, white);
+  color: #f8d498;
+  background: #2e473b;
 }
 
-.retki-stage-caption p { margin: 0 0 0.2rem; color: var(--retki-muted); font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; }
-.retki-stage-caption strong { display: block; font: 400 1.15rem/1.2 Georgia, serif; }
-
-.retki-stage-progress { display: flex; gap: 0; margin: 0; padding: 1rem 0 0; list-style: none; }
-.retki-stage-progress li { flex: 1; min-width: 0; }
-.retki-stage-progress a { display: grid; gap: 0.45rem; color: var(--retki-muted); font-size: 0.68rem; text-decoration: none; }
-.retki-stage-progress a > span:first-child { display: block; height: 2px; background: var(--retki-line); transition: background 220ms ease; }
-.retki-stage-progress li.is-active a > span:first-child { background: var(--retki-moss); }
-.retki-stage-progress li.is-active a { color: var(--retki-ink); font-weight: 700; }
+.retki-stage-caption p { margin: 0 0 0.2rem; color: #e7cca0; font-size: 0.875rem; }
+.retki-stage-caption strong { display: block; color: #fff4de; font: 400 1.18rem/1.2 Georgia, serif; }
 
 .retki-story { min-width: 0; }
 .retki-map-card { scroll-margin-top: 6rem; }
@@ -279,7 +339,6 @@
 @media (min-width: 768px) {
   .retki-hero { grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.78fr); gap: clamp(3rem, 8vw, 9rem); }
   .retki-story-layout { grid-template-columns: minmax(16rem, 0.72fr) minmax(0, 1.28fr); }
-  .retki-stage { padding: 1.5rem; }
   .retki-sources { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
 }
 
@@ -288,8 +347,7 @@
   .retki-route-label { margin-left: 0.2rem; }
   .retki-hero { padding-top: 3rem; }
   .retki-hero-photo::before { inset: 0.75rem -0.75rem -0.75rem 0.75rem; }
-  .retki-stage { position: relative; top: auto; margin-bottom: 2rem; padding: 1rem; }
-  .retki-stage-art { min-height: 13rem; }
+  .retki-stage { position: relative; top: auto; margin-bottom: 2rem; }
   .retki-scene { grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.85rem; min-height: 0; }
   .retki-scene-marker::before { min-height: 1.75rem; }
   .retki-scene-marker svg { width: 16px; height: 16px; }
@@ -298,6 +356,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .retki-stage-progress a > span:first-child { transition: none; }
+  .retki-map-stops a > span { transition: none; }
   .retki-hero-photo { animation: none; }
 }
