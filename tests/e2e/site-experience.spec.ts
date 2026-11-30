@@ -155,6 +155,32 @@ test("the nearby hiking guide links to the map and regional dog forest directory
     .toHaveAttribute("href", "https://www.suomenkoirametsat.com/regions");
 });
 
+test("the outdoor story follows scrolling and respects reduced motion", async ({ page }) => {
+  const path = "/guides/koiran-talviulkoilu";
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(path);
+  const photo = page.getByRole("img", { name: "Kaksi koiraa seisoo lumessa ulkoilutakeissa." });
+  await expect(photo).toBeVisible();
+  const photoTransform = () => photo.evaluate((img) => getComputedStyle(img).transform);
+  await expect.poll(photoTransform).not.toBe("none");
+  const initial = await photoTransform();
+
+  await page.getByRole("link", { name: "Aloita retki" }).click();
+  await expect(page).toHaveURL(/#talvilenkki$/);
+  await expect.poll(photoTransform).not.toBe(initial);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(path);
+  await page.getByRole("link", { name: "Aloita retki" }).click();
+  await expect(page).toHaveURL(/#talvilenkki$/);
+  await expect.poll(photoTransform).toBe("none");
+  await page.getByRole("navigation", { name: "Ulkoiluoppaan osiot" })
+    .getByRole("link", { name: "Koirametsät" }).click();
+  await expect(page).toHaveURL(/#koirametsat$/);
+  await expect(page.getByRole("link", { name: "Avaa koirametsäkartta" })).toBeVisible();
+});
+
 for (const width of [320, 768, 1024, 1440]) {
   for (const [route, screenshotName] of [
     ["/", "etusivu"],
