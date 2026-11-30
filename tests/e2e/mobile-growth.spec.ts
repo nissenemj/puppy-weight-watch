@@ -122,6 +122,40 @@ test("a rejected browser save keeps the weight in the form and records no comple
   expect(await completionEvents(page)).toEqual([]);
 });
 
+test("the return milestone counts a new current-day weighing after the first day", async ({ page }) => {
+  await page.route(googleTag, (route) => route.fulfill({ body: "" }));
+  await page.clock.setFixedTime(new Date("2026-11-15T12:00:00Z"));
+  await page.goto("/weight-tracker");
+  await page.getByRole("button", { name: "Salli analytiikka" }).click();
+  const weight = page.getByLabel("Paino (kg)");
+  const date = page.getByLabel("Punnituspäivä");
+  const submit = page.getByRole("button", { name: "Lisää paino", exact: true });
+  const followUps = () => page.evaluate(() =>
+    (window.dataLayer ?? []).map((entry) => Array.from(entry as ArrayLike<unknown>))
+      .filter(([command, event]) => command === "event" && event === "weight_follow_up_saved"),
+  );
+  await weight.fill("4,5");
+  await submit.click();
+  await weight.fill("4,6");
+  await submit.click();
+  expect(await followUps()).toEqual([]);
+
+  await page.clock.setFixedTime(new Date("2026-11-18T12:00:00Z"));
+  await date.fill("2026-11-10");
+  await weight.fill("4,2");
+  await submit.click();
+  expect(await followUps()).toEqual([]);
+  await weight.fill("4,8");
+  await submit.click();
+  expect(await followUps()).toEqual(previewTag ? [["event", "weight_follow_up_saved", {
+    life_stage: "puppy",
+    storage_type: "browser",
+    send_to: previewTag,
+    page_location: canonical + "/weight-tracker",
+    page_referrer: "",
+  }]] : []);
+});
+
 function feedingEvents(page: Page) {
   return page.evaluate(() =>
     ((window as Window & { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [])

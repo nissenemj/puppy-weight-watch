@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useLocation } from "react-router-dom";
-import { trackGa4FirstWeight } from "@/utils/ga4";
+import { trackGa4FirstWeight, trackGa4WeightFollowUp } from "@/utils/ga4";
 import { SkeletonMobileCard } from "@/components/ui/skeleton";
 import {
   Card,
@@ -18,7 +18,6 @@ import { useToast } from "@/hooks/use-toast";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
-import { dbToAppTypes } from "@/utils/typeUtils";
 import { User } from "@supabase/supabase-js";
 import { useGuestAuth } from "@/contexts/GuestAuthContext";
 import { BookGrowthChart } from "@/features/annual-book/BookGrowthChart";
@@ -27,7 +26,6 @@ import AdultFoodCalculator from "./AdultFoodCalculator";
 import SafetyNewsFeed from "./SafetyNewsFeed";
 import OnboardingWizard from "@/features/onboarding/components/OnboardingWizard";
 import DogSelector from "@/components/DogSelector";
-import WeightEntry from "@/features/weight-tracking/components/WeightEntry";
 import GrowthDevelopmentSection from "./GrowthDevelopmentSection";
 import AchievementSystem from "./AchievementSystem";
 import AuthModal from "./AuthModal";
@@ -50,18 +48,18 @@ import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { fi } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { localDay } from "@/utils/localDay";
+import { formatDay } from "@/features/annual-book/model";
+import {
+  compareMeasurements,
+  isMeasurementDay,
+  isWeightFollowUp,
+  type WeightMeasurement,
+} from "@/features/weight-tracking/measurements";
 
 // Import the generated assets (used in AuthModal)
 import heroIllustration from "@/assets/hero-3d.png";
 import emptyStateIllustration from "@/assets/empty-state-3d.png";
-
-interface WeightEntry {
-  id: string;
-  user_id: string;
-  date: string;
-  weight: number;
-  created_at: string;
-}
 
 export default function ModernPuppyWeightTracker({
   isAdult = false,
@@ -69,16 +67,31 @@ export default function ModernPuppyWeightTracker({
   isAdult?: boolean;
 }) {
   const [currentWeight, setCurrentWeight] = useState("");
+  const [dateOverride, setDateOverride] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [dateError, setDateError] = useState("");
+  const today = localDay();
+  const measurementDate = dateOverride ?? today;
   const [weightError, setWeightError] = useState("");
   const [weightNotice, setWeightNotice] = useState("");
   const [isSavingWeight, setSavingWeight] = useState(false);
   const savingWeight = useRef(false);
   const weightInput = useRef<HTMLInputElement>(null);
+  const dateInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (weightError) weightInput.current?.focus();
   }, [weightError]);
-  const [entries, setEntries] = useState<WeightEntry[]>([]);
-  const loadedEntryCount = useRef<{ dogId: string; count: number } | null>(null);
+  useEffect(() => {
+    if (dateError) dateInput.current?.focus();
+  }, [dateError]);
+  const [history, setHistory] = useState<{
+    dogId: string;
+    userId: string;
+    entries: WeightMeasurement[];
+  } | null>(null);
+  const [historyLoadFailed, setHistoryLoadFailed] = useState(false);
+  const loadSequence = useRef(0);
+  const pendingInsert = useRef<{ key: string; id: string } | null>(null);
   const { hash } = useLocation();
   const focusEntry = useCallback((section: HTMLDivElement | null) => {
     if (section && hash === "#uusi-punnitus") {
@@ -115,11 +128,18 @@ export default function ModernPuppyWeightTracker({
     guestWeightEntries,
     guestDogProfile,
     addGuestWeightEntry,
+    updateGuestWeightEntry,
     updateGuestDogProfile,
-    signInWithEmail,
-    signUpWithEmail,
-    syncGuestDataToUser,
   } = useGuestAuth();
+  const accountHistory =
+    history && history.dogId === selectedDog?.id && history.userId === user?.id
+      ? history.entries : null;
+  const entries = useMemo(
+    () => isGuest ? [...guestWeightEntries].sort(compareMeasurements) : accountHistory ?? [],
+    [isGuest, guestWeightEntries, accountHistory],
+  );
+  const editingEntry = entries.find((entry) => entry.id === editingId);
+  const sameDayEntry = entries.filter((entry) => entry.date === measurementDate).at(-1);
 
   // Pull to refresh hook
   const { containerRef, isRefreshing, pullDistance, shouldShowIndicator } =
@@ -136,41 +156,14 @@ export default function ModernPuppyWeightTracker({
       disabled: false, // Allow refresh for both authenticated and guest users
     });
 
-  // Load guest data when in guest mode
   useEffect(() => {
-    if (isGuest && guestWeightEntries.length > 0) {
-      // Convert guest entries to chart format
-      const convertedEntries = guestWeightEntries.map(
-        (entry: {
-          id: string;
-          date: string;
-          weight: number;
-          created_at: string;
-        }) => ({
-          id: entry.id,
-          user_id: "guest",
-          date: entry.date,
-          weight: entry.weight,
-          created_at: entry.created_at,
-        }),
-      );
-      setEntries(
-        convertedEntries.sort(
-          (a, b) =>
-            a.date.localeCompare(b.date) ||
-            a.created_at.localeCompare(b.created_at),
-        ),
-      );
-
-      // Set guest dog profile if available
-      if (guestDogProfile && !selectedDog) {
-        setSelectedDog({
-          id: "guest-dog",
-          name: guestDogProfile.name || "Pentuni",
-        });
-      }
+    if (isGuest && guestDogProfile && !selectedDog) {
+      setSelectedDog({
+        id: "guest-dog",
+        name: guestDogProfile.name || "Pentuni",
+      });
     }
-  }, [isGuest, guestWeightEntries, guestDogProfile, selectedDog]);
+  }, [isGuest, guestDogProfile, selectedDog]);
 
   const checkForOnboarding = useCallback(async () => {
     if (!user) return;
@@ -201,16 +194,20 @@ export default function ModernPuppyWeightTracker({
   }, [user]);
 
   const fetchWeightEntries = useCallback(async () => {
-    if (!user || !selectedDog) return;
+    if (!user || !selectedDog || selectedDog.id === "guest-dog") return;
 
+    const request = ++loadSequence.current;
+    setHistoryLoadFailed(false);
     const { data, error } = await supabase
       .from("weight_entries")
-      .select("*")
+      .select("id,date,weight,created_at")
       .eq("user_id", user.id)
       .eq("dog_id", selectedDog.id)
       .order("date", { ascending: true });
 
+    if (request !== loadSequence.current) return;
     if (error) {
+      setHistoryLoadFailed(true);
       console.error("Error fetching weight entries:", error);
       toast({
         title: "Virhe",
@@ -218,13 +215,16 @@ export default function ModernPuppyWeightTracker({
         variant: "destructive",
       });
     } else if (data) {
-      loadedEntryCount.current = { dogId: selectedDog.id, count: data.length };
-      setEntries(dbToAppTypes.dogFood(data) as WeightEntry[]);
+      const measurements = data.map((entry) => ({
+        ...entry,
+        created_at: entry.created_at ?? undefined,
+      }));
+      setHistory({ dogId: selectedDog.id, userId: user.id, entries: measurements.sort(compareMeasurements) });
     }
   }, [user, selectedDog, toast]);
 
   const fetchDogBirthDate = useCallback(async () => {
-    if (!user || !selectedDog) return;
+    if (!user || !selectedDog || selectedDog.id === "guest-dog") return;
 
     const { data, error } = await supabase
       .from("puppy_books")
@@ -256,6 +256,10 @@ export default function ModernPuppyWeightTracker({
     }
   }, [user, selectedDog, fetchWeightEntries, fetchDogBirthDate]);
 
+  useEffect(() => {
+    if (user && selectedDog?.id === "guest-dog") setSelectedDog(null);
+  }, [user, selectedDog?.id]);
+
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
     fetchWeightEntries(); // Refresh data after onboarding
@@ -267,7 +271,7 @@ export default function ModernPuppyWeightTracker({
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    setEntries([]);
+    setHistory(null);
     setSelectedDog(null);
     toast({
       title: "Uloskirjautuminen onnistui",
@@ -275,11 +279,40 @@ export default function ModernPuppyWeightTracker({
     });
   };
 
+  const resetWeightForm = useCallback(() => {
+    setCurrentWeight("");
+    setDateOverride(null);
+    setEditingId(null);
+    setWeightError("");
+    setDateError("");
+    pendingInsert.current = null;
+  }, []);
+
+  const selectDog = useCallback((dogId: string, dog: typeof selectedDog) => {
+    if (selectedDog?.id !== dogId) {
+      resetWeightForm();
+      setWeightNotice("");
+    }
+    setSelectedDog(dogId && dog?.id ? dog : null);
+  }, [selectedDog?.id, resetWeightForm]);
+
+  const startWeightEdit = (entry: WeightMeasurement) => {
+    setEditingId(entry.id);
+    setDateOverride(entry.date);
+    setCurrentWeight(String(entry.weight).replace(".", ","));
+    setWeightError("");
+    setDateError("");
+    setWeightNotice("");
+    pendingInsert.current = null;
+    weightInput.current?.focus();
+  };
+
   const addWeightEntry = async () => {
     if (savingWeight.current) return;
     const normalized = currentWeight.trim().replace(",", ".");
     const weight = Number(normalized);
     setWeightNotice("");
+    setDateError("");
     if (
       !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized) ||
       !Number.isFinite(weight) ||
@@ -292,49 +325,87 @@ export default function ModernPuppyWeightTracker({
       return;
     }
     setWeightError("");
+    const now = new Date();
+    const saveDay = measurementDate;
+    if (!isMeasurementDay(saveDay, localDay(now))) {
+      setDateError("Anna kelvollinen punnituspäivä. Päivä voi olla tänään tai aiemmin.");
+      dateInput.current?.focus();
+      return;
+    }
+    if (editingId && !editingEntry) {
+      setDateError("Muokattavaa mittausta ei löydy. Peruuta ja valitse mittaus uudelleen.");
+      return;
+    }
+    if (editingEntry && editingEntry.date !== saveDay &&
+      entries.some((entry) => entry.date === saveDay)) {
+      setDateError("Tälle päivälle on jo mittaus. Valitse toinen punnituspäivä tai muokkaa kyseisen päivän mittausta.");
+      dateInput.current?.focus();
+      return;
+    }
+    const stage = isAdult ? "adult" : "puppy";
+    const followUp = !editingId && saveDay === localDay(now) && isWeightFollowUp(entries, now);
     savingWeight.current = true;
     setSavingWeight(true);
     try {
       if (isGuest) {
-        const first = addGuestWeightEntry(weight);
-        if (first) trackGa4FirstWeight(isAdult ? "adult" : "puppy", "browser");
+        if (editingEntry) {
+          updateGuestWeightEntry(editingEntry.id, { weight, date: saveDay });
+        } else if (addGuestWeightEntry(weight, saveDay)) {
+          trackGa4FirstWeight(stage, "browser");
+        } else if (followUp) {
+          trackGa4WeightFollowUp(stage, "browser");
+        }
         if (!guestDogProfile) updateGuestDogProfile({ name: "Pentuni" });
         setWeightNotice(
-          `${new Intl.NumberFormat("fi-FI").format(weight)} kg lisätty tämän selaimen muistiin.`,
+          `${new Intl.NumberFormat("fi-FI").format(weight)} kg ${editingEntry ? "päivitetty" : "lisätty"} tämän selaimen muistiin. Punnituspäivä ${formatDay(saveDay)}.`,
         );
-        setCurrentWeight("");
+        resetWeightForm();
         return;
       }
       if (!user || !selectedDog) {
         setWeightError("Valitse ensin koira painon lisäämiseen.");
         return;
       }
-      const today = new Date().toISOString().split("T")[0];
-      const existingEntry = entries.find((entry) => entry.date === today);
-      const response = existingEntry
-        ? await supabase
-            .from("weight_entries")
-            .update({ weight })
-            .eq("id", existingEntry.id)
-        : await supabase.from("weight_entries").insert([
-            {
-              user_id: user.id,
-              dog_id: selectedDog.id,
-              date: today,
-              weight,
-            },
-          ]);
-      if (response.error) throw response.error;
-      if (!existingEntry && loadedEntryCount.current?.dogId === selectedDog.id &&
-        loadedEntryCount.current.count === 0) {
-        loadedEntryCount.current.count = 1;
-        trackGa4FirstWeight(isAdult ? "adult" : "puppy", "account");
+      if (!accountHistory) throw new Error("Weight history is unavailable");
+      const existingEntry = editingEntry ?? entries.filter((entry) => entry.date === saveDay).at(-1);
+      if (existingEntry) {
+        const { data, error } = await supabase
+          .from("weight_entries")
+          .update({ weight, date: saveDay })
+          .eq("id", existingEntry.id)
+          .eq("dog_id", selectedDog.id)
+          .eq("user_id", user.id)
+          .eq("date", existingEntry.date)
+          .eq("weight", existingEntry.weight)
+          .select("id")
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          await fetchWeightEntries();
+          setWeightError("Mittaus on muuttunut. Tarkista mittausten tiedot ja yritä uudelleen.");
+          return;
+        }
+      } else {
+        // A failed response may arrive after the insert committed. Retry with the same row ID.
+        const key = JSON.stringify([user.id, selectedDog.id, saveDay, weight]);
+        const id = pendingInsert.current?.key === key ? pendingInsert.current.id : crypto.randomUUID();
+        pendingInsert.current = { key, id };
+        const { error } = await supabase.from("weight_entries").upsert([{
+          id,
+          user_id: user.id,
+          dog_id: selectedDog.id,
+          date: saveDay,
+          weight,
+        }], { onConflict: "id", ignoreDuplicates: true });
+        if (error) throw error;
+        if (entries.length === 0) trackGa4FirstWeight(stage, "account");
+        else if (followUp) trackGa4WeightFollowUp(stage, "account");
       }
       await fetchWeightEntries();
       setWeightNotice(
-        `${new Intl.NumberFormat("fi-FI").format(weight)} kg ${existingEntry ? "päivitetty tämän päivän mittaukseen" : "tallennettu"}.`,
+        `${new Intl.NumberFormat("fi-FI").format(weight)} kg ${existingEntry ? "päivitetty" : "tallennettu"}. Punnituspäivä ${formatDay(saveDay)}.`,
       );
-      setCurrentWeight("");
+      resetWeightForm();
     } catch (error) {
       console.error("Error saving weight entry:", error);
       setWeightError(
@@ -483,7 +554,7 @@ export default function ModernPuppyWeightTracker({
         );
         age = Math.max(0, ageInWeeks).toString();
       }
-      csvContent += `${format(new Date(entry.date), "dd.MM.yyyy")},${entry.weight},${age}\n`;
+      csvContent += `${formatDay(entry.date)},${entry.weight},${age}\n`;
     });
 
     // Download
@@ -597,14 +668,7 @@ export default function ModernPuppyWeightTracker({
               <DogSelector
                 user={user}
                 selectedDogId={selectedDog?.id}
-                onDogSelect={(dogId, dog) => {
-                  // Handle dog deletion - if no dogId, set selectedDog to null
-                  if (dogId && dog?.id) {
-                    setSelectedDog(dog);
-                  } else {
-                    setSelectedDog(null);
-                  }
-                }}
+                onDogSelect={selectDog}
               />
             </fieldset>
           )}
@@ -616,7 +680,7 @@ export default function ModernPuppyWeightTracker({
                 <CardHeader className="pb-3">
                   <h2 className="weight-entry-title flex flex-wrap items-center gap-2">
                     <Scale className="h-6 w-6 text-primary" />
-                    Lisää painomittaus{" "}
+                    {editingId ? "Muokkaa painomittausta" : "Lisää painomittaus"}{" "}
                     {isGuest && (
                       <Badge
                         variant="outline"
@@ -630,7 +694,7 @@ export default function ModernPuppyWeightTracker({
                 <CardContent className="space-y-4">
                   <form
                     noValidate
-                    aria-label="Uusi painomittaus"
+                    aria-label={editingId ? "Painomittauksen muokkaus" : "Uusi painomittaus"}
                     aria-busy={isSavingWeight}
                     onSubmit={(event) => {
                       event.preventDefault();
@@ -638,7 +702,7 @@ export default function ModernPuppyWeightTracker({
                     }}
                   >
                     <div className="weight-entry-fields flex flex-col sm:flex-row gap-3 sm:gap-4">
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <Label
                           htmlFor="current-weight"
                           className="text-base font-medium mb-2 block"
@@ -665,24 +729,68 @@ export default function ModernPuppyWeightTracker({
                           className="h-12 text-base rounded-xl border-2 focus:border-primary focus:ring-primary"
                         />
                       </div>
+                      <div className="flex-1 min-w-0">
+                        <Label
+                          htmlFor="weight-date"
+                          className="text-base font-medium mb-2 block"
+                        >
+                          Punnituspäivä
+                        </Label>
+                        <Input
+                          id="weight-date"
+                          ref={dateInput}
+                          name="date"
+                          type="date"
+                          max={today}
+                          value={measurementDate}
+                          disabled={isSavingWeight}
+                          aria-invalid={Boolean(dateError)}
+                          aria-describedby={dateError ? "weight-date-error" : undefined}
+                          onChange={(event) => {
+                            setDateOverride(event.target.value);
+                            setDateError("");
+                            setWeightNotice("");
+                          }}
+                          className="h-12 rounded-xl border-2"
+                        />
+                      </div>
                       <div className="flex items-end">
                         <Button
                           type="submit"
                           isLoading={isSavingWeight}
+                          disabled={!isGuest && !accountHistory}
                           loadingText="Tallennetaan…"
                           size="mobile"
                           className="weight-entry-submit w-full h-12"
                         >
-                          Lisää paino
+                          {editingId
+                            ? "Tallenna muutos"
+                            : !isGuest && sameDayEntry
+                              ? "Päivitä paino"
+                              : "Lisää paino"}
                         </Button>
                       </div>
                     </div>
                     <p id="weight-help" className="site-field-hint mt-3">
-                      Voit käyttää pilkkua tai pistettä.{" "}
-                      {isGuest
-                        ? "Paino tallentuu tähän selaimeen."
-                        : "Saman päivän aiempi mittaus päivittyy tilillesi."}
+                      Voit käyttää pilkkua tai pistettä. Valitse mittauksen päivä,
+                      jos se tehtiin aiemmin. {isGuest && "Paino tallentuu tähän selaimeen."}
                     </p>
+                    {!isGuest && sameDayEntry && !editingId && (
+                      <p className="site-field-hint mt-2">
+                        Tallennus päivittää valitun päivän viimeisimmän mittauksen
+                        ({new Intl.NumberFormat("fi-FI").format(sameDayEntry.weight)} kg).
+                      </p>
+                    )}
+                    {!isGuest && !accountHistory && (
+                      historyLoadFailed
+                        ? <Button type="button" variant="outline" className="mt-3" onClick={fetchWeightEntries}>Lataa mittaukset uudelleen</Button>
+                        : <p className="site-field-hint mt-2">Haetaan aiempia mittauksia…</p>
+                    )}
+                    {editingId && (
+                      <Button type="button" variant="outline" className="mt-3" disabled={isSavingWeight} onClick={resetWeightForm}>
+                        Peruuta muokkaus
+                      </Button>
+                    )}
                     {weightError && (
                       <p
                         id="weight-error"
@@ -690,6 +798,11 @@ export default function ModernPuppyWeightTracker({
                         className="mt-3 text-sm text-red-700"
                       >
                         {weightError}
+                      </p>
+                    )}
+                    {dateError && (
+                      <p id="weight-date-error" role="alert" className="mt-3 text-sm text-red-700">
+                        {dateError}
                       </p>
                     )}
                     <p
@@ -796,7 +909,7 @@ export default function ModernPuppyWeightTracker({
                   aria-label="Painonseurannan yhteenveto"
                 >
                   <div>
-                    <dt>Nykyinen paino</dt>
+                    <dt>Viimeisin paino</dt>
                     <dd>
                       {entries.length
                         ? `${new Intl.NumberFormat("fi-FI").format(getLatestWeight())} kg`
@@ -804,7 +917,7 @@ export default function ModernPuppyWeightTracker({
                     </dd>
                   </div>
                   <div>
-                    <dt>Painon muutos</dt>
+                    <dt>Muutos edelliseen</dt>
                     <dd>
                       {entries.length > 1 && getWeightChange() !== null
                         ? `${getWeightChange()! > 0 ? "+" : ""}${new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 }).format(getWeightChange()!)} kg`
@@ -846,9 +959,20 @@ export default function ModernPuppyWeightTracker({
                           emphasizeLatest
                           title={isAdult ? "Painokäyrä omista mittauksista" : undefined}
                           weights={entries.map((entry) => ({
-                            date: entry.date.slice(0, 10),
+                            ...entry,
                             kg: entry.weight,
                           }))}
+                          renderWeightAction={(entry) => (
+                            <button
+                              type="button"
+                              className="site-link"
+                              disabled={isSavingWeight}
+                              aria-label={`Muokkaa mittausta ${formatDay(entry.date)}, ${new Intl.NumberFormat("fi-FI").format(entry.weight)} kg`}
+                              onClick={() => startWeightEdit(entry)}
+                            >
+                              Muokkaa
+                            </button>
+                          )}
                         />
                       </div>
                       {!isAdult && birthDatePicker && (
@@ -869,7 +993,7 @@ export default function ModernPuppyWeightTracker({
                         Ensimmäinen mittaus aloittaa seurannan
                       </h3>
                       <p className="text-gray-500 mb-6">
-                        Lisää tämän päivän paino yllä olevaan kenttään.
+                        Lisää tämän päivän paino tai aiempi mittaus.
                         Ensimmäinen mittaus näkyy pisteenä, ja käyrä muodostuu
                         eri päivien mittauksista.
                       </p>

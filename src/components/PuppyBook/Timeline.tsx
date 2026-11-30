@@ -5,6 +5,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { EmptyState } from '@/components/EmptyState';
 import AddTimelineDialog from './AddTimelineDialog';
+import { formatDay } from '@/features/annual-book/model';
+import { formatKg } from '@/features/annual-book/growth';
 
 interface TimelineEntry {
   id: string;
@@ -22,9 +24,14 @@ interface TimelineEntry {
 
 interface TimelineProps {
   bookId: string;
+  dogId?: string;
 }
 
-const Timeline: React.FC<TimelineProps> = ({ bookId }) => {
+const isLinkedWeight = (entry: TimelineEntry) =>
+  entry.entry_type === 'weight_measurement' &&
+  typeof entry.metadata?.weight_entry_id === 'string';
+
+const Timeline: React.FC<TimelineProps> = ({ bookId, dogId }) => {
   const [entries, setEntries] = useState<TimelineEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -32,7 +39,7 @@ const Timeline: React.FC<TimelineProps> = ({ bookId }) => {
 
   useEffect(() => {
     loadTimelineEntries();
-  }, [bookId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [bookId, dogId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadTimelineEntries = async () => {
     try {
@@ -52,7 +59,32 @@ const Timeline: React.FC<TimelineProps> = ({ bookId }) => {
         return;
       }
 
-      setEntries((data as TimelineEntry[]) || []);
+      let timeline = (data as TimelineEntry[]) || [];
+      if (dogId && timeline.some(isLinkedWeight)) {
+        // Automatic timeline rows store a snapshot from when the measurement was inserted.
+        const { data: weights, error: weightError } = await supabase
+          .from('weight_entries')
+          .select('id,date,weight')
+          .eq('dog_id', dogId);
+        if (weightError) throw weightError;
+
+        const byId = new Map(weights.map((weight) => [weight.id, weight]));
+        timeline = timeline
+          .flatMap((entry) => {
+            if (!isLinkedWeight(entry)) return [entry];
+            const weight = byId.get(String(entry.metadata.weight_entry_id));
+            if (!weight) return [];
+            return [{
+              ...entry,
+              title: 'Painomittaus',
+              description: undefined,
+              entry_date: weight.date,
+              metadata: { ...entry.metadata, weight_kg: weight.weight },
+            }];
+          })
+          .sort((a, b) => b.entry_date.localeCompare(a.entry_date));
+      }
+      setEntries(timeline);
     } catch (error) {
       console.error('Error:', error);
     } finally {
@@ -145,7 +177,7 @@ const Timeline: React.FC<TimelineProps> = ({ bookId }) => {
                     <div className="mt-2 p-2 bg-blue-50 rounded-lg">
                       <div className="flex items-center gap-2 text-sm text-blue-700">
                         <Activity className="w-4 h-4" />
-                        <span className="font-medium">{entry.metadata.weight_kg as number} kg</span>
+                        <span className="font-medium">{formatKg(Number(entry.metadata.weight_kg))} kg</span>
                         {!!entry.metadata.auto_generated && (
                           <span className="text-xs text-blue-500">(Automaattinen merkintä)</span>
                         )}
@@ -155,7 +187,7 @@ const Timeline: React.FC<TimelineProps> = ({ bookId }) => {
                   <div className="flex items-center gap-4 text-xs text-gray-500 mt-2">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
-                      {new Date(entry.entry_date).toLocaleDateString('fi-FI')}
+                      {formatDay(entry.entry_date.slice(0, 10))}
                     </span>
                     <span className="capitalize">
                       {entry.entry_type === 'weight_measurement' ? 'Painomittaus' : entry.entry_type}

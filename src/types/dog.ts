@@ -20,6 +20,7 @@ export interface DogWithDetails extends Dog {
 export interface PuppyBook {
   id: string;
   puppy_id?: string;
+  dog_id?: string | null;
   owner_id: string;
   title: string;
   birth_date?: string;

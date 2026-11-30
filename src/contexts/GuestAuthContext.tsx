@@ -2,13 +2,10 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { User } from '@supabase/supabase-js'
 import { supabase } from '@/integrations/supabase/client'
 import { signInWithEnabledProvider } from '@/services/authProviderService'
+import { type WeightMeasurement } from '@/features/weight-tracking/measurements'
+import { localDay } from '@/utils/localDay'
 
-interface GuestWeightEntry {
-  id: string
-  date: string
-  weight: number
-  created_at: string
-}
+type GuestWeightEntry = WeightMeasurement & { created_at: string }
 
 interface GuestDogProfile {
   name: string
@@ -28,7 +25,8 @@ interface GuestAuthContextType {
   guestDogProfile: GuestDogProfile | null
 
   // Guest actions
-  addGuestWeightEntry: (weight: number) => boolean
+  addGuestWeightEntry: (weight: number, date?: string) => boolean
+  updateGuestWeightEntry: (id: string, measurement: Pick<GuestWeightEntry, 'date' | 'weight'>) => void
   updateGuestDogProfile: (profile: GuestDogProfile) => void
   clearGuestData: () => void
 
@@ -44,6 +42,12 @@ const GuestAuthContext = createContext<GuestAuthContextType | undefined>(undefin
 
 const GUEST_DATA_KEY = 'pentulaskuri-guest-data'
 const GUEST_PROFILE_KEY = 'pentulaskuri-guest-profile'
+
+function readGuestWeightEntries(): GuestWeightEntry[] {
+  const stored = JSON.parse(localStorage.getItem(GUEST_DATA_KEY) ?? '[]')
+  if (!Array.isArray(stored)) throw new Error('Invalid guest measurements')
+  return stored
+}
 
 interface GuestAuthProviderProps {
   children: ReactNode
@@ -70,21 +74,30 @@ export function GuestAuthProvider({ children }: GuestAuthProviderProps) {
     localStorage.removeItem(GUEST_PROFILE_KEY)
   }, [])
 
-  const addGuestWeightEntry = useCallback((weight: number) => {
+  const saveGuestWeightEntries = useCallback((entries: GuestWeightEntry[]) => {
+    localStorage.setItem(GUEST_DATA_KEY, JSON.stringify(entries))
+    latestGuestEntriesRef.current = entries
+    setGuestWeightEntries(entries)
+  }, [])
+
+  const addGuestWeightEntry = useCallback((weight: number, date = localDay()) => {
     const newEntry: GuestWeightEntry = {
-      id: `guest-${Date.now()}`,
-      date: new Date().toISOString().split('T')[0],
+      id: `guest-${crypto.randomUUID()}`,
+      date,
       weight,
       created_at: new Date().toISOString()
     }
 
-    const previous = latestGuestEntriesRef.current
-    const next = [newEntry, ...previous].slice(0, 50)
-    localStorage.setItem(GUEST_DATA_KEY, JSON.stringify(next))
-    latestGuestEntriesRef.current = next
-    setGuestWeightEntries(next)
+    const previous = readGuestWeightEntries()
+    saveGuestWeightEntries([newEntry, ...previous])
     return previous.length === 0
-  }, [])
+  }, [saveGuestWeightEntries])
+
+  const updateGuestWeightEntry = useCallback((id: string, measurement: Pick<GuestWeightEntry, 'date' | 'weight'>) => {
+    const previous = readGuestWeightEntries()
+    if (!previous.some(entry => entry.id === id)) throw new Error('Missing guest measurement')
+    saveGuestWeightEntries(previous.map(entry => entry.id === id ? { ...entry, ...measurement } : entry))
+  }, [saveGuestWeightEntries])
 
   const updateGuestDogProfile = useCallback((profile: GuestDogProfile) => {
     setGuestDogProfile(profile)
@@ -167,17 +180,18 @@ export function GuestAuthProvider({ children }: GuestAuthProviderProps) {
 
   // Load guest data from localStorage on mount
   useEffect(() => {
-    const savedEntries = localStorage.getItem(GUEST_DATA_KEY)
-    const savedProfile = localStorage.getItem(GUEST_PROFILE_KEY)
-
-    if (savedEntries) {
+    const loadEntries = () => {
       try {
-        setGuestWeightEntries(JSON.parse(savedEntries))
+        const entries = readGuestWeightEntries()
+        latestGuestEntriesRef.current = entries
+        setGuestWeightEntries(entries)
       } catch (error) {
         console.error('Failed to parse guest weight entries:', error)
       }
     }
+    loadEntries()
 
+    const savedProfile = localStorage.getItem(GUEST_PROFILE_KEY)
     if (savedProfile) {
       try {
         setGuestDogProfile(JSON.parse(savedProfile))
@@ -185,6 +199,11 @@ export function GuestAuthProvider({ children }: GuestAuthProviderProps) {
         console.error('Failed to parse guest profile:', error)
       }
     }
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === GUEST_DATA_KEY || event.key === null) loadEntries()
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
   }, [])
 
   // Initialize auth state
@@ -294,6 +313,7 @@ export function GuestAuthProvider({ children }: GuestAuthProviderProps) {
     guestWeightEntries,
     guestDogProfile,
     addGuestWeightEntry,
+    updateGuestWeightEntry,
     updateGuestDogProfile,
     clearGuestData,
     signInWithEmail,

@@ -1,11 +1,13 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { formatDay, type AnnualBook } from "./model";
 import { CHART, formatKg, growthSeries } from "./growth";
 
-export function BookWeightTable({
+export function BookWeightTable<T extends AnnualBook["weights"][number]>({
   weights,
+  renderAction,
 }: {
-  weights: AnnualBook["weights"];
+  weights: T[];
+  renderAction?: (weight: T) => ReactNode;
 }) {
   return (
     <table>
@@ -14,6 +16,7 @@ export function BookWeightTable({
         <tr>
           <th scope="col">Päivämäärä</th>
           <th scope="col">Paino (kg)</th>
+          {renderAction && <th scope="col">Toiminto</th>}
         </tr>
       </thead>
       <tbody>
@@ -21,6 +24,7 @@ export function BookWeightTable({
           <tr key={`${weight.date}-${index}`}>
             <td>{formatDay(weight.date)}</td>
             <td>{formatKg(weight.kg)}</td>
+            {renderAction && <td>{renderAction(weight)}</td>}
           </tr>
         ))}
       </tbody>
@@ -28,14 +32,16 @@ export function BookWeightTable({
   );
 }
 
-export function BookGrowthChart({
+export function BookGrowthChart<T extends AnnualBook["weights"][number]>({
   weights,
   title = "Kasvukäyrä omista painomittauksista",
   emphasizeLatest = false,
+  renderWeightAction,
 }: {
-  weights: AnnualBook["weights"];
+  weights: T[];
   title?: string;
   emphasizeLatest?: boolean;
+  renderWeightAction?: (weight: T) => ReactNode;
 }) {
   const id = useId();
   const svg = useRef<SVGSVGElement>(null);
@@ -172,7 +178,7 @@ export function BookGrowthChart({
       </figcaption>
       <details className="annual-chart-data">
         <summary>Näytä tarkat mittaukset</summary>
-        <BookWeightTable weights={points} />
+        <BookWeightTable weights={points} renderAction={renderWeightAction} />
       </details>
     </figure>
   );

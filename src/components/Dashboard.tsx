@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Scale, Calculator, Book, Plus, ArrowRight } from "lucide-react";
 import { User } from "@supabase/supabase-js";
-import { format } from "date-fns";
+import { formatDay } from "@/features/annual-book/model";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -59,6 +59,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
           .select("*")
           .eq("dog_id", dogsData[0].id)
           .order("date", { ascending: false })
+          .order("created_at", { ascending: false, nullsFirst: false })
           .limit(1);
 
         if (weightError) throw weightError;
@@ -89,9 +90,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         ? "Hyvää päivää"
         : "Hyvää iltaa";
   };
-  const measuredAt = lastWeight
-    ? new Date(lastWeight.date || lastWeight.created_at)
-    : null;
+  const measuredDay = lastWeight?.date || lastWeight?.created_at?.slice(0, 10);
   return (
     <div className="site-page site-dashboard">
       <SEO
@@ -137,8 +136,8 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                   {new Intl.NumberFormat("fi-FI").format(lastWeight.weight)} kg
                 </strong>
                 <p>
-                  {measuredAt && !Number.isNaN(measuredAt.getTime())
-                    ? `Mitattu ${format(measuredAt, "d.M.yyyy")}`
+                  {measuredDay && /^\d{4}-\d{2}-\d{2}$/.test(measuredDay)
+                    ? `Mitattu ${formatDay(measuredDay)}`
                     : "Mittauspäivä puuttuu."}
                 </p>
                 <Button asChild>

@@ -432,6 +432,26 @@ test.describe("the redesigned signed-in workspace", () => {
     await expect(shortcut.getByRole("link", { name: "Luo pentukirja" })).toHaveAttribute("href", "/puppy-book");
     expect(writes).toEqual([]);
   });
+
+  test("the book timeline displays the corrected weight and day", async ({ page }) => {
+    await sourceFixtures(page);
+    await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/timeline_entries/, (route) =>
+      route.fulfill({ json: [{
+        id: "weight-timeline",
+        book_id: firstBookId,
+        entry_type: "weight_measurement",
+        title: "Vanha mitattu paino 6 kg",
+        entry_date: "2026-06-30",
+        metadata: { weight_entry_id: weights[1].id, weight_kg: 6, auto_generated: true },
+        is_highlight: false,
+      }] }),
+    );
+    await page.goto("/puppy-book?osio=aikajana");
+    await expect(page.getByRole("heading", {name:/Pennun aikajana/})).toBeVisible();
+    await expect(page.getByText("6,5 kg", { exact: true })).toBeVisible();
+    await expect(page.getByText("3.7.2026", { exact: true })).toBeVisible();
+    await expect(page.getByText("Vanha mitattu paino 6 kg")).toHaveCount(0);
+  });
 });
 
 test.describe("local guest measurement", () => {
@@ -561,6 +581,7 @@ test.describe("UX: a failed cloud save keeps the measurement", () => {
     let rows = [...weights];
     let fail = true;
     let attempts = 0;
+    const submittedIds: string[] = [];
     let releaseSave: () => void = () => {};
     await page.route(
       /https:\/\/[^/]+\.supabase\.co\/rest\/v1\/weight_entries/,
@@ -569,6 +590,7 @@ test.describe("UX: a failed cloud save keeps the measurement", () => {
         if (request.method() === "GET")
           return route.fulfill({ status: 200, json: rows });
         attempts++;
+        submittedIds.push(request.postDataJSON()[0].id);
         if (fail)
           return route.fulfill({
             status: 503,
@@ -613,12 +635,14 @@ test.describe("UX: a failed cloud save keeps the measurement", () => {
       "",
     );
     expect(attempts).toBe(2);
+    expect(submittedIds[0]).toBeTruthy();
+    expect(submittedIds[1]).toBe(submittedIds[0]);
   });
   test("a same-day measurement updates the existing record", async ({
     page,
   }) => {
     await sourceFixtures(page);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Intl.DateTimeFormat("sv-SE").format(new Date());
     const rows = [{ ...weights[1], id: "today-weight", date: today }];
     const methods: string[] = [];
     await page.route(
@@ -632,10 +656,11 @@ test.describe("UX: a failed cloud save keeps the measurement", () => {
           "eq.today-weight",
         );
         rows[0].weight = request.postDataJSON().weight;
-        await route.fulfill({ status: 204 });
+        await route.fulfill({ status: 200, json: { id: rows[0].id } });
       },
     );
     await page.goto("/weight-tracker");
+    await expect(page.getByText(/Tallennus päivittää valitun päivän/)).toBeVisible();
     await page.getByLabel("Paino (kg)", { exact: true }).fill("7.1");
     await page.getByLabel("Paino (kg)", { exact: true }).press("Enter");
     await expect(page.locator(".weight-summary")).toContainText("7,1 kg");
@@ -643,6 +668,90 @@ test.describe("UX: a failed cloud save keeps the measurement", () => {
       page.getByRole("form", { name: "Uusi painomittaus" }).getByRole("status"),
     ).toContainText("päivitetty");
     expect(methods).toEqual(["PATCH"]);
+  });
+
+  test("adds a historical weighing and moves it to a different day on the selected dog's account", async ({ page }) => {
+    await sourceFixtures(page);
+    const rows = [...weights];
+    const operations: string[] = [];
+    await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/weight_entries/, async (route) => {
+      const request = route.request();
+      if (request.method() === "GET") return route.fulfill({ json: rows });
+      operations.push(request.method());
+      if (request.method() === "POST") {
+        const [measurement] = request.postDataJSON();
+        expect(measurement).toMatchObject({ weight: 3.7, date: "2026-06-01", dog_id: dogId, user_id: owner });
+        rows.push({ ...measurement, created_at: new Date().toISOString() });
+        return route.fulfill({ status: 201, json: [] });
+      }
+      const edited = rows[2];
+      const filters = new URL(request.url()).searchParams;
+      expect(filters.get("id")).toBe(`eq.${edited.id}`);
+      expect(filters.get("dog_id")).toBe(`eq.${dogId}`);
+      expect(filters.get("user_id")).toBe(`eq.${owner}`);
+      expect(request.postDataJSON()).toMatchObject({ date: "2026-07-10", weight: 6.9 });
+      Object.assign(edited, request.postDataJSON());
+      await route.fulfill({ json: { id: edited.id } });
+    });
+    await page.goto("/weight-tracker");
+    await page.getByLabel("Punnituspäivä", { exact: true }).fill("2026-06-01");
+    await page.getByLabel("Paino (kg)", { exact: true }).fill("3,7");
+    await page.getByRole("button", { name: "Lisää paino", exact: true }).click();
+    await expect(page.getByRole("form", { name: "Uusi painomittaus" }).getByRole("status")).toContainText("1.6.2026");
+    await expect(page.locator(".weight-summary")).toContainText("6,5 kg");
+    await page.getByText("Näytä tarkat mittaukset", { exact: true }).click();
+    await page.getByRole("button", { name: /Muokkaa mittausta 1\.6\.2026/ }).click();
+    await expect(page.getByLabel("Punnituspäivä", { exact: true })).toHaveValue("2026-06-01");
+    await page.getByLabel("Punnituspäivä", { exact: true }).fill("2026-07-10");
+    await page.getByLabel("Paino (kg)", { exact: true }).fill("6,9");
+    await page.getByRole("button", { name: "Tallenna muutos", exact: true }).click();
+    await expect(page.locator(".weight-summary")).toContainText("6,9 kg");
+    await expect(page.locator(".weight-summary")).toContainText("+0,4 kg");
+    expect(operations).toEqual(["POST", "PATCH"]);
+  });
+});
+
+test.describe("guest weight history across local calendar days", () => {
+  test.use({ timezoneId: "Pacific/Honolulu" });
+  test("stores three old weighings locally and edits the selected record", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-30T02:15:00Z"));
+    const { writes } = await sourceFixtures(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/weight-tracker");
+    const date = page.getByLabel("Punnituspäivä", { exact: true });
+    const weight = page.getByLabel("Paino (kg)", { exact: true });
+    await expect(date).toHaveValue("2026-11-29");
+    for (const [day, value] of [["2026-11-20", "5,6"], ["2026-11-05", "4,2"], ["2026-11-12", "5,1"]]) {
+      await date.fill(day);
+      await weight.fill(value);
+      await page.getByRole("button", { name: "Lisää paino", exact: true }).click();
+      await expect(weight).toHaveValue("");
+    }
+    await expect(page.locator(".weight-summary")).toContainText("5,6 kg");
+    await expect(page.locator(".weight-summary")).toContainText("+0,5 kg");
+    const storedDays = await page.evaluate(() =>
+      (JSON.parse(localStorage.getItem("pentulaskuri-guest-data") ?? "[]") as { date: string }[])
+        .map((entry) => entry.date).sort(),
+    );
+    expect(storedDays).toEqual(["2026-11-05", "2026-11-12", "2026-11-20"]);
+    await page.getByText("Näytä tarkat mittaukset", { exact: true }).click();
+    const rows = page.getByRole("table", { name: "Painomittaukset" }).locator("tbody tr");
+    for (const [index, label] of ["5.11.2026", "12.11.2026", "20.11.2026"].entries()) {
+      await expect(rows.nth(index)).toContainText(label);
+    }
+    await rows.first().getByRole("button", {name:/Muokkaa mittausta/}).click();
+    await expect(weight).toBeFocused();
+    await date.fill("2026-11-20");
+    await page.getByRole("button", { name: "Tallenna muutos", exact: true }).click();
+    await expect(page.locator("#weight-date-error")).toContainText("Tälle päivälle on jo mittaus");
+    await date.fill("2026-11-25");
+    await weight.fill("6,2");
+    await page.getByRole("button", { name: "Tallenna muutos", exact: true }).click();
+    await expect(rows).toHaveCount(3);
+    await expect(rows.last()).toContainText("25.11.2026");
+    await expect(page.locator(".weight-summary")).toContainText("6,2 kg");
+    await expect(page.locator(".weight-summary")).toContainText("+0,6 kg");
+    expect(writes).toEqual([]);
   });
 });
 
