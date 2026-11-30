@@ -212,6 +212,13 @@ test("the Retki story exposes its stages and respects reduced motion", async ({
   await expect(
     page.getByRole("link", { name: "Avaa koirametsäkartta" }),
   ).toBeVisible();
+  const map = page.getByRole("complementary", { name: "Retken eteneminen" });
+  await map.getByRole("link", { name: "02: Reppu mukaan" }).click();
+  await expect(page).toHaveURL(/#retki-reppu$/);
+  await expect(map.locator(".retki-map-trail-travelled[stroke-opacity='1']"))
+    .toHaveCount(1);
+  await expect.poll(() => map.locator("img").evaluate((img) => img.naturalWidth))
+    .toBe(768);
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     for (const [id, label] of [
