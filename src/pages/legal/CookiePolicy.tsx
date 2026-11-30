@@ -152,10 +152,9 @@ const CookiePolicy = () => {
                   </li>
                 </ul>
                 <p className="text-body mt-4">
-                  Kun sallit Adtraction-seurannan, kuvamainoksen lataus ja mainoslinkin
-                  avaaminen voivat välittää IP-osoitteen ja selaintietoja Adtractionille.
-                  Adtraction voi mitata mainosnäyttöjä ja käyttää evästeitä klikkausten ja
-                  ostosten yhdistämiseen. Valintasi tallentuu selaimeesi.
+                  Kun sallit Adtraction-seurannan ja avaat mainoslinkin, Adtraction voi
+                  vastaanottaa IP-osoitteen ja selaintietoja sekä käyttää evästeitä
+                  klikkauksen ja ostoksen yhdistämiseen. Valintasi tallentuu selaimeesi.
                   Kauppaan voi siirtyä myös suoralla linkillä.{" "}
                   <a href="https://adtraction.com/privacy-policy/" target="_blank" rel="noopener noreferrer">
                     Adtractionin tietosuojakäytäntö

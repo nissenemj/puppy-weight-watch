@@ -160,10 +160,10 @@ const PrivacyPolicy = () => {
                   Lisätietoja evästeiden käytöstä löydät <a href="/cookies" className="text-[var(--color-primary-600)] hover:underline">evästekäytännöstä</a>.
                 </p>
                 <p className="text-body">
-                  Kun sallit Adtraction-seurannan, kuvamainoksen lataus ja mainoslinkin
-                  avaaminen voivat välittää tietoja Adtractionille. Adtraction voi
-                  mitata mainosnäyttöjä ja yhdistää klikkauksen ostokseen komission
-                  laskemista varten. Voit muuttaa valintaasi <a href="/cookies">evästeasetuksissa</a>.
+                  Mainoslinkin avaaminen voi välittää tietoja Adtractionille, jos olet
+                  sallinut Adtraction-seurannan. Adtraction voi yhdistää klikkauksen
+                  ostokseen komission laskemista varten. Voit muuttaa valintaasi{" "}
+                  <a href="/cookies">evästeasetuksissa</a>.
                 </p>
               </section>
 

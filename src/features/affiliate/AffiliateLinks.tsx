@@ -33,9 +33,8 @@ export function AdtractionPreferences({
     >
       <p>
         {compact && <strong>Sisältää mainoksia. </strong>}
-        Adtraction voi mitata kuvamainosten näyttöjä ja yhdistää mainoslinkin
-        klikkauksen ostokseen evästeiden ja selaintietojen avulla. Pentulaskuri
-        voi saada ostoksesta komission.{" "}
+        Adtraction voi yhdistää mainoslinkin klikkauksen ostokseen evästeiden
+        ja selaintietojen avulla. Pentulaskuri voi saada ostoksesta komission.{" "}
         {compact && <Link to="/cookies">Lisätiedot ja evästeasetukset</Link>}
       </p>
       <div className="analytics-preferences-actions">
@@ -59,7 +58,7 @@ export function AdtractionPreferences({
       {!compact && (
         <p role="status">
           {choice === "allowed"
-            ? "Adtraction-seuranta on sallittu kuvamainoksissa ja mainoslinkeissä."
+            ? "Adtraction-seuranta on sallittu mainoslinkeissä."
             : "Käytössä ovat suorat kauppalinkit."}
         </p>
       )}

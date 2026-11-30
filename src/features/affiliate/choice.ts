@@ -9,12 +9,10 @@ let sessionChoice: AdtractionChoice | null = null;
 function getChoice(): AdtractionChoice | null {
   if (sessionChoice) return sessionChoice;
   try {
-    const choice = window.localStorage.getItem(choiceKey);
-    if (choice === "allowed" || choice === "declined") return choice;
-    // The earlier consent covered clicks only. Keep refusals in effect.
-    return window.localStorage.getItem(previousChoiceKey) === "declined"
-      ? "declined"
-      : null;
+    const choice =
+      window.localStorage.getItem(choiceKey) ??
+      window.localStorage.getItem(previousChoiceKey);
+    return choice === "allowed" || choice === "declined" ? choice : null;
   } catch {
     return null;
   }
@@ -32,7 +30,13 @@ export function setAdtractionChoice(choice: AdtractionChoice) {
 
 function subscribe(notify: () => void) {
   function onStorage(event: StorageEvent) {
-    if (event.key !== choiceKey && event.key !== null) return;
+    if (
+      event.key !== choiceKey &&
+      event.key !== previousChoiceKey &&
+      event.key !== null
+    ) {
+      return;
+    }
     sessionChoice = null;
     notify();
   }
