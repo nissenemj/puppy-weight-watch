@@ -25,6 +25,7 @@ const Guides = lazy(() => import("./pages/Guides"));
 const ReadingGuide = lazy(() => import("./pages/ReadingGuide"));
 const PuppyGuide = lazy(() => import("./pages/PuppyGuide"));
 const TalkingButtonsGuide = lazy(() => import("./pages/TalkingButtonsGuide"));
+const OutdoorDogGuide = lazy(() => import("./pages/OutdoorDogGuide"));
 const SafetyPage = lazy(() => import("./pages/SafetyPage"));
 const SocializationGuide = lazy(() => import("./pages/SocializationGuide"));
 const RelaxationProtocolGuide = lazy(() => import("./pages/RelaxationProtocolGuide"));
@@ -136,6 +137,10 @@ const router = createBrowserRouter([
       {
         path: "/guides/koiran-puhenapit",
         element: withSuspense(TalkingButtonsGuide),
+      },
+      {
+        path: "/guides/koiran-talviulkoilu",
+        element: withSuspense(OutdoorDogGuide),
       },
       {
         path: "/guides/puppy-guide",

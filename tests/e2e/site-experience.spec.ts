@@ -145,7 +145,11 @@ async function calculateFood(page: Page, food = "hau-hau-puppy", weight = "20") 
 }
 
 for (const width of [320, 768, 1024, 1440]) {
-  for (const route of ["/", "/guides"]) {
+  for (const [route, screenshotName] of [
+    ["/", "etusivu"],
+    ["/guides", "tietopankki"],
+    ["/guides/koiran-talviulkoilu", "koiran-talviulkoilu"],
+  ]) {
     test(`${route} uses the shared design and accessible navigation at ${width}`, async ({
       page,
     }) => {
@@ -154,7 +158,7 @@ for (const width of [320, 768, 1024, 1440]) {
       await page.goto(route);
       await checkLayout(page);
       await expect(page.locator("main video")).toHaveCount(0);
-      await screenshot(page, route === "/" ? "etusivu" : "tietopankki", width);
+      await screenshot(page, screenshotName, width);
     });
   }
   test(`food calculation keeps its actual result, units and keyboard access at ${width}`, async ({
