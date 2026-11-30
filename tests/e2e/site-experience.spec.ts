@@ -144,6 +144,17 @@ async function calculateFood(page: Page, food = "hau-hau-puppy", weight = "20") 
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
 }
 
+test("the nearby hiking guide links to the map and regional dog forest directory", async ({ page }) => {
+  await page.goto("/guides/koiran-talviulkoilu#koirametsat");
+  const card = page
+    .getByRole("region", { name: "Ensimmäiselle lähiretkelle" })
+    .getByRole("region", { name: "Koirametsät Suomessa" });
+  await expect(card.getByRole("link", { name: "Avaa koirametsäkartta" }))
+    .toHaveAttribute("href", "https://www.suomenkoirametsat.com/map");
+  await expect(card.getByRole("link", { name: "Selaa maakunnittain" }))
+    .toHaveAttribute("href", "https://www.suomenkoirametsat.com/regions");
+});
+
 for (const width of [320, 768, 1024, 1440]) {
   for (const [route, screenshotName] of [
     ["/", "etusivu"],

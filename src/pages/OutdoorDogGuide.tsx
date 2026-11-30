@@ -1,12 +1,15 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import SEO from "@/components/SEO";
+import { Button } from "@/components/ui/button";
 import snowPhoto from "@/assets/editorial-snow.webp";
 
 const visibilityGuide = "https://www.liikenneturva.fi/liikenteessa/heijastin/";
 const walkingChecklist =
   "https://www.liikenneturva.fi/wp-content/uploads/2025/10/Turvallisesti-tien-yli_turvallisen_kavelyn_tarkastuslista_A5-ID-35823.pdf";
 const trailEtiquette = "https://www.luontoon.fi/fi/lajit/retkeily-ja-ulkoilu/etiketti";
+const dogForestMap = "https://www.suomenkoirametsat.com/map";
+const dogForestsByRegion = "https://www.suomenkoirametsat.com/regions";
 
 export default function OutdoorDogGuide() {
   return (
@@ -80,6 +83,27 @@ export default function OutdoorDogGuide() {
           <div className="outdoor-guide-sources">
             <a className="site-link" href={trailEtiquette}>Luontoon-palvelun retkietiketti</a>
           </div>
+          <section
+            id="koirametsat"
+            className="outdoor-map-card"
+            aria-labelledby="koirametsat-title"
+          >
+            <h3 id="koirametsat-title">Koirametsät Suomessa</h3>
+            <p>
+              Etsi aidattuja koirametsiä Suomen Koirametsät -palvelusta. Tarkista
+              varaus ja saapumisohjeet kohteen omilta sivuilta.
+            </p>
+            <div className="outdoor-map-actions">
+              <Button asChild>
+                <a href={dogForestMap}>
+                  Avaa koirametsäkartta <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </Button>
+              <a className="site-link" href={dogForestsByRegion}>
+                Selaa maakunnittain
+              </a>
+            </div>
+          </section>
         </section>
       </div>
     </article>
