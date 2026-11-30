@@ -6,6 +6,7 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 const owner = "11111111-1111-4111-8111-111111111111";
 const dogId = "22222222-2222-4222-8222-222222222222";
+const firstBookId = "33333333-3333-4333-8333-333333333333";
 const weights = [
   { id: "weight-1", date: "2026-06-03", weight: 4.2 },
   { id: "weight-2", date: "2026-07-03", weight: 6.5 },
@@ -17,6 +18,16 @@ const weights = [
 }));
 
 async function sourceFixtures(page: Page) {
+  const firstBook = {
+    id: firstBookId,
+    owner_id: owner,
+    dog_id: dogId,
+    birth_date: "2026-04-01",
+    title: "Nupun pentukirja",
+    theme: {},
+    privacy_settings: { visibility: "private" },
+  };
+  const books = [firstBook];
   const state = {
     failDogs: false,
   };
@@ -54,18 +65,9 @@ async function sourceFixtures(page: Page) {
       if (table === "weight_entries")
         data = url.searchParams.get("limit") === "1" ? [weights[1]] : weights;
       if (table === "puppy_books") {
-        const book = {
-          id: "33333333-3333-4333-8333-333333333333",
-          owner_id: owner,
-          dog_id: dogId,
-          birth_date: "2026-04-01",
-          title: "Nupun pentukirja",
-          theme: {},
-          privacy_settings: { visibility: "private" },
-        };
         data = route.request().headers().accept?.includes("vnd.pgrst.object")
-          ? book
-          : [book];
+          ? books.find(({ id }) => url.searchParams.get("id") === `eq.${id}`) ?? firstBook
+          : books;
       }
       await route.fulfill({
         status: 200,
@@ -74,7 +76,7 @@ async function sourceFixtures(page: Page) {
       });
     },
   );
-  return { state, writes };
+  return { books, state, writes };
 }
 
 async function checkLayout(page: Page) {
@@ -346,6 +348,74 @@ test.describe("the redesigned signed-in workspace", () => {
       "6,5 kg",
     );
     expect(calls.writes).toEqual([]);
+  });
+
+  test("today's memory saves from the dashboard into the explicitly selected book", async ({ page }) => {
+    const { books } = await sourceFixtures(page);
+    const secondBook = {
+      ...books[0],
+      id: "44444444-4444-4444-8444-444444444444",
+      title: "Toisen koiran pentukirja",
+    };
+    books.push(secondBook);
+    const caption = "Ensimmäinen yhteinen retki sateessa.";
+    const inserts: Array<{ book_id: string; caption: string; content_type: string }> = [];
+    await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/memories(?:\?|$)/, async (route) => {
+      const request = route.request();
+      if (request.method() === "POST") {
+        inserts.push(request.postDataJSON());
+      } else if (request.method() !== "GET") {
+        return route.abort();
+      }
+      const bookFilter = new URL(request.url()).searchParams.get("book_id");
+      await route.fulfill({
+        status: request.method() === "POST" ? 201 : 200,
+        json: inserts
+          .filter(({ book_id }) => !bookFilter || bookFilter === `eq.${book_id}`)
+          .map((record) => ({
+            ...record,
+            id: "synthetic-memory",
+            created_at: "2026-11-30T12:00:00Z",
+          })),
+      });
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const shortcut = page.getByRole("region", { name: "Päivän muisto" });
+    const launcher = shortcut.getByRole("button", { name: "Lisää päivän muisto" });
+    await launcher.click();
+    const picker = shortcut.getByLabel("Pentukirja");
+    await expect(picker).toBeFocused();
+    await expect(picker).toHaveValue("");
+    await picker.selectOption(secondBook.id);
+    await launcher.click();
+    const composer = page.getByRole("dialog", { name: "Lisää muisto" });
+    await expect(composer).toContainText(secondBook.title);
+    await composer.getByRole("textbox", { name: "Muisto" }).fill(caption);
+    await composer.getByRole("button", { name: "Tallenna", exact: true }).click();
+    await expect(composer).toBeHidden();
+    await expect(launcher).toBeFocused();
+    await expect(shortcut.getByRole("status")).toContainText(secondBook.title);
+    expect(inserts).toEqual([expect.objectContaining({
+      book_id: secondBook.id,
+      caption,
+      content_type: "text",
+    })]);
+
+    await shortcut.getByRole("link", { name: "Avaa pentukirja" }).click();
+    await expect(page).toHaveURL(/\/puppy-book\?kirja=/);
+    await expect(page.getByText(caption, { exact: true })).toBeVisible();
+  });
+
+  test("the dashboard offers book setup when the account has no book", async ({ page }) => {
+    const { books, writes } = await sourceFixtures(page);
+    books.length = 0;
+    await page.goto("/");
+    const shortcut = page.getByRole("region", { name: "Päivän muisto" });
+    await shortcut.getByRole("button", { name: "Lisää päivän muisto" }).click();
+    await expect(shortcut.getByRole("link", { name: "Luo pentukirja" })).toHaveAttribute("href", "/puppy-book");
+    expect(writes).toEqual([]);
   });
 });
 
