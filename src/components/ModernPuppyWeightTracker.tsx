@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { trackGa4FirstWeight, trackGa4WeightFollowUp } from "@/utils/ga4";
 import { SkeletonMobileCard } from "@/components/ui/skeleton";
 import {
@@ -61,6 +61,7 @@ import heroIllustration from "@/assets/hero-3d.png";
 import emptyStateIllustration from "@/assets/empty-state-3d.png";
 
 const GrowthDevelopmentSection = lazy(() => import("./GrowthDevelopmentSection"));
+const GROWTH_ANCHOR = "#kasvukayra";
 
 export default function ModernPuppyWeightTracker({
   isAdult = false,
@@ -93,7 +94,8 @@ export default function ModernPuppyWeightTracker({
   const [historyLoadFailed, setHistoryLoadFailed] = useState(false);
   const loadSequence = useRef(0);
   const pendingInsert = useRef<{ key: string; id: string } | null>(null);
-  const { hash } = useLocation();
+  const { hash, search } = useLocation();
+  const navigate = useNavigate();
   const focusEntry = useCallback((section: HTMLDivElement | null) => {
     if (section && hash === "#uusi-punnitus") {
       section.focus({ preventScroll: true });
@@ -103,12 +105,23 @@ export default function ModernPuppyWeightTracker({
   const [isLogin, setIsLogin] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [checkingOnboarding, setCheckingOnboarding] = useState(false);
-  const [activeTab, setActiveTab] = useState("weight-tracking");
-  const growthTab = useRef<HTMLButtonElement>(null);
+  const [tab, setTab] = useState("weight-tracking");
+  const activeTab = !isAdult && hash === GROWTH_ANCHOR ? "growth-chart" : tab;
+  const focusGrowth = useCallback((section: HTMLDivElement | null) => {
+    if (section && hash === GROWTH_ANCHOR) {
+      section.focus({ preventScroll: true });
+      section.scrollIntoView({ block: "start" });
+    }
+  }, [hash]);
   useEffect(() => {
-    if (isAdult && activeTab === "growth-chart")
-      setActiveTab("weight-tracking");
-  }, [isAdult, activeTab]);
+    if (isAdult && tab === "growth-chart") setTab("weight-tracking");
+  }, [isAdult, tab]);
+  const selectTab = (value: string) => {
+    setTab(value);
+    if (hash === GROWTH_ANCHOR && value !== "growth-chart") {
+      navigate({ search, hash: "" }, { replace: true, preventScrollReset: true });
+    }
+  };
   const [selectedDog, setSelectedDog] = useState<{
     id: string;
     name: string;
@@ -532,9 +545,9 @@ export default function ModernPuppyWeightTracker({
     const currentIndex = tabs.indexOf(activeTab);
 
     if (direction === "left" && currentIndex < tabs.length - 1) {
-      setActiveTab(tabs[currentIndex + 1]);
+      selectTab(tabs[currentIndex + 1]);
     } else if (direction === "right" && currentIndex > 0) {
-      setActiveTab(tabs[currentIndex - 1]);
+      selectTab(tabs[currentIndex - 1]);
     }
   };
 
@@ -825,7 +838,7 @@ export default function ModernPuppyWeightTracker({
         </div>
         <Tabs
           value={activeTab}
-          onValueChange={setActiveTab}
+          onValueChange={selectTab}
           onSwipe={handleTabSwipe}
           className="space-y-6"
         >
@@ -849,7 +862,6 @@ export default function ModernPuppyWeightTracker({
             </TabsTrigger>
             {!isAdult && (
               <TabsTrigger
-                ref={growthTab}
                 value="growth-chart"
                 className={cn(
                   "flex flex-col sm:flex-row items-center gap-1 sm:gap-2 rounded-xl transition-all duration-200 hover:scale-105 px-2 sm:px-4 text-white font-medium",
@@ -981,18 +993,6 @@ export default function ModernPuppyWeightTracker({
                           )}
                         />
                       </div>
-                      {!isAdult && (
-                        <Button
-                          variant="outline"
-                          className="mt-4 min-h-11"
-                          onClick={() => {
-                            setActiveTab("growth-chart");
-                            requestAnimationFrame(() => growthTab.current?.focus());
-                          }}
-                        >
-                          Vertaa kasvukäyrään
-                        </Button>
-                      )}
                       {!isAdult && birthDatePicker && (
                         <div className="mt-4">
                           <p className="site-field-hint mb-3">
@@ -1049,15 +1049,17 @@ export default function ModernPuppyWeightTracker({
 
           {!isAdult && (
             <TabsContent value="growth-chart" className="animate-fade-in">
-              <Suspense fallback={<p role="status">Ladataan kasvuvertailua.</p>}>
-                <GrowthDevelopmentSection
-                  key={dogScope}
-                  weightData={entries}
-                  birthDate={selectedDogBirthDate || undefined}
-                  sex={isGuest ? guestDogProfile?.gender : undefined}
-                  storageKey={dogScope ? `pentulaskuri-growth-reference:${dogScope}` : undefined}
-                />
-              </Suspense>
+              <div id="kasvukayra" ref={focusGrowth} tabIndex={-1} className="scroll-mt-24">
+                <Suspense fallback={<p role="status">Ladataan kasvuvertailua.</p>}>
+                  <GrowthDevelopmentSection
+                    key={dogScope}
+                    weightData={entries}
+                    birthDate={selectedDogBirthDate || undefined}
+                    sex={isGuest ? guestDogProfile?.gender : undefined}
+                    storageKey={dogScope ? `pentulaskuri-growth-reference:${dogScope}` : undefined}
+                  />
+                </Suspense>
+              </div>
             </TabsContent>
           )}
 
