@@ -14,8 +14,8 @@ const kgFormat = new Intl.NumberFormat("fi-FI", {
 export const formatKg = (kg: number) => kgFormat.format(kg);
 
 /** Dates are positioned by elapsed UTC days, never by measurement index. */
-export function growthSeries(
-  weights: AnnualBook["weights"],
+export function growthSeries<T extends AnnualBook["weights"][number]>(
+  weights: T[],
   width = CHART.width,
 ) {
   const measured = weights

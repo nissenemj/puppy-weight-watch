@@ -266,7 +266,7 @@ const PuppyBook: React.FC = () => {
               exit={reduceMotion ? undefined : { opacity: 0, x: -20 }}
               transition={{ duration: reduceMotion ? 0 : 0.2 }}
             >
-              <Timeline bookId={book.id} />
+              <Timeline key={book.id} bookId={book.id} dogId={book.dog_id ?? book.puppy_id} />
             </motion.div>
           )}
           {activeSection === 'milestones' && (

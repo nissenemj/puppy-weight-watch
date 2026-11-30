@@ -10,7 +10,8 @@ type EventName =
   | "feeding_product_missing"
   | "feeding_table_row_missing"
   | "partner_shop_click"
-  | "first_weight_saved";
+  | "first_weight_saved"
+  | "weight_follow_up_saved";
 type GoogleTag = (...command: unknown[]) => void;
 declare global {
   interface Window {
@@ -199,6 +200,14 @@ export function trackGa4FirstWeight(
 ) {
   if (window.location.pathname !== "/weight-tracker") return;
   sendEvent("first_weight_saved", site.origin + "/weight-tracker", {
+    life_stage: stage,
+    storage_type: storage,
+  });
+}
+
+export function trackGa4WeightFollowUp(stage: Stage, storage: "browser" | "account") {
+  if (window.location.pathname !== "/weight-tracker") return;
+  sendEvent("weight_follow_up_saved", site.origin + "/weight-tracker", {
     life_stage: stage,
     storage_type: storage,
   });
