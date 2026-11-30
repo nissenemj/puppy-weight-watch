@@ -79,6 +79,11 @@ export default function LandingPage() {
               <Link to="/weight-tracker#uusi-punnitus">Kirjaa paino</Link>
             </Button>
           </div>
+          <div className="mt-4 flex flex-wrap gap-x-6">
+            <Link to="/guides/pennun-hankinnat" className="site-link">
+              Valmistaudu pennun tuloon <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
         <figure className="site-home-photo">
           <img
@@ -99,10 +104,10 @@ export default function LandingPage() {
           <h2 id="home-book-title">Pienet hetket kirjaksi.</h2>
           <p>
             Hiekkaa kuonossa. Pallo tassujen välissä. Kokoa pennun ensimmäisen
-            vuoden kuvat ja muistot omaksi kirjaksi.
+            vuoden kuvat ja muistot omaksi kirjaksi. Ensimmäistä sivua voi kokeilla ilman tiliä.
           </p>
           <Button asChild className="editorial-primary">
-            <Link to="/puppy-book-landing">Tutustu pentukirjaan</Link>
+            <Link to="/puppy-book-landing#kokeile-kantta">Tee ensimmäinen kirjasivu</Link>
           </Button>
         </div>
         <BookPhotoSpread />

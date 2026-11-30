@@ -1,111 +1,123 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import guidePhoto from "@/assets/editorial-guide.webp";
+import outdoorPhoto from "@/assets/editorial-snow.webp";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import { PageIntro } from "@/components/PageIntro";
 
-export default function Guides() {
-  const guides = [
-    {
-      title: "Pennun tuloon valmistautuminen",
-      description:
-        "Valmistele koti, sovi perheen arki ja kokoa perustarvikkeet. Tallenna ensimmäinen kuvasivu pentukirjaan.",
-      href: "/guides/pennun-hankinnat",
-    },
-    {
-      title: "Sosialisaatio-opas",
-      description:
-        "Opettele sosialisoimaan pentusi turvallisesti ja tehokkaasti",
-      href: "/guides/socialization",
-    },
-    {
-      title: "Turvallisuusopas",
-      description:
-        "Ruokinnan turvallisuus, yksilöllinen neuvonta ja ajankohtaiset tiedotteet.",
-      href: "/guides/safety",
-    },
-    {
-      title: "Ruokintaohjeet",
-      description: "Tietoa koiranpennun ruokinnasta ja ruokamääristä",
-      href: "/guides/feeding",
-    },
-    {
-      title: "Rentoutusprotokolla",
-      description:
-        "Karen Overallin 15 päivän ohjelma koiran rauhoittamiseen ja impulssikontrolliin",
-      href: "/guides/relaxation-protocol",
-    },
-    {
-      title: "Luettavaa koiran arkeen",
-      description: "Juttuja palkitsemisesta, pentuarjesta ja ruokinnasta.",
-      href: "/guides/luettavaa",
-    },
-    {
-      title: "Ludon puhenapit",
-      description: "Näin voit kokeilla tallennettavaa puhenappia koiran kanssa.",
-      href: "/guides/koiran-puhenapit",
-    },
-    {
-      title: "Retki koiran kanssa",
-      description: "Valitse sopiva reitti, pakkaa tarpeellinen ja anna yhteiselle retkelle aikaa.",
-      href: "/guides/retki",
-    },
-  ] as const;
+const guideGroups = [
+  {
+    title: "Ennen pennun tuloa",
+    guides: [
+      {
+        title: "Pennun tuloon valmistautuminen",
+        description: "Valmistele koti, sovi perheen arki ja kokoa perustarvikkeet.",
+        href: "/guides/pennun-hankinnat",
+      },
+    ],
+  },
+  {
+    title: "Ensimmäiset viikot",
+    guides: [
+      {
+        title: "Sosialisaatio-opas",
+        description: "Auta pentua tutustumaan uusiin ihmisiin, paikkoihin ja ääniin.",
+        href: "/guides/socialization",
+      },
+      {
+        title: "Turvallisuusopas",
+        description: "Ruokinnan turvallisuus, yksilöllinen neuvonta ja ajankohtaiset tiedotteet.",
+        href: "/guides/safety",
+      },
+    ],
+  },
+  {
+    title: "Ruokinta ja kasvu",
+    guides: [
+      {
+        title: "Pennun ruokintaopas",
+        description: "Ravintoaineet, ruokintarutiinit ja pennun kasvu.",
+        href: "/guides/puppy-guide",
+      },
+      {
+        title: "Ruokintaohjeet",
+        description: "Katso, mitä ruokamäärän arvioimiseen tarvitaan.",
+        href: "/guides/feeding",
+      },
+    ],
+  },
+  {
+    title: "Yhteinen tekeminen",
+    guides: [
+      {
+        title: "Ludon puhenapit",
+        description: "Kokeile ensin yhtä tuttua sanaa koirasi kanssa.",
+        href: "/guides/koiran-puhenapit",
+      },
+      {
+        title: "Rentoutusprotokolla",
+        description: "Karen Overallin 15 päivän ohjelma rauhoittumisen harjoitteluun.",
+        href: "/guides/relaxation-protocol",
+      },
+      {
+        title: "Luettavaa koiran arkeen",
+        description: "Juttuja palkitsemisesta, pentuarjesta ja ruokinnasta.",
+        href: "/guides/luettavaa",
+      },
+    ],
+  },
+];
 
+export default function Guides() {
   return (
     <div className="site-page site-guides">
       <SEO
-        title="Tietopankki: oppaita pennun arkeen"
+        title="Oppaat pennun arkeen"
         siteName="Pentulaskuri"
         description="Pennun hankinnat, ruokinta, sosiaalistaminen, turvallisuus ja yhteisten taitojen harjoittelu. Valitse aihe ja tutustu oppaaseen."
       />
       <PageIntro
         title="Oppaat pennun arkeen."
-        description="Hankinnat, ensimmäiset yhteiset viikot ja uudet taidot. Löydä teille ajankohtainen opas."
+        description="Valmistaudu pennun tuloon, löydä apua ensimmäisiin viikkoihin tai lähde yhteiselle retkelle."
       />
-      <section
-        className="editorial-featured-guide"
-        aria-labelledby="featured-guide"
-      >
+      <section className="editorial-featured-guide" aria-labelledby="outdoor-guide">
         <img
-          src={guidePhoto}
-          width={1000}
-          height={750}
-          alt="Pentu nuuhkii päivänkakkaroita."
+          src={outdoorPhoto}
+          width={768}
+          height={1024}
+          alt="Kaksi koiraa lumisella retkipolulla."
           decoding="async"
-          fetchPriority="high"
         />
         <div>
-          <h2 id="featured-guide">Pennun ruokintaopas.</h2>
-          <p>
-            Ravintoaineet, ruokintarutiinit ja pennun kasvu.
-          </p>
-          <Link to="/guides/puppy-guide" className="site-link">
-            Lue opas
+          <h2 id="outdoor-guide">Retki koiran kanssa</h2>
+          <p>Suunnittele reitti, pakkaa tarpeellinen ja etsi lähin koirametsä.</p>
+          <Link to="/guides/retki" className="site-link" aria-label="Avaa opas: Retki koiran kanssa">
+            Avaa retkiopas <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </section>
-      <section
-        aria-label="Kaikki pentuoppaat"
-        className="site-guide-links editorial-guide-links"
-      >
-        {guides.map(({ title, description, href }) => {
-            const linkText = href === "/guides/luettavaa" ? "Avaa lukuvinkit" : "Avaa opas";
+      {guideGroups.map(({ title, guides }, index) => (
+        <section key={title} aria-labelledby={`guide-group-${index}`}>
+          <h2 id={`guide-group-${index}`} className="mb-3 text-2xl">{title}</h2>
+          <div className="site-guide-links editorial-guide-links">
+            {guides.map(({ title, description, href }) => {
+              const linkText = href === "/guides/luettavaa" ? "Avaa lukuvinkit" : "Avaa opas";
 
-            return (
-              <article className="site-guide-link" key={href}>
-                <div>
-                  <h2>{title}</h2>
-                  <p>{description}</p>
-                  <Link to={href} className="site-link" aria-label={`${linkText}: ${title}`}>
-                    {linkText} <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-      </section>
+              return (
+                <article className="site-guide-link" key={href}>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    <Link to={href} className="site-link" aria-label={`${linkText}: ${title}`}>
+                      {linkText} <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))}
       <Footer />
     </div>
   );

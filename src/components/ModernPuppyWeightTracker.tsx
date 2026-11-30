@@ -374,7 +374,7 @@ export default function ModernPuppyWeightTracker({
         }
         if (!guestDogProfile) updateGuestDogProfile({ name: "Pentuni" });
         setWeightNotice(
-          `${new Intl.NumberFormat("fi-FI").format(weight)} kg ${editingEntry ? "päivitetty" : "lisätty"} tämän selaimen muistiin. Punnituspäivä ${formatDay(saveDay)}.`,
+          `${new Intl.NumberFormat("fi-FI").format(weight)} kg ${editingEntry ? "päivitetty" : "tallennettu"} tähän selaimeen. Punnituspäivä ${formatDay(saveDay)}.`,
         );
         resetWeightForm();
         return;

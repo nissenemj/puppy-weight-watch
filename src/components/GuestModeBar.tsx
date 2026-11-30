@@ -82,8 +82,8 @@ export default function GuestModeBar({
               <div className="flex items-center gap-2 text-sm text-amber-700 text-center flex-1">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
                 <span>
-                  Tietosi tallennetaan väliaikaisesti. Luo tili pysyvää
-                  tallennusta varten.
+                  Mittaukset ovat tässä selaimessa. Kirjaudu tai luo tili,
+                  jos haluat siirtää ne tilillesi.
                 </span>
               </div>
 
@@ -158,7 +158,7 @@ export function GuestModeBarMobile({
         <div className="flex items-center gap-2 text-sm text-amber-700">
           <div className="w-2 h-2 rounded-full bg-amber-400" />
           <span>
-            {guestWeightEntries.length} mittausta tallennettu väliaikaisesti
+            {guestWeightEntries.length === 1 ? "1 mittaus" : `${guestWeightEntries.length} mittausta`} tässä selaimessa
           </span>
         </div>
 

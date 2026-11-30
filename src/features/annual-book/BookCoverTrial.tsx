@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { BookCoverPreview } from "./BookCoverPreview";
@@ -46,6 +46,15 @@ function CoverReaderUnavailable() {
 
 export function BookCoverTrial() {
   const id = useId();
+  const { hash } = useLocation();
+  const trial = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (hash !== "#kokeile-kantta" || !trial.current) return;
+    trial.current.focus({ preventScroll: true });
+    trial.current.scrollIntoView();
+  }, [hash]);
+
   const scrapbook = useScrapbookDraft();
   const { puppyName, palette } = scrapbook.document;
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -90,6 +99,7 @@ export function BookCoverTrial() {
   return (
     <section
       id="kokeile-kantta"
+      ref={trial}
       className="book-cover-trial"
       aria-labelledby={`${id}-title`}
       tabIndex={-1}

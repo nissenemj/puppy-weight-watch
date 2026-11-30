@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Camera as CameraIcon, PenLine, LockKeyhole, Globe, Settings as SettingsIcon, ArrowRight } from 'lucide-react';
+import { Camera as CameraIcon, PenLine, LockKeyhole, Settings as SettingsIcon, ArrowRight } from 'lucide-react';
 import '@/styles/puppy-journal.css';
 import {
   Book,
@@ -232,7 +232,10 @@ const PuppyBook: React.FC = () => {
         <button type="button" className="journal-button" onClick={() => { setMemoryType('text'); setShowFloatingAction(true); }}><PenLine size={18} aria-hidden="true" /> Kirjoita muisto</button>
         <button type="button" className="journal-button journal-button-secondary" onClick={() => { setMemoryType('photo'); setShowFloatingAction(true); }}><CameraIcon size={18} aria-hidden="true" /> Lisää kuva</button>
         </>}
-        <p className="flex items-start gap-2">{book.privacy_settings?.visibility === 'public' ? <><Globe size={16} className="shrink-0 mt-1" aria-hidden="true" /> Kirjan asetuksissa näkyvyys on julkinen.</> : <><LockKeyhole size={16} className="shrink-0 mt-1" aria-hidden="true" /> Muistot kuuluvat omaan kirjaasi. Voit tarkistaa näkyvyyden kirjan asetuksista.</>}</p>
+        <p className="flex items-start gap-2">
+          <LockKeyhole size={16} className="mt-1 shrink-0" aria-hidden="true" />
+          Vain kirjan omistaja voi avata sen Pentulaskurissa.
+        </p>
       </div>
       {activeSection !== 'annual' && <BookJourney compact onSectionChange={setActiveSection} onAddMemory={()=>{setMemoryType('photo');setShowFloatingAction(true);}} />}
       <PuppyBookNavigation

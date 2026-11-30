@@ -359,3 +359,19 @@
   .retki-map-stops a > span { transition: none; }
   .retki-hero-photo { animation: none; }
 }
+
+.retki-mobile-map { display: none; }
+
+@media (max-width: 767px) {
+  .retki-mobile-map {
+    position: sticky;
+    top: calc(4.5rem + env(safe-area-inset-top));
+    z-index: 20;
+    display: block;
+    width: fit-content;
+    margin: 0 0 1.25rem auto;
+  }
+
+  .retki-scene { scroll-margin-top: calc(8rem + env(safe-area-inset-top)); }
+  [role="dialog"] .retki-stage { margin-bottom: 0; }
+}

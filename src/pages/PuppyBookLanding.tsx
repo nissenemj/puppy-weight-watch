@@ -37,7 +37,7 @@ const steps = [
     text: "Oma nimi ja kansikuva, kolme kansiväriä. Lisää kasvukäyrä ja kirje, jos haluat.",
   },
   {
-    title: "Selaa ja tallenna PDF",
+    title: "Tulosta tai tallenna PDF",
     text: "Katsele tarinaa lukutilassa. Tallenna valmis kirja selaimen tulostusikkunasta.",
   },
 ];
@@ -49,7 +49,7 @@ export default function PuppyBookLanding() {
         <SEO
           title="Pentukirja: pennun ensimmäinen vuosi omaksi kirjaksi"
           siteName="Pentulaskuri"
-          description="Kuvat, kasvun hetket ja hassut tavat omaan pentukirjaan. Valitse kirjan ilme, selaa aukeamia ja tallenna PDF. Tutustu maksuttomaan esimerkkiin."
+          description="Kuvat, kasvun hetket ja hassut tavat omaan pentukirjaan. Valitse kirjan ilme, selaa aukeamia ja tulosta kirja tai tallenna se PDF-tiedostona. Tutustu maksuttomaan esimerkkiin."
           keywords="pentukirja, pennun ensimmäinen vuosi, koiran oma kirja, kasvuseuranta"
         />
         <section className="book-landing-hero" aria-labelledby="main-heading">

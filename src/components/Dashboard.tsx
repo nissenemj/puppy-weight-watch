@@ -141,7 +141,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                     : "Mittauspäivä puuttuu."}
                 </p>
                 <Button asChild>
-                  <Link to="/weight-tracker">
+                  <Link to="/weight-tracker#uusi-punnitus">
                     Lisää uusi mittaus <Plus size={18} aria-hidden="true" />
                   </Link>
                 </Button>
@@ -150,7 +150,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
               <>
                 <p>Ensimmäinen mittaus on hyvä alku omalle kasvun tarinalle.</p>
                 <Button asChild>
-                  <Link to={dogs.length ? "/weight-tracker" : "/onboarding"}>
+                  <Link to={dogs.length ? "/weight-tracker#uusi-punnitus" : "/onboarding"}>
                     {dogs.length ? "Lisää ensimmäinen mittaus" : "Lisää pentu"}
                     <ArrowRight size={18} aria-hidden="true" />
                   </Link>
