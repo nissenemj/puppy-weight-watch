@@ -228,6 +228,7 @@
 .retki-stage-progress li.is-active a { color: var(--retki-ink); font-weight: 700; }
 
 .retki-story { min-width: 0; }
+.retki-map-card { scroll-margin-top: 6rem; }
 .retki-scene {
   position: relative;
   display: grid;
@@ -243,7 +244,11 @@
 .retki-scene-marker::before { width: 1px; min-height: 2.5rem; background: var(--scene-accent); content: ""; opacity: 0.55; }
 .retki-scene-marker span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; }
 .retki-scene-copy { max-width: 46rem; }
-.retki-scene-copy .retki-eyebrow { margin-bottom: 0.85rem; color: var(--scene-accent); }
+.retki-scene-copy .retki-eyebrow { margin-bottom: 0.85rem; }
+.retki-scene :is(.retki-scene-marker span, .retki-eyebrow) {
+  color: var(--retki-ink);
+  color: color-mix(in srgb, var(--retki-ink) 65%, var(--scene-accent));
+}
 .site-frame .retki-scene h2 { margin: 0 0 1.25rem; color: var(--retki-ink); font: 400 clamp(2rem, 4.7vw, 4rem)/1.03 Georgia, serif; letter-spacing: -0.05em; text-wrap: balance; }
 .retki-scene-copy > p:not(.retki-eyebrow) { max-width: 62ch; margin: 0 0 1.25rem; color: var(--retki-muted); font-size: 1.04rem; line-height: 1.9; }
 .retki-scene-copy ul { max-width: 62ch; margin: 0; padding-left: 1.15rem; color: var(--retki-muted); line-height: 1.85; }

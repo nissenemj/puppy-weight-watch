@@ -6,6 +6,7 @@
     { "source": "/info/puppy-guide", "destination": "/guides/puppy-guide", "permanent": true },
     { "source": "/info/socialization-guide", "destination": "/guides/socialization", "permanent": true },
     { "source": "/info/safety", "destination": "/guides/safety", "permanent": true },
+    { "source": "/guides/koiran-talviulkoilu", "destination": "/guides/retki", "permanent": true },
     {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "pentulaskuri.com" }],

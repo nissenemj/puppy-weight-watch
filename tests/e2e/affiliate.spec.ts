@@ -61,13 +61,13 @@ test("Partioaitta links use the right guide sections and respect separate consen
   const configured = JSON.parse(process.env.VITE_ADTRACTION_LINKS ?? "{}");
   const placements = [
     {
-      section: "talvilenkki",
+      section: "retki-reppu",
       label: "Otsalamput",
       direct: "https://www.partioaitta.fi/varusteet/valaisimet/otsalamput/",
       affiliate: configured.partioaitta_headlamps,
     },
     {
-      section: "lahiretki",
+      section: "retki-reppu",
       label: "Termospullot",
       direct:
         "https://www.partioaitta.fi/varusteet/retkiruokailu/termokset/termospullot/",
@@ -81,7 +81,7 @@ test("Partioaitta links use the right guide sections and respect separate consen
   });
 
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.goto("/guides/koiran-talviulkoilu");
+  await page.goto("/guides/retki");
   const link = ({ section, label }: (typeof placements)[number]) =>
     page
       .locator("#" + section)
@@ -126,7 +126,7 @@ test("Partioaitta links use the right guide sections and respect separate consen
     await page
       .getByRole("button", { name: "Peru Adtraction-suostumus" })
       .click();
-    await page.goto("/guides/koiran-talviulkoilu");
+    await page.goto("/guides/retki");
     for (const placement of placements.filter(({ affiliate }) => affiliate)) {
       await expect(link(placement)).toHaveAttribute("href", placement.direct);
     }
@@ -137,7 +137,7 @@ test("Partioaitta links use the right guide sections and respect separate consen
 test("Partioaitta banners load without tracking at both widths and use sponsored URLs only with consent", async ({
   page,
 }) => {
-  const path = "/guides/koiran-talviulkoilu";
+  const path = "/guides/retki";
   const direct = "https://www.partioaitta.fi/";
   const trackingRequests: string[] = [];
   await page.route(/https:\/\/(track\.adtraction\.com|in\.partioaitta\.fi)\//, (route) => {

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
@@ -16,7 +16,7 @@ import {
   Trees,
   Wind,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/AffiliateLinks";
@@ -40,6 +40,10 @@ const dogForestMap = "https://www.suomenkoirametsat.com/map";
 const dogForestsByRegion = "https://www.suomenkoirametsat.com/regions";
 
 type SceneId = "alku" | "reppu" | "polku" | "paluu";
+const legacyAnchorIds: Record<string, string | undefined> = {
+  "#talvilenkki": "retki-alku",
+  "#lahiretki": "retki-reppu",
+};
 
 type RetkiScene = {
   id: SceneId;
@@ -52,27 +56,18 @@ type RetkiScene = {
 
 function StoryScene({
   scene,
-  onActive,
   children,
 }: {
   scene: RetkiScene;
-  onActive: (id: SceneId) => void;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLElement>(null);
-  const active = useInView(ref, { amount: 0.55, margin: "-10% 0px -35% 0px" });
   const reducedMotion = useReducedMotion();
   const Icon = scene.icon;
 
-  useEffect(() => {
-    if (active) onActive(scene.id);
-  }, [active, onActive, scene.id]);
-
   return (
     <motion.section
-      ref={ref}
       id={`retki-${scene.id}`}
-      className={`retki-scene${active ? " is-active" : ""}`}
+      className="retki-scene"
       style={{ "--scene-accent": scene.accent } as CSSProperties}
       initial={reducedMotion ? false : { opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -170,7 +165,11 @@ function RetkiStage({ scene }: { scene: RetkiScene }) {
       <ol className="retki-stage-progress" aria-label="Retken vaiheet">
         {retkiScenes.map((step) => (
           <li key={step.id} className={step.id === scene.id ? "is-active" : undefined}>
-            <a href={`#retki-${step.id}`} aria-label={`${step.number}: ${step.label}`}>
+            <a
+              href={`#retki-${step.id}`}
+              aria-label={`${step.number}: ${step.label}`}
+              aria-current={step.id === scene.id ? "step" : undefined}
+            >
               <span aria-hidden="true" />
               <span>{step.number}</span>
             </a>
@@ -217,9 +216,42 @@ const retkiScenes: RetkiScene[] = [
 ];
 
 export default function OutdoorDogGuide() {
+  const { hash } = useLocation();
+  const reducedMotion = useReducedMotion();
   const [activeScene, setActiveScene] = useState<SceneId>("alku");
   const active = retkiScenes.find((scene) => scene.id === activeScene) ?? retkiScenes[0];
-  const onActive = (id: SceneId) => setActiveScene(id);
+
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(legacyAnchorIds[hash] ?? hash.slice(1))?.scrollIntoView();
+  }, [hash]);
+
+  useEffect(() => {
+    const sections = retkiScenes.map(({ id }) => ({
+      id,
+      element: document.getElementById(`retki-${id}`),
+    }));
+    let frame: number | undefined;
+    function updateScene() {
+      frame = undefined;
+      const readingPosition = window.innerHeight * 0.45;
+      const scene = sections.reduce<SceneId>((current, { id, element }) => {
+        return element && element.getBoundingClientRect().top <= readingPosition ? id : current;
+      }, "alku");
+      setActiveScene(scene);
+    }
+    function scheduleUpdate() {
+      if (frame === undefined) frame = requestAnimationFrame(updateScene);
+    }
+    updateScene();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
     <article className="site-page retki-page">
@@ -255,9 +287,9 @@ export default function OutdoorDogGuide() {
         </div>
         <motion.figure
           className="retki-hero-photo"
-          initial={{ opacity: 0, scale: 0.96 }}
+          initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
           <img
             src={snowPhoto}
@@ -281,7 +313,7 @@ export default function OutdoorDogGuide() {
       <div className="retki-story-layout">
         <RetkiStage scene={active} />
         <div className="retki-story">
-          <StoryScene scene={retkiScenes[0]} onActive={onActive}>
+          <StoryScene scene={retkiScenes[0]}>
             <p>
               Valitse reitti, jolta voi tarvittaessa kääntyä takaisin. Pennulle
               lähimetsän lyhyt polku on usein kiinnostavampi kuin pitkä suoritus:
@@ -309,7 +341,7 @@ export default function OutdoorDogGuide() {
             </div>
           </StoryScene>
 
-          <StoryScene scene={retkiScenes[1]} onActive={onActive}>
+          <StoryScene scene={retkiScenes[1]}>
             <p>
               Hyvä retkireppu on kevyt ja tuttu. Lyhyelle lähiretkelle riittää
               usein se, mitä tarvitset tavallisella lenkillä — kunhan molemmille
@@ -345,7 +377,7 @@ export default function OutdoorDogGuide() {
             </div>
           </StoryScene>
 
-          <StoryScene scene={retkiScenes[2]} onActive={onActive}>
+          <StoryScene scene={retkiScenes[2]}>
             <p>
               Retken tärkein mittari ei ole kilometrit. Se on se, miltä koirasta
               tuntuu kulkea. Anna pennun pysähtyä, katsoa ja nuuhkia — ja seuraa,
@@ -376,7 +408,7 @@ export default function OutdoorDogGuide() {
             </div>
           </StoryScene>
 
-          <StoryScene scene={retkiScenes[3]} onActive={onActive}>
+          <StoryScene scene={retkiScenes[3]}>
             <p>
               Kotiinpaluu on osa retkeä. Kuivaa tassut, tarjoa vettä ja anna
               koiralle rauhallinen hetki palautua. Kun ensimmäinen retki tuntuu
@@ -394,7 +426,7 @@ export default function OutdoorDogGuide() {
                 saapumisohjeet omilta sivuilta.
               </li>
             </ul>
-            <section className="retki-map-card" aria-labelledby="koirametsat-title">
+            <section id="koirametsat" className="retki-map-card" aria-labelledby="koirametsat-title">
               <div className="retki-map-card-icon" aria-hidden="true"><Map size={24} /></div>
               <div>
                 <p className="retki-eyebrow">Seuraava pysähdys</p>
