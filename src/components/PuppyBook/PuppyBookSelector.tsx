@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -41,6 +42,7 @@ interface PuppyBookSelectorProps {
 }
 
 export default function PuppyBookSelector({ user, selectedBookId, onBookSelect }: PuppyBookSelectorProps) {
+  const [searchParams] = useSearchParams();
   const [books, setBooks] = useState<PuppyBook[]>([]);
   const [isAddingBook, setIsAddingBook] = useState(false);
   const [newBookTitle, setNewBookTitle] = useState('');
@@ -83,9 +85,9 @@ export default function PuppyBookSelector({ user, selectedBookId, onBookSelect }
 
       setBooks((data as any) || []);
       
-      // Auto-select first book if none selected AND no book is currently selected
-      if (data && data.length > 0 && !selectedBookId && !books.some(b => b.id === selectedBookId)) {
-        onBookSelect(data[0].id, data[0] as any);
+      if (data?.length && !selectedBookId) {
+        const initialBook = data.find(({ id }) => id === searchParams.get('kirja')) ?? data[0];
+        onBookSelect(initialBook.id, initialBook as any);
       }
     } catch (error) {
       setLoadError(true);

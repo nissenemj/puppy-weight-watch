@@ -10,6 +10,7 @@ import shore from "@/assets/puppy-journal-shore.webp";
 import bookMockup from "@/assets/puppy-journal-books.webp";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
+import DashboardMemory from "@/components/DashboardMemory";
 
 interface DashboardProps {
   user: User;
@@ -158,6 +159,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
               </>
             )}
           </section>
+          <DashboardMemory key={user.id} userId={user.id} />
           <nav className="site-dashboard-links" aria-label="Omat työkalut">
             {[
               {

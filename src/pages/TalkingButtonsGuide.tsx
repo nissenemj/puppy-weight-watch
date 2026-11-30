@@ -110,6 +110,60 @@ export default function TalkingButtonsGuide() {
             sanoja, kuten ”apua” ja ”lisää”.
           </p>
         </section>
+        <section aria-labelledby="button-experience">
+          <h2 id="button-experience">Miten alkuperäiset napit toimivat meillä?</h2>
+          <p>
+            Ludon käyttämissä alkuperäisissä Hunger for Words -napeissa ei ole
+            virtakytkintä. Nollauspainike on sivussa, ja meillä tallenne on
+            nollautunut, kun nappi on liikkunut kuljetuksessa. Jos napit
+            kulkevat usein mukana, kannattaa tarkistaa virtakytkin ja
+            nollauspainikkeen sijainti ennen ostoa.
+          </p>
+        </section>
+        <section aria-labelledby="button-books">
+          <h2 id="button-books">Mistä meidän innostuksemme alkoi</h2>
+          <ul className="talking-buttons-resources">
+            <li>
+              <h3>Kuinka Stella oppi puhumaan</h3>
+              <p>
+                Innostuksemme puhenappeihin alkoi Christina Hungerin kirjasta,
+                jossa hän kertoo, miten hän otti ääninapit käyttöön Stella-koiransa
+                kanssa.
+              </p>
+              <a
+                className="site-link"
+                href="https://www.adlibris.com/fi/kirja/kuinka-stella-oppi-puhumaan-9789177193760"
+              >
+                Katso suomenkielinen äänikirja Adlibriksessa
+              </a>
+            </li>
+            <li>
+              <h3>Your Dog Can Talk</h3>
+              <p>
+                Hungerin vuonna 2025 julkaisema englanninkielinen harjoituskirja
+                käy läpi puhenappien käytön aloittamista ja sanaston
+                laajentamista.
+              </p>
+              <a
+                className="site-link"
+                href="https://www.adlibris.com/fi/kirja/your-dog-can-talk-9780593835791"
+              >
+                Katso englanninkielinen harjoituskirja Adlibriksessa
+              </a>
+            </li>
+          </ul>
+        </section>
+        <section aria-labelledby="button-course">
+          <h2 id="button-course">Puhenappikurssi suomeksi</h2>
+          <p>
+            Pawsiteamin Puhuva koira -äänipainikekurssilla harjoitellaan
+            ääninappien käyttöä oman koiran kanssa. Linkki vie syksyn 2026
+            kurssikuvaukseen. Tarkista seuraava ajankohta järjestäjältä.
+          </p>
+          <a className="site-link" href="https://www.pawsiteam.fi/tuote/puhuva-koira-26/">
+            Katso Pawsiteamin kurssikuvaus
+          </a>
+        </section>
         <section aria-labelledby="button-research">
           <h2 id="button-research">Mitä tutkimuksessa havaittiin?</h2>
           <p>

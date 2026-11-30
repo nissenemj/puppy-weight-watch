@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import "@/styles/puppy-journal.css";
 import {
   X,
   Camera,
@@ -34,6 +35,7 @@ interface AddMemoryDialogProps {
   isOpen: boolean;
   onClose: () => void;
   bookId: string;
+  bookTitle?: string;
   type: "photo" | "text" | "event" | "milestone";
   onMemoryAdded: () => void;
   onTypeChange?: (type: "photo" | "text" | "event" | "milestone") => void;
@@ -45,6 +47,7 @@ const AddMemoryDialog: React.FC<AddMemoryDialogProps> = ({
   isOpen,
   onClose,
   bookId,
+  bookTitle,
   type,
   onMemoryAdded,
   onTypeChange,
@@ -293,8 +296,9 @@ const AddMemoryDialog: React.FC<AddMemoryDialogProps> = ({
             {getDialogTitle()}
           </DialogTitle>
           <DialogDescription>
-            Kuva, pieni tarina tai molemmat. Tallenna hetki pennun omaan
-            kirjaan.
+            {bookTitle
+              ? <>Tallennat muiston kirjaan <strong>{bookTitle}</strong>.</>
+              : "Kuva, pieni tarina tai molemmat. Tallenna hetki pennun omaan kirjaan."}
           </DialogDescription>
         </DialogHeader>
         {inspiration && (
