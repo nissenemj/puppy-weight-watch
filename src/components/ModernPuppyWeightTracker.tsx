@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { trackGa4FirstWeight, trackGa4WeightFollowUp } from "@/utils/ga4";
 import { SkeletonMobileCard } from "@/components/ui/skeleton";
@@ -26,7 +26,6 @@ import AdultFoodCalculator from "./AdultFoodCalculator";
 import SafetyNewsFeed from "./SafetyNewsFeed";
 import OnboardingWizard from "@/features/onboarding/components/OnboardingWizard";
 import DogSelector from "@/components/DogSelector";
-import GrowthDevelopmentSection from "./GrowthDevelopmentSection";
 import AchievementSystem from "./AchievementSystem";
 import AuthModal from "./AuthModal";
 import ShareGrowthChart from "./ShareGrowthChart";
@@ -60,6 +59,8 @@ import {
 // Import the generated assets (used in AuthModal)
 import heroIllustration from "@/assets/hero-3d.png";
 import emptyStateIllustration from "@/assets/empty-state-3d.png";
+
+const GrowthDevelopmentSection = lazy(() => import("./GrowthDevelopmentSection"));
 
 export default function ModernPuppyWeightTracker({
   isAdult = false,
@@ -103,6 +104,7 @@ export default function ModernPuppyWeightTracker({
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [checkingOnboarding, setCheckingOnboarding] = useState(false);
   const [activeTab, setActiveTab] = useState("weight-tracking");
+  const growthTab = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (isAdult && activeTab === "growth-chart")
       setActiveTab("weight-tracking");
@@ -112,9 +114,8 @@ export default function ModernPuppyWeightTracker({
     name: string;
     breed?: string;
   } | null>(null);
-  const [selectedDogBirthDate, setSelectedDogBirthDate] = useState<
-    string | null
-  >(null);
+  const [bookBirth, setBookBirth] = useState<{ scope: string; date: string | null } | null>(null);
+  const birthRequest = useRef(0);
   const [showBirthDatePicker, setShowBirthDatePicker] = useState(false);
   const [birthDate, setBirthDate] = useState<Date | undefined>(undefined);
   const { toast } = useToast();
@@ -131,6 +132,9 @@ export default function ModernPuppyWeightTracker({
     updateGuestWeightEntry,
     updateGuestDogProfile,
   } = useGuestAuth();
+  const dogScope = isGuest ? "guest" : user && selectedDog ? `${user.id}:${selectedDog.id}` : undefined;
+  const selectedDogBirthDate = isGuest ? guestDogProfile?.birthDate ?? null
+    : bookBirth && bookBirth.scope === dogScope ? bookBirth.date : null;
   const accountHistory =
     history && history.dogId === selectedDog?.id && history.userId === user?.id
       ? history.entries : null;
@@ -224,24 +228,23 @@ export default function ModernPuppyWeightTracker({
   }, [user, selectedDog, toast]);
 
   const fetchDogBirthDate = useCallback(async () => {
-    if (!user || !selectedDog || selectedDog.id === "guest-dog") return;
+    if (!user || !dogScope || !selectedDog || selectedDog.id === "guest-dog") return;
 
+    const request = ++birthRequest.current;
     const { data, error } = await supabase
       .from("puppy_books")
       .select("birth_date")
       .eq("owner_id", user.id)
-      .eq("puppy_id", selectedDog.id)
+      .or(`dog_id.eq.${selectedDog.id},puppy_id.eq.${selectedDog.id}`)
+      .not("birth_date", "is", null)
+      .order("updated_at", { ascending: false, nullsFirst: false })
+      .limit(1)
       .maybeSingle();
 
-    if (error) {
-      console.error("Error fetching birth date:", error);
-      setSelectedDogBirthDate(null);
-    } else if (data?.birth_date) {
-      setSelectedDogBirthDate(data.birth_date);
-    } else {
-      setSelectedDogBirthDate(null);
-    }
-  }, [user, selectedDog]);
+    if (request !== birthRequest.current) return;
+    if (error) console.error("Error fetching birth date:", error);
+    setBookBirth({ scope: dogScope, date: data?.birth_date ?? null });
+  }, [user, dogScope, selectedDog]);
 
   useEffect(() => {
     if (user) {
@@ -290,6 +293,7 @@ export default function ModernPuppyWeightTracker({
 
   const selectDog = useCallback((dogId: string, dog: typeof selectedDog) => {
     if (selectedDog?.id !== dogId) {
+      birthRequest.current += 1;
       resetWeightForm();
       setWeightNotice("");
     }
@@ -432,9 +436,10 @@ export default function ModernPuppyWeightTracker({
   };
 
   const saveBirthDate = async () => {
-    if (!birthDate || !user || !selectedDog) return;
+    if (!birthDate || !user || !selectedDog || !dogScope) return;
 
-    const birthDateString = birthDate.toISOString().split("T")[0];
+    const birthDateString = localDay(birthDate);
+    const request = ++birthRequest.current;
 
     try {
       // Check if puppy_books entry exists for this dog
@@ -469,7 +474,7 @@ export default function ModernPuppyWeightTracker({
       }
 
       // Update local state
-      setSelectedDogBirthDate(birthDateString);
+      if (request === birthRequest.current) setBookBirth({ scope: dogScope, date: birthDateString });
       setShowBirthDatePicker(false);
 
       toast({
@@ -844,6 +849,7 @@ export default function ModernPuppyWeightTracker({
             </TabsTrigger>
             {!isAdult && (
               <TabsTrigger
+                ref={growthTab}
                 value="growth-chart"
                 className={cn(
                   "flex flex-col sm:flex-row items-center gap-1 sm:gap-2 rounded-xl transition-all duration-200 hover:scale-105 px-2 sm:px-4 text-white font-medium",
@@ -975,10 +981,22 @@ export default function ModernPuppyWeightTracker({
                           )}
                         />
                       </div>
+                      {!isAdult && (
+                        <Button
+                          variant="outline"
+                          className="mt-4 min-h-11"
+                          onClick={() => {
+                            setActiveTab("growth-chart");
+                            requestAnimationFrame(() => growthTab.current?.focus());
+                          }}
+                        >
+                          Vertaa kasvukäyrään
+                        </Button>
+                      )}
                       {!isAdult && birthDatePicker && (
                         <div className="mt-4">
                           <p className="site-field-hint mb-3">
-                            Lisää syntymäpäivä, jos haluat nähdä pennun iän Kasvu-välilehdellä.
+                            Lisää syntymäpäivä, jos haluat nähdä pennun iän ja kasvun viitekäyrän Kasvu-välilehdellä.
                           </p>
                           {birthDatePicker}
                         </div>
@@ -1031,10 +1049,15 @@ export default function ModernPuppyWeightTracker({
 
           {!isAdult && (
             <TabsContent value="growth-chart" className="animate-fade-in">
-              <GrowthDevelopmentSection
-                weightData={entries}
-                birthDate={selectedDogBirthDate || undefined}
-              />
+              <Suspense fallback={<p role="status">Ladataan kasvuvertailua.</p>}>
+                <GrowthDevelopmentSection
+                  key={dogScope}
+                  weightData={entries}
+                  birthDate={selectedDogBirthDate || undefined}
+                  sex={isGuest ? guestDogProfile?.gender : undefined}
+                  storageKey={dogScope ? `pentulaskuri-growth-reference:${dogScope}` : undefined}
+                />
+              </Suspense>
             </TabsContent>
           )}
 

@@ -1,0 +1,38 @@
+# Pennun kasvukäyrä ja odotuspaino
+
+## Kirjallisuuskatsaus
+
+Katsaus kohdistui koiranpennun ikäkohtaisiin painoviitteisiin, niiden validointiin ja tulkintaan. Haimme alkuperäisartikkeleita PubMedistä ja PLOS ONEsta sekä tarkistimme University of Liverpoolin datajulkaisun, Walthamin käyttöohjeet ja WSAVA:n ravitsemusohjeet. Kyseessä on kohdennettu kirjallisuuskatsaus.
+
+| Lähde                | Havainto ja merkitys                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Salt ym. 2017        | Yhdysvaltalaisten eläinlääkärikäyntien aineistosta valittiin terveitä koiria, joiden kuntoluokka säilyi ihanteellisena. Tutkijat sovittivat GAMLSS-malleilla yhdeksän painopersentiiliä iän mukaan. Käyrät muodostettiin erikseen nartuille ja uroksille viidessä arvioidun aikuispainon luokassa 40 kiloon asti. Rotukohtaisista käyrävertailuista 20/24 oli hyvin yhdenmukaisia kokoluokkakäyrän kanssa. Aineisto on retrospektiivinen ja edustaa pääosin yhdysvaltalaisilla klinikoilla asioineita koiria. [Artikkeli](https://doi.org/10.1371/journal.pone.0182064) |
+| Salt ym. 2020        | Eri aineistojen vertailussa alle 5 prosenttia terveistä koirista ylitti samaan suuntaan enemmän kuin kaksi persentiiliviivaa. Vähintään kahden viivan ylittäminen ylöspäin oli yleistä myöhemmin lihavilla koirilla, ja alaspäin siirtymistä nähtiin useammin myöhemmin alipainoisilla koirilla. Asetelma osoittaa yhteyksiä. Terveyshyötyjen ja yksilöennusteiden tarkkuus vaatisi prospektiivista tutkimusta. [Artikkeli](https://doi.org/10.1371/journal.pone.0238521)                                                                                               |
+| Salt ym. 2024        | Oikaisu päivitti vuoden 2017 tutkimuksen aineiston saatavuuden. Avoin tausta-aineisto sisältää punnitushavainnot. Sovitteiden kertoimia ei ole julkaistu taulukkona. [Oikaisu](https://doi.org/10.1371/journal.pone.0314711) · [Aineisto](https://doi.org/10.17638/datacat.liverpool.ac.uk/377)                                                                                                                                                                                                                                                                         |
+| Walthamin käyttöohje | Kaksi vähintään kahden viikon välein tehtyä punnitusta 12 viikon iästä alkaen antaa käytännöllisen vähimmäisvaatimuksen yksilölliselle vertailulle. Walthamin nykyisessä palvelussa on myös yli 40 kg:n kokoluokkia. [Käyttöohje](https://www.waltham.com/resources/puppy-growth-charts)                                                                                                                                                                                                                                                                                |
+| WSAVA ja AAHA        | Kuntoluokka ja lihaskunto täydentävät painotietoa. Kasvuviitteen tulkinta edellyttää myös tietoa koiran yksilöllisestä kehityksestä ja yleisvoinnista. [WSAVA:n ohjeet](https://wsava.org/global-guidelines/global-nutrition-guidelines/) · [AAHA:n ravitsemusarvio](https://www.aaha.org/resources/life-stage-canine-2019/nutritional-assessment-2/)                                                                                                                                                                                                                   |
+
+Suurin tulokseen vaikuttava käyttäjän syöte on arvioitu aikuiskoko. Sama ikä ja paino voivat sijoittua eri persentiilille eri kokoluokissa. Syntymäpäivän virhe vaikuttaa eniten nopean kasvun aikana. Yli 40 kg:n koirille Pentulaskuri ohjaa Walthamin laajempaan aineistoon.
+
+## Pentulaskurin laskenta
+
+- Vertailuryhmä valitaan sukupuolen ja arvioidun aikuiskoon perusteella. Ikä punnituspäivänä on kalenteripäivien erotus syntymäpäivästä. Viiteaineisto kattaa täsmälliset iät 84–728 päivää.
+- Kunkin viitepersentiilin paino saadaan interpoloimalla lineaarisesti kahden vierekkäisen viikon välillä. Kaavion varjostus näyttää vertailuryhmän 9.–91. persentiilin. Se kuvaa ryhmän jakaumaa.
+- Yksilöllisen käyrän lähtökohdaksi valitaan ensimmäinen viiteikään osuva punnitus ja ensimmäinen vähintään 14 päivää sitä myöhempi, viiteikään osuva punnitus. Saman päivän punnituksista kuvataan viimeisin tallennettu punnitus. Kumpikin paino muunnetaan sijainniksi julkaistujen persentiiliviivojen välissä. Viivojen välit ovat tutkimuksessa yhtä etäällä toisistaan normaalipisteasteikolla. Kahden lähtösijainnin keskiarvo pysyy jatkossa kiinteänä. Paino luetaan samalta sijainnilta halutun iän viitekäyrästä.
+- Jos lähtöpunnitus jää 0,4. ja 99,6. persentiilin ulkopuolelle tai lähtösijainnit eroavat vähintään kaksi viivaväliä, yksilöllistä odotuspainoa ei näytetä. Tämä on Pentulaskurin varovainen laskentasääntö. Kynnystä ei ole validoitu kliinisenä hälytysrajana.
+- Tuloksena saadaan arvio punnituspäivälle tai tämänhetkiselle iälle samalla kasvutasolla. Laskenta ei muuta ruoka-annosta. Henkilökohtaisen aikuispainoennusteen antaminen edellyttäisi erillistä validointia.
+- Vertailun valinnat tallentuvat selaimeen vieras- tai koirakohtaisesti. Tilillä Pentukirjaan tallennettu syntymäpäivä esitäyttää vertailun. Selaimessa tehty muutos koskee kasvuvertailua.
+
+Esimerkkipentu on narttu kokoluokassa 6,5–9 kg. Lähtöpainot 2,15 kg 12 viikon iässä ja 2,51 kg 14 viikon iässä ovat molemmat ryhmän mediaanilla. Samalla kasvutasolla arvio 18 viikon kohdalla on noin 3,2 kg.
+
+## Viitearvojen alkuperä
+
+Lähde on Salt, C., Morris, P. J., German, A. J., Wilson, D., Lund, E. M., Cole, T. J. ja Butterwick, R. F. (2017), _Growth standard charts for monitoring bodyweight in dogs of different sizes_, kuvat 7–11. Kuvien ikä- ja painoakseleilta kalibroidut käyrät on muunnettu viikkokohtaisiksi kilogrammoiksi. Sivusto piirtää kuvaajat näistä johdetuista arvoista. Viitearvot ovat likiarvoja, ja näytettävä arvio pyöristetään lähimpään 0,1 kiloon. Aineiston muunnoksessa noudatetaan [CC BY 4.0 -lisenssiä](https://creativecommons.org/licenses/by/4.0/). [Alkuperäiset kuvat](https://journals.plos.org/plosone/article/figures?id=10.1371/journal.pone.0182064)
+
+Alkuperäisissä kuvatiedostoissa vasen kuvaosa on merkitty nartuille ja oikea uroksille. Artikkelisivun kuvateksti kuvaa järjestyksen päinvastoin. Digitointi noudattaa kuvien omia otsikoita.
+
+Digitoinnin voi toistaa lataamalla PLOS ONEsta kuvien 7–11 alkuperäiset TIFF-tiedostot ja ajamalla Python-skriptin Pillow- ja NumPy-kirjastoilla. Kuva-attribuutio koskee digitointia ja siitä tuotettua JSON-tiedostoa.
+
+```bash
+python scripts/digitize-puppy-growth-reference.py /polku/kuviin > src/features/weight-tracking/salt2017-reference.json
+```

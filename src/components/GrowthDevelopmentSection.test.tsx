@@ -40,7 +40,7 @@ describe('growth overview', () => {
 
   it('requires separate measurement days rather than displaying a zero estimate', () => {
     show('2026-08-01', [entry('2026-10-20', 6), entry('2026-10-20', 6.1)])
-    expect(screen.getByText(/Aikuispainoarvio on tauolla/)).toBeInTheDocument()
+    expect(screen.queryByText('Odotuspaino tänään')).not.toBeInTheDocument()
     expect(screen.queryByText('0.0 kg')).not.toBeInTheDocument()
   })
 
@@ -56,7 +56,7 @@ describe('growth overview', () => {
   it('shows age from the calendar without an unvalidated adult weight or a development score', () => {
     show('2026-10-31', [entry('2026-11-01', 0.8)])
     expect(screen.getByText('Ikä: 1 viikko (7 päivää)')).toBeInTheDocument()
-    expect(screen.getByText(/Aikuispainoarvio on tauolla/)).toBeInTheDocument()
+    expect(screen.queryByText('Odotuspaino tänään')).not.toBeInTheDocument()
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Walthamin kasvukäyrät' })).toHaveAttribute(
       'href', 'https://www.waltham.com/resources/puppy-growth-charts'
@@ -66,7 +66,7 @@ describe('growth overview', () => {
   it('does not estimate adult weight from neonatal measurements', () => {
     show('2026-10-20', [entry('2026-10-27', 0.6), entry('2026-11-01', 0.8)])
     expect(screen.getByText('0,8 kg')).toBeInTheDocument()
-    expect(screen.getByText(/Aikuispainoarvio on tauolla/)).toBeInTheDocument()
+    expect(screen.queryByText('Odotuspaino tänään')).not.toBeInTheDocument()
   })
 
   it.each(['not-a-date', '2027-01-01'])('rejects an invalid or future birth date: %s', (birth) => {

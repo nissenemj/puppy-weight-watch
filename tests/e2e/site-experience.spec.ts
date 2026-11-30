@@ -264,6 +264,7 @@ test.describe("the redesigned signed-in workspace", () => {
   test.use({ userState: "signed-in" });
   test("a puppy with a known birth date shows its measurements without sample comparison data", async ({ page }) => {
     await sourceFixtures(page);
+    await page.clock.setFixedTime(new Date("2026-11-30T12:00:00Z"));
     const comparisonRequests: string[] = [];
     page.on("request", (request) => {
       if (request.url().includes("/rest/v1/growth_centiles")) comparisonRequests.push(request.url());
@@ -274,8 +275,14 @@ test.describe("the redesigned signed-in workspace", () => {
     await page.getByRole("tab", { name: "Kasvu", exact: true }).click();
     await expect(page.getByText(/^Ikä: /)).toBeVisible();
     await expect(page.getByText("6,5 kg", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Aikuispainoarvio on tauolla/)).toBeVisible();
+    await expect(page.getByText('Odotuspaino tänään')).toHaveCount(0);
+    await expect(page.getByLabel('Syntymäpäivä', { exact: true })).toHaveValue('2026-04-01');
     await expect(page.getByRole("link", { name: "Walthamin kasvukäyrät" })).toBeVisible();
+    await page.getByLabel("Sukupuoli").selectOption("female");
+    await page.getByLabel("Arvioitu aikuiskoko").selectOption("2");
+    await expect(page.getByText("Ryhmän mediaanipaino tänään")).toBeVisible();
+    await expect(page.getByText(/vähintään 14 päivän välein/)).toBeVisible();
+    await expect(page.getByText("Odotuspaino tänään")).toHaveCount(0);
     expect(comparisonRequests).toEqual([]);
     await checkLayout(page);
     await screenshot(page, "kasvun-seuranta", 320);
@@ -782,3 +789,45 @@ for (const width of [320, 1440]) {
     ).toBeVisible();
   });
 }
+
+test("guest growth comparison follows the same centile after the first two dated weighings", async ({ page }) => {
+  await sourceFixtures(page);
+  await page.clock.setFixedTime(new Date("2026-12-05T12:00:00Z"));
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/weight-tracker");
+
+  async function weigh(day: string, value: string) {
+    await page.getByLabel("Punnituspäivä", { exact: true }).fill(day);
+    const weight = page.getByLabel("Paino (kg)", { exact: true });
+    await weight.fill(value);
+    await page.getByRole("button", { name: "Lisää paino", exact: true }).click();
+    await expect(weight).toHaveValue("");
+  }
+
+  await weigh("2026-11-07", "2,51");
+  await weigh("2026-10-24", "2,15");
+  await page.getByRole("button", { name: "Vertaa kasvukäyrään" }).click();
+  const growth = page.getByRole("tabpanel", { name: "Kasvu" });
+  await growth.getByLabel("Syntymäpäivä").fill("2026-08-01");
+  await growth.getByLabel("Sukupuoli").selectOption("female");
+  await growth.getByLabel("Arvioitu aikuiskoko").selectOption("1");
+  await expect(growth.getByRole("status").filter({ hasText: "Odotuspaino tänään" })).toContainText("noin 3,2 kg");
+  await expect(growth.locator(".recharts-line-curve[stroke-dasharray='7 4']")).toBeVisible();
+
+  await page.getByRole("tab", { name: "Paino", exact: true }).click();
+  await weigh("2026-12-03", "4,5");
+  await page.getByRole("tab", { name: "Kasvu", exact: true }).click();
+  await expect(growth.getByRole("status").filter({ hasText: "Odotuspaino tänään" })).toContainText("noin 3,2 kg");
+  await expect(growth.getByText("4,5 kg", { exact: true })).toBeVisible();
+  await expect(growth.getByText("Odotettu kasvukäyrä", { exact: true })).toBeVisible();
+  await checkLayout(page);
+
+  await growth.getByLabel("Arvioitu aikuiskoko").selectOption("5");
+  await expect(growth.getByText(/kattavat aikuiskoot 40 kiloon asti/)).toBeVisible();
+  await expect(growth.getByText("Odotuspaino tänään")).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole("tab", { name: "Kasvu", exact: true }).click();
+  await expect(growth.getByLabel("Syntymäpäivä")).toHaveValue("2026-08-01");
+  await expect(growth.getByLabel("Arvioitu aikuiskoko")).toHaveValue("5");
+});
