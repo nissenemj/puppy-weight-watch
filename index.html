@@ -109,6 +109,46 @@
       href="/icons/icon-192x192.png"
     />
     <link rel="manifest" href="/manifest.json" />
+    <script>
+      (() => {
+        const retryKey = "pentulaskuri-startup-retry";
+        function isEntryScript(target) {
+          return target instanceof HTMLScriptElement &&
+            target.type === "module" &&
+            target.src.startsWith(location.origin + "/assets/");
+        }
+
+        window.addEventListener("error", (event) => {
+          if (!isEntryScript(event.target)) return;
+          try {
+            if (navigator.onLine && sessionStorage.getItem(retryKey) !== event.target.src) {
+              sessionStorage.setItem(retryKey, event.target.src);
+              location.reload();
+              return;
+            }
+          } catch {
+            // The HTML links and manual reload remain available without storage.
+          }
+          const showRetry = () => {
+            document.getElementById("app-startup-error")?.removeAttribute("hidden");
+          };
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", showRetry, { once: true });
+          } else {
+            showRetry();
+          }
+        }, true);
+
+        window.addEventListener("load", (event) => {
+          if (!isEntryScript(event.target)) return;
+          try {
+            sessionStorage.removeItem(retryKey);
+          } catch {
+            // Storage is optional.
+          }
+        }, true);
+      })();
+    </script>
   </head>
 
   <body>

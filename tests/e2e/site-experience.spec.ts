@@ -154,11 +154,28 @@ async function calculateFood(
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
 }
 
+test("the homepage reloads once when its startup script is missing", async ({ page, baseURL }) => {
+  const response = await page.request.get("/");
+  const modulePath = /<script\b[^>]*type="module"[^>]*src="([^"]+)"/.exec(await response.text())?.[1];
+  test.skip(!modulePath?.startsWith("/assets/"), "Requires the production HTML build.");
+  const moduleUrl = new URL(modulePath!, baseURL);
+  let loads = 0;
+  await page.route(moduleUrl.href, (route) => {
+    loads += 1;
+    return loads === 1 ? route.fulfill({ status: 404 }) : route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.getByRole("heading", { name: "Pennun arki, päivä kerrallaan." })).toBeVisible();
+  expect(loads).toBe(2);
+});
+
 test("the nearby hiking guide links to the map and regional dog forest directory", async ({
   page,
 }) => {
-  await page.goto("/guides/retki#retki-paluu");
+  await page.goto("/guides/koiran-talviulkoilu#koirametsat");
+  await expect(page).toHaveURL(/\/guides\/retki#koirametsat$/);
   const card = page.getByRole("region", { name: "Etsi koirametsä Suomesta" });
+  await expect(card).toBeInViewport();
   await expect(
     card.getByRole("link", { name: "Avaa koirametsäkartta" }),
   ).toHaveAttribute("href", "https://www.suomenkoirametsat.com/map");
@@ -195,6 +212,18 @@ test("the Retki story exposes its stages and respects reduced motion", async ({
   await expect(
     page.getByRole("link", { name: "Avaa koirametsäkartta" }),
   ).toBeVisible();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [id, label] of [
+      ["reppu", "02: Reppu mukaan"],
+      ["polku", "03: Polulla"],
+      ["paluu", "04: Takaisin kotiin"],
+    ]) {
+      await page.locator(`#retki-${id}`).evaluate((section) => section.scrollIntoView());
+      await expect(page.getByRole("link", { name: label, exact: true }))
+        .toHaveAttribute("aria-current", "step");
+    }
+  }
 });
 
 for (const width of [320, 768, 1024, 1440]) {

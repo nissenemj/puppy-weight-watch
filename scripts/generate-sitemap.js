@@ -42,6 +42,29 @@ if (process.argv.includes("--html")) {
     const paragraph = document.createElement("p");
     paragraph.textContent = description;
     intro.append(h1, paragraph);
+    if (file === "index.html") {
+      intro.className = "homepage-fallback";
+      const styles = document.createElement("style");
+      styles.textContent = `
+        .homepage-fallback { box-sizing: border-box; min-height: 100vh; padding: clamp(1.25rem, 7vw, 5rem); background: #f8f3e8; color: #292b23; font: 1rem/1.65 system-ui, sans-serif; }
+        .homepage-fallback > * { max-width: 42rem; margin: 0 auto 1rem; }
+        .homepage-fallback h1 { color: #223e32; font: 400 clamp(2.5rem, 7vw, 4.5rem)/1.1 Georgia, serif; margin-bottom: 1.25rem; }
+        .homepage-fallback a { display: inline-flex; align-items: center; min-height: 44px; color: #223e32; font-weight: 650; text-decoration: underline; text-underline-offset: 0.2em; }
+        .homepage-fallback a:focus-visible { outline: 3px solid #223e32; outline-offset: 3px; }
+      `;
+      document.head.append(styles);
+
+      const retry = document.createElement("p");
+      retry.id = "app-startup-error";
+      retry.hidden = true;
+      retry.setAttribute("role", "status");
+      retry.textContent = "Sivu ei latautunut loppuun. ";
+      const reload = document.createElement("a");
+      reload.href = "/";
+      reload.textContent = "Lataa etusivu uudelleen";
+      retry.append(reload);
+      intro.append(retry);
+    }
     for (const route of links) {
       const link = document.createElement("a");
       link.setAttribute("href", route);
