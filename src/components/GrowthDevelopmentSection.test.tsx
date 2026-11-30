@@ -14,13 +14,24 @@ const show = (birthDate: string | undefined, weightData: WeightEntry[]) => rende
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-11-07T12:00:00Z'))
+  vi.stubGlobal('ResizeObserver', class {
+    observe() {}
+    disconnect() {}
+  })
 })
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 describe('growth overview', () => {
+  it('shows the real measurements when comparison settings are still missing', () => {
+    show(undefined, [entry('2026-10-01', 5), entry('2026-10-23', 6)])
+    expect(screen.getByRole('img', { name: 'Kasvukäyrä omista painomittauksista' })).toBeInTheDocument()
+    expect(screen.queryByText('Odotuspaino tänään')).not.toBeInTheDocument()
+  })
+
   it('does not multiply an adult dog’s measured 16 kg into a 24 kg growth target', () => {
     show('2023-09-15', [entry('2026-10-01', 15.8), entry('2026-11-01', 16)])
     expect(screen.getByText('Aikuisen koiran paino')).toBeInTheDocument()

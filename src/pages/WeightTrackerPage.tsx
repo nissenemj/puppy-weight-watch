@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthenticationWrapper from "@/components/AuthenticationWrapper";
 import ModernPuppyWeightTracker from "@/components/ModernPuppyWeightTracker";
 import VeterinaryDisclaimer from "@/components/VeterinaryDisclaimer";
@@ -256,10 +256,16 @@ const WeightTrackerPage = () => {
           </div>
           {isAdult && (
             <p>
-              Aikuiselle näytetään omat painomittaukset. Pennun kasvukäyriä tai
-              aikuispainon ennustetta ei sovelleta aikuiseen koiraan.
+              Tässä näkymässä voit seurata aikuisen koiran omia painomittauksia.
             </p>
           )}
+          <Link
+            className="site-link inline-flex min-h-11 items-center"
+            to="/weight-tracker#kasvukayra"
+            preventScrollReset
+          >
+            {isAdult ? "Avaa pentuajan kasvukäyrä" : "Avaa kasvukäyrä"}
+          </Link>
           <ModernPuppyWeightTracker isAdult={isAdult} />
 
           {/* Veterinary Disclaimer - E-E-A-T */}

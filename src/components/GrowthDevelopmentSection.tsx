@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatDay } from "@/features/annual-book/model";
+import { BookGrowthChart } from "@/features/annual-book/BookGrowthChart";
 import {
   isMeasurementDay,
   type WeightMeasurement,
@@ -79,7 +80,7 @@ function readSettings(key?: string): GrowthSettings {
 
 const baselineMessages = {
   "needs-measurements":
-    "Lisää kaksi punnitusta vähintään 14 päivän välein. Molemmissa pennun tulee olla vähintään 12 viikon ikäinen.",
+    "Omaan odotuskäyrään tarvitaan kaksi 12–104 viikon iässä tehtyä punnitusta vähintään 14 päivän välein.",
   "outside-reference":
     "Lähtöpunnitus on viitekäyrän ulkopuolella. Tarkista syntymäpäivä, arvioitu aikuiskoko ja punnitustiedot.",
   inconsistent:
@@ -102,7 +103,7 @@ function GrowthComparison({
   const caption = useId();
   return (
     <figure className="m-0 min-w-0" aria-labelledby={caption}>
-      <div aria-hidden="true">
+      <div role="img" aria-label="Kasvukäyrä ja viitealue">
         <ResponsiveContainer width="100%" height={250} minWidth={0}>
           <ComposedChart
             data={data}
@@ -235,26 +236,40 @@ export default function GrowthDevelopmentSection({
     today,
   );
   const latest = entries.at(-1);
-  const referenceToday =
-    referenceSex && group !== undefined && !isAdult
-      ? referenceWeights(referenceSex, group, ageDays)
+  const comparison: { sex: ReferenceSex; group: number } | null =
+    validBirth &&
+    referenceSex &&
+    group !== undefined &&
+    group < REFERENCE_GROUPS.length
+      ? { sex: referenceSex, group }
       : null;
-  const baseline =
-    referenceToday && referenceSex && group !== undefined
-      ? growthBaseline(entries, referenceSex, group)
-      : null;
+  const referenceToday = comparison
+    ? referenceWeights(comparison.sex, comparison.group, ageDays)
+    : null;
+  const baseline = comparison
+    ? growthBaseline(entries, comparison.sex, comparison.group)
+    : null;
+  const latestComparable = entries
+    .filter(
+      ({ ageDays: age }) =>
+        age >= MIN_REFERENCE_AGE && age <= MAX_REFERENCE_AGE,
+    )
+    .at(-1);
   const estimatedToday =
     referenceToday && baseline?.status === "ready"
       ? weightAtPosition(referenceToday, baseline.position)
       : null;
   const referenceOnLatestDay =
-    latest &&
-    latest.date !== today &&
+    latestComparable &&
+    latestComparable.date !== today &&
     baseline?.status === "ready" &&
-    latest.ageDays >= baseline.second.ageDays &&
-    referenceSex &&
-    group !== undefined
-      ? referenceWeights(referenceSex, group, latest.ageDays)
+    latestComparable.ageDays >= baseline.second.ageDays &&
+    comparison
+      ? referenceWeights(
+          comparison.sex,
+          comparison.group,
+          latestComparable.ageDays,
+        )
       : null;
 
   function change(patch: GrowthSettings) {
@@ -270,22 +285,24 @@ export default function GrowthDevelopmentSection({
   }
 
   let plot: Parameters<typeof GrowthComparison>[0]["data"] = [];
-  if (referenceToday && referenceSex && group !== undefined) {
+  if (comparison) {
     const end = Math.min(MAX_REFERENCE_AGE, Math.max(20 * 7, ageDays + 28));
     const measurements = new Map(
-      entries.map(({ ageDays, weight }) => [ageDays, weight]),
+      entries
+        .filter(({ ageDays }) => ageDays <= MAX_REFERENCE_AGE)
+        .map(({ ageDays, weight }) => [ageDays, weight]),
     );
-    const ageGrid = new Set([
-      MIN_REFERENCE_AGE,
-      ageDays,
-      end,
-      ...measurements.keys(),
-    ]);
+    const ageGrid = new Set([MIN_REFERENCE_AGE, end, ...measurements.keys()]);
+    if (referenceToday) ageGrid.add(ageDays);
     for (let age = MIN_REFERENCE_AGE + 7; age < end; age += 7) ageGrid.add(age);
     plot = Array.from(ageGrid)
       .sort((a, b) => a - b)
       .map((age) => {
-        const readings = referenceWeights(referenceSex, group, age);
+        const readings = referenceWeights(
+          comparison.sex,
+          comparison.group,
+          age,
+        );
         return {
           age,
           measured: measurements.get(age),
@@ -310,6 +327,12 @@ export default function GrowthDevelopmentSection({
         {validBirth && (
           <CardDescription>{`Ikä: ${weeks} ${weeks === 1 ? "viikko" : "viikkoa"} (${ageDays} ${ageDays === 1 ? "päivä" : "päivää"})`}</CardDescription>
         )}
+        {!comparison && group !== REFERENCE_GROUPS.length && (
+          <CardDescription>
+            Lisää syntymäpäivä, sukupuoli ja arvioitu aikuiskoko, niin saat
+            viitekäyrän.
+          </CardDescription>
+        )}
       </CardHeader>
       <CardContent className="space-y-5">
         <fieldset className="dog-life-stage m-0 grid gap-3 border-0 p-0">
@@ -332,62 +355,56 @@ export default function GrowthDevelopmentSection({
                 }
               />
             </div>
-            {!isAdult && (
-              <>
-                <div className="grid min-w-0 gap-1.5">
-                  <label htmlFor={`${id}-sex`}>Sukupuoli</label>
-                  <select
-                    id={`${id}-sex`}
-                    value={referenceSex ?? ""}
-                    onChange={(event) => {
-                      const selected = event.currentTarget.value;
-                      change({
-                        sex:
-                          selected === "female" || selected === "male"
-                            ? selected
-                            : "",
-                      });
-                    }}
-                  >
-                    <option value="">Valitse</option>
-                    <option value="female">Narttu</option>
-                    <option value="male">Uros</option>
-                  </select>
-                </div>
-                <div className="grid min-w-0 gap-1.5">
-                  <label htmlFor={`${id}-size`}>Arvioitu aikuiskoko</label>
-                  <select
-                    id={`${id}-size`}
-                    value={group ?? ""}
-                    onChange={(event) => {
-                      const value = event.currentTarget.value;
-                      change({
-                        group: value === "" ? undefined : Number(value),
-                      });
-                    }}
-                  >
-                    <option value="">Valitse painoluokka</option>
-                    {REFERENCE_GROUPS.map((label, index) => (
-                      <option key={label} value={index}>
-                        {label}
-                      </option>
-                    ))}
-                    <option value={REFERENCE_GROUPS.length}>Yli 40 kg</option>
-                  </select>
-                </div>
-              </>
-            )}
+            <div className="grid min-w-0 gap-1.5">
+              <label htmlFor={`${id}-sex`}>Sukupuoli</label>
+              <select
+                id={`${id}-sex`}
+                value={referenceSex ?? ""}
+                onChange={(event) => {
+                  const selected = event.currentTarget.value;
+                  change({
+                    sex:
+                      selected === "female" || selected === "male"
+                        ? selected
+                        : "",
+                  });
+                }}
+              >
+                <option value="">Valitse</option>
+                <option value="female">Narttu</option>
+                <option value="male">Uros</option>
+              </select>
+            </div>
+            <div className="grid min-w-0 gap-1.5">
+              <label htmlFor={`${id}-size`}>Arvioitu aikuiskoko</label>
+              <select
+                id={`${id}-size`}
+                value={group ?? ""}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  change({
+                    group: value === "" ? undefined : Number(value),
+                  });
+                }}
+              >
+                <option value="">Valitse painoluokka</option>
+                {REFERENCE_GROUPS.map((label, index) => (
+                  <option key={label} value={index}>
+                    {label}
+                  </option>
+                ))}
+                <option value={REFERENCE_GROUPS.length}>Yli 40 kg</option>
+              </select>
+            </div>
           </div>
           {birth && !validBirth && (
             <p id={`${id}-birth-error`}>Tarkista syntymäpäivä.</p>
           )}
-          {!isAdult && (
-            <p className="site-field-hint">
-              Valitse aikuiskoko esimerkiksi vanhempien painojen tai kasvattajan
-              arvion perusteella. Ryhmän mediaani on vertailuryhmän keskimmäinen
-              paino.
-            </p>
-          )}
+          <p className="site-field-hint">
+            Valitse aikuiskoko esimerkiksi vanhempien painojen tai kasvattajan
+            arvion perusteella. Ryhmän mediaani on vertailuryhmän keskimmäinen
+            paino.
+          </p>
           {storageKey && (
             <p
               className="site-field-hint"
@@ -426,14 +443,42 @@ export default function GrowthDevelopmentSection({
           )}
         </div>
 
-        {plot.length > 0 && (
-          <GrowthComparison data={plot} expected={estimatedToday !== null} />
+        {plot.length > 0 ? (
+          <>
+            {ageDays > MAX_REFERENCE_AGE && (
+              <p className="site-field-hint">
+                Pentuajan kasvuvertailu kattaa iän 12–104 viikkoa.
+              </p>
+            )}
+            {ageDays < MIN_REFERENCE_AGE && (
+              <p className="site-field-hint">
+                Ryhmän viitekäyrä alkaa 12 viikon iässä.
+              </p>
+            )}
+            <GrowthComparison
+              data={plot}
+              expected={baseline?.status === "ready"}
+            />
+          </>
+        ) : (
+          entries.length > 0 && (
+            <div className="weight-history-chart">
+              <BookGrowthChart
+                weights={entries.map(({ date, weight }) => ({
+                  date,
+                  kg: weight,
+                }))}
+                emphasizeLatest
+                showFacts={false}
+              />
+            </div>
+          )
         )}
         {baseline?.status === "ready" && (
           <div className="space-y-2 text-sm">
-            {referenceOnLatestDay && (
+            {referenceOnLatestDay && latestComparable && (
               <p>
-                Odotuspaino viimeisimpänä punnituspäivänä oli noin{" "}
+                Odotuspaino {formatDay(latestComparable.date)} oli noin{" "}
                 {approximateKg.format(
                   weightAtPosition(referenceOnLatestDay, baseline.position),
                 )}{" "}
@@ -463,46 +508,34 @@ export default function GrowthDevelopmentSection({
           </Button>
         )}
 
-        {!isAdult && (
-          <div className="space-y-2 text-sm">
-            {group === REFERENCE_GROUPS.length ? (
-              <p>
-                Julkaisun viitekäyrät kattavat aikuiskoot 40 kiloon asti. Katso
-                suurempien koirien käyrät Walthamin palvelusta.
-              </p>
-            ) : validBirth &&
-              (ageDays < MIN_REFERENCE_AGE || ageDays > MAX_REFERENCE_AGE) ? (
-              <p>Viitekäyrä on käytettävissä 12–104 viikon iässä.</p>
-            ) : (
-              !referenceToday && (
-                <p>
-                  Lisää syntymäpäivä ja valitse sukupuoli sekä arvioitu
-                  aikuiskoko, niin näet ryhmän kasvukäyrän.
-                </p>
-              )
-            )}
+        <div className="space-y-2 text-sm">
+          {group === REFERENCE_GROUPS.length && (
             <p>
-              Viitearvot on digitoitu Saltin ym. (2017) kuvista 7–11 (
-              <a className="journal-text-link" href={REFERENCE_SOURCE}>
-                PLOS ONE
-              </a>
-              ,{" "}
-              <a
-                className="journal-text-link"
-                href="https://creativecommons.org/licenses/by/4.0/"
-              >
-                CC BY 4.0
-              </a>
-              ).{" "}
-              <a
-                className="journal-text-link"
-                href="https://www.waltham.com/resources/puppy-growth-charts"
-              >
-                Walthamin kasvukäyrät
-              </a>
+              Julkaisun viitekäyrät kattavat aikuiskoot 40 kiloon asti. Katso
+              suurempien koirien käyrät Walthamin palvelusta.
             </p>
-          </div>
-        )}
+          )}
+          <p>
+            Viitearvot on digitoitu Saltin ym. (2017) kuvista 7–11 (
+            <a className="journal-text-link" href={REFERENCE_SOURCE}>
+              PLOS ONE
+            </a>
+            ,{" "}
+            <a
+              className="journal-text-link"
+              href="https://creativecommons.org/licenses/by/4.0/"
+            >
+              CC BY 4.0
+            </a>
+            ).{" "}
+            <a
+              className="journal-text-link"
+              href="https://www.waltham.com/resources/puppy-growth-charts"
+            >
+              Walthamin kasvukäyrät
+            </a>
+          </p>
+        </div>
       </CardContent>
     </Card>
   );

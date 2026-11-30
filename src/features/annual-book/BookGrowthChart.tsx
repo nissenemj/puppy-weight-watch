@@ -36,11 +36,13 @@ export function BookGrowthChart<T extends AnnualBook["weights"][number]>({
   weights,
   title = "Kasvukäyrä omista painomittauksista",
   emphasizeLatest = false,
+  showFacts = true,
   renderWeightAction,
 }: {
   weights: T[];
   title?: string;
   emphasizeLatest?: boolean;
+  showFacts?: boolean;
   renderWeightAction?: (weight: T) => ReactNode;
 }) {
   const id = useId();
@@ -156,20 +158,24 @@ export function BookGrowthChart<T extends AnnualBook["weights"][number]>({
           ))}
         </g>
       </svg>
-      <div className="annual-growth-facts">
-        <p>
-          <strong>{formatKg(first.kg)} kg</strong>
-          <span>{formatDay(first.date)}</span>
-        </p>
-        <p>
-          <strong>{points.length}</strong>
-          <span>{points.length === 1 ? "oma mittaus" : "omaa mittausta"}</span>
-        </p>
-        <p>
-          <strong>{formatKg(last.kg)} kg</strong>
-          <span>{formatDay(last.date)}</span>
-        </p>
-      </div>
+      {showFacts && (
+        <div className="annual-growth-facts">
+          <p>
+            <strong>{formatKg(first.kg)} kg</strong>
+            <span>{formatDay(first.date)}</span>
+          </p>
+          <p>
+            <strong>{points.length}</strong>
+            <span>
+              {points.length === 1 ? "oma mittaus" : "omaa mittausta"}
+            </span>
+          </p>
+          <p>
+            <strong>{formatKg(last.kg)} kg</strong>
+            <span>{formatDay(last.date)}</span>
+          </p>
+        </div>
+      )}
       <figcaption>
         {hasTimeSpan
           ? "Pisteet ovat omia mittauksiasi. Viiva yhdistää mittauspäivät."
