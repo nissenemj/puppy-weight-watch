@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ADULT_DOG_FOODS } from "@/data/adultDogFoods";
+import { FoodCatalogField } from "@/components/FoodCatalogField";
 import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
 import {
   trackGa4FoodIssue,
@@ -140,27 +141,20 @@ export default function AdultFoodCalculator({
             </p>
           </div>
           <div>
-            <label htmlFor={`${id}-food`}>Aikuisen koiran ruoka *</label>
-            <select
+            <FoodCatalogField
               id={`${id}-food`}
               name="adult-food"
-              autoComplete="off"
-              aria-invalid={!stale && error.startsWith("Valitse")}
-              aria-describedby={!stale && error ? `${id}-error` : undefined}
+              foods={ADULT_DOG_FOODS}
+              label="Aikuisen koiran ruoka *"
+              placeholder="Valitse käytössä oleva ruoka"
+              invalid={!stale && error.startsWith("Valitse")}
+              describedBy={!stale && error ? `${id}-error` : undefined}
               value={foodId}
-              onChange={(event) => {
-                if (event.target.value) trackGa4FoodStart("adult");
-                setFoodId(event.target.value);
+              onChange={(nextFoodId) => {
+                if (nextFoodId) trackGa4FoodStart("adult");
+                setFoodId(nextFoodId);
               }}
-              required
-            >
-              <option value="">Valitse käytössä oleva ruoka</option>
-              {ADULT_DOG_FOODS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
+            />
             <p>Tarkista, että tuotteen nimi vastaa omaa pakkaustasi.</p>
           </div>
         </div>

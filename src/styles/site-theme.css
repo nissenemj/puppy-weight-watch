@@ -111,6 +111,54 @@
   text-overflow:ellipsis;
 }
 .puppy-food-field select:focus-visible {outline:3px solid #233f50;outline-offset:2px;}
+.food-catalog {min-width:0;}
+.food-catalog-details {
+  border-top:1px solid var(--editorial-line, #d4dfe4);
+  margin-top:0.625rem;
+}
+.food-catalog .food-catalog-details summary {
+  box-sizing:border-box;
+  min-height:44px;
+  padding:0.65rem 0;
+  color:inherit;
+  cursor:pointer;
+  font-weight:600;
+  text-decoration:none;
+}
+.food-catalog-details[open] {padding-bottom:0.5rem;}
+.food-catalog-options {display:grid;gap:0.75rem;}
+.food-catalog-exclusions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.375rem;
+  list-style:none;
+  margin:0.5rem 0;
+  padding:0;
+}
+.food-catalog-exclusions button {
+  min-height:44px;
+  padding:0.4rem 0.65rem;
+  border:1px solid currentColor;
+  border-radius:0.25rem;
+  font-size:0.875rem;
+}
+.food-catalog-reset,
+.food-catalog-source {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  text-decoration:underline;
+  text-underline-offset:0.2em;
+}
+.food-catalog-ingredients {
+  display:grid;
+  gap:0.5rem;
+  font-size:0.9rem;
+}
+.food-catalog-ingredients dt {font-weight:600;}
+.food-catalog-ingredients dd {margin:0;line-height:1.5;}
+.food-catalog-details .site-field-hint {margin:0.5rem 0;line-height:1.5;}
+.adult-food-panel .food-catalog .puppy-food-field label {margin-bottom:0;}
 .food-input-panel [role=combobox] {white-space:normal;text-align:left;height:auto;min-width:0;overflow-wrap:anywhere;}
 .food-input-panel input::placeholder {color:#53636a;opacity:1;}
 .food-input-panel [type=submit] {background:#233f50;color:#fff;white-space:normal;}

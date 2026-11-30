@@ -154,6 +154,35 @@ test("adult form rejects invalid numbers and requires the maintenance assumption
   await expect(form.getByRole("checkbox")).toBeFocused();
 });
 
+for (const width of [320, 1440]) {
+  test(`adult ingredient filters and composition at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/calculator?vaihe=aikuinen");
+    const food = page.getByLabel("Aikuisen koiran ruoka *", { exact: true });
+    await page.getByText("Suodata proteiinin ja ainesosien mukaan", { exact: true }).click();
+    await page.getByLabel("Eläinproteiinin lähde").selectOption("lamb");
+    await page.getByLabel("Rajaa pois ainesosa").selectOption("fish");
+    await expect(food.locator("option")).toHaveCount(2);
+    await food.selectOption("hauhau-lammas-riisi-kaura-adult-fi");
+    await page.getByText("Koostumus · 23 % raakavalkuaista", { exact: true }).click();
+    const composition = page.locator(".food-catalog-composition");
+    await expect(composition).toContainText("Lammas, Kana");
+    await expect(composition.getByRole("link", { name: "Avaa ainesosaluettelo" })).toBeVisible();
+    await page.getByLabel("Rajaa pois ainesosa").selectOption("chicken");
+    await expect(food).toHaveValue("");
+    await expect(page.getByText(/rajauksilla ei löytynyt ruokia/i)).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    ).toBe(true);
+    expect(
+      (await new AxeBuilder({ page })
+        .include("main")
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()).violations,
+    ).toEqual([]);
+  });
+}
+
 test.describe("adult weight tracking", () => {
   test.use({ userState: "guest-with-data" });
   test("records an adult measurement without applying a puppy growth model", async ({
