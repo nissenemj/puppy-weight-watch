@@ -138,13 +138,15 @@ describe("valmistajan penturuokataulukko", () => {
     expect(screen.getByRole("region", { name: "Pennun ruoka-annoksen tulos" })).toBeInTheDocument();
     expect(within(food).getAllByRole("option")).toHaveLength(3);
 
-    select("Rajaa pois ainesosa", "chicken");
+    const chicken = screen.getByRole("checkbox", { name: /^Kana$/ });
+    fireEvent.click(chicken);
+    expect(chicken).toBeChecked();
     expect(food).toHaveValue("");
     expect(within(food).getAllByRole("option")).toHaveLength(1);
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
     expect(screen.getByText(/rajauksilla ei löytynyt ruokia/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Poista rajaus Kana" }));
+    fireEvent.click(chicken);
     expect(within(food).getAllByRole("option")).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: "Tyhjennä suodattimet" }));
     expect(within(food).getAllByRole("option")).toHaveLength(10);

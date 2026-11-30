@@ -7,9 +7,11 @@ import {
   type FoodIngredient,
 } from "@/data/dogFoodIngredients";
 
-const ingredientOptions = Object.entries(FOOD_INGREDIENT_LABELS).sort((a, b) =>
-  a[1].localeCompare(b[1], "fi"),
-);
+const ingredientOptions = (
+  Object.keys(FOOD_INGREDIENT_LABELS) as FoodIngredient[]
+)
+  .map((key) => ({ key, label: FOOD_INGREDIENT_LABELS[key] }))
+  .sort((a, b) => a.label.localeCompare(b.label, "fi"));
 
 const percentage = new Intl.NumberFormat("fi");
 
@@ -41,7 +43,7 @@ export function FoodCatalogField({
   const available = foods.filter((food) =>
     matchesFoodIngredients(DOG_FOOD_INGREDIENTS[food.id], protein, excluded),
   );
-  const proteinOptions = ingredientOptions.filter(([key]) =>
+  const proteinOptions = ingredientOptions.filter(({ key }) =>
     foods.some((food) =>
       matchesFoodIngredients(
         DOG_FOOD_INGREDIENTS[food.id],
@@ -116,61 +118,42 @@ export function FoodCatalogField({
               }
             >
               <option value="">Kaikki proteiininlähteet</option>
-              {proteinOptions.map(([key, text]) => (
+              {proteinOptions.map(({ key, label }) => (
                 <option key={key} value={key}>
-                  {text}
+                  {label}
                 </option>
               ))}
             </select>
           </div>
-          <div className="puppy-food-field">
-            <label htmlFor={`${id}-excluded`}>Rajaa pois ainesosa</label>
-            <select
-              id={`${id}-excluded`}
-              value=""
-              onChange={(event) => {
-                if (event.target.value)
-                  updateFilters(protein, [
-                    ...excluded,
-                    event.target.value as FoodIngredient,
-                  ]);
-              }}
-            >
-              <option value="">Valitse ainesosa</option>
-              {ingredientOptions
-                .filter(([key]) => !excluded.includes(key as FoodIngredient))
-                .map(([key, text]) => (
-                  <option key={key} value={key}>
-                    {text}
-                  </option>
-                ))}
-            </select>
-          </div>
-        </div>
-        {excluded.length > 0 && (
-          <ul
+          <fieldset
             className="food-catalog-exclusions"
-            aria-label="Pois rajatut ainesosat"
+            aria-describedby={`${id}-excluded-hint`}
           >
-            {excluded.map((ingredient) => (
-              <li key={ingredient}>
-                <button
-                  type="button"
-                  aria-label={`Poista rajaus ${FOOD_INGREDIENT_LABELS[ingredient]}`}
-                  onClick={() =>
-                    updateFilters(
-                      protein,
-                      excluded.filter((item) => item !== ingredient),
-                    )
-                  }
-                >
-                  {FOOD_INGREDIENT_LABELS[ingredient]}{" "}
-                  <span aria-hidden="true">×</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+            <legend>Poissuljettavat ainesosat</legend>
+            <p id={`${id}-excluded-hint`} className="site-field-hint">
+              Valitse yksi tai useampi ainesosa.
+            </p>
+            <div className="food-catalog-checkboxes">
+              {ingredientOptions.map(({ key, label }) => (
+                <label key={key}>
+                  <input
+                    type="checkbox"
+                    checked={excluded.includes(key)}
+                    onChange={(event) =>
+                      updateFilters(
+                        protein,
+                        event.target.checked
+                          ? [...excluded, key]
+                          : excluded.filter((item) => item !== key),
+                      )
+                    }
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
         <p role="status" className="site-field-hint">
           {available.length === 0
             ? "Rajauksilla ei löytynyt ruokia. Muuta tai tyhjennä suodattimet."
