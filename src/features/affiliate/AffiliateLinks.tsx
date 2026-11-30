@@ -3,7 +3,6 @@ import { ExternalLink } from "lucide-react";
 import { setAdtractionChoice, useAdtractionChoice } from "./choice";
 import {
   ADTRACTION_LINKS,
-  HAS_ADTRACTION_LINKS,
   getShopDestination,
   isPetenDestination,
   type ShopDestination,
@@ -16,12 +15,12 @@ export function AdtractionPreferences({
   compact?: boolean;
 }) {
   const choice = useAdtractionChoice();
-  if (!HAS_ADTRACTION_LINKS || (compact && choice === "declined")) return null;
+  if (compact && choice === "declined") return null;
 
   if (compact && choice === "allowed") {
     return (
       <p className="affiliate-notice">
-        Sisältää mainoslinkkejä. Pentulaskuri voi saada ostoksista komission.{" "}
+        Sisältää mainoksia. Pentulaskuri voi saada ostoksista komission.{" "}
         <Link to="/cookies">Evästeasetukset</Link>
       </p>
     );
@@ -30,12 +29,13 @@ export function AdtractionPreferences({
   return (
     <section
       className="analytics-preferences affiliate-notice"
-      aria-label="Mainoslinkkien seuranta"
+      aria-label="Adtraction-seuranta"
     >
       <p>
-        {compact && <strong>Sisältää mainoslinkkejä. </strong>}
-        Adtraction voi yhdistää mainoslinkin klikkauksen ja ostoksen evästeiden
-        ja selaintietojen avulla. Pentulaskuri voi saada ostoksesta komission.{" "}
+        {compact && <strong>Sisältää mainoksia. </strong>}
+        Adtraction voi mitata kuvamainosten näyttöjä ja yhdistää mainoslinkin
+        klikkauksen ostokseen evästeiden ja selaintietojen avulla. Pentulaskuri
+        voi saada ostoksesta komission.{" "}
         {compact && <Link to="/cookies">Lisätiedot ja evästeasetukset</Link>}
       </p>
       <div className="analytics-preferences-actions">
@@ -46,7 +46,7 @@ export function AdtractionPreferences({
         >
           {choice === "allowed"
             ? "Peru Adtraction-suostumus"
-            : "Käytä suoria kauppalinkkejä"}
+            : "Jatka ilman Adtraction-seurantaa"}
         </button>
         <button
           type="button"
@@ -59,7 +59,7 @@ export function AdtractionPreferences({
       {!compact && (
         <p role="status">
           {choice === "allowed"
-            ? "Adtraction-seuranta on sallittu mainoslinkeissä."
+            ? "Adtraction-seuranta on sallittu kuvamainoksissa ja mainoslinkeissä."
             : "Käytössä ovat suorat kauppalinkit."}
         </p>
       )}

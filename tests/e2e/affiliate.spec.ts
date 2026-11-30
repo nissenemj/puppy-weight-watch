@@ -37,7 +37,7 @@ test("the selected food has a direct shop link until Adtraction consent", async 
     await expect(shopLink).toHaveAttribute("href", affiliate);
     await expect(shopLink).toHaveText(/Mainoslinkki.*Peten Koiratarvike/);
     await expect(shopLink).toHaveAttribute("rel", /sponsored/);
-    await expect(page.getByText(/Sisältää mainoslinkkejä/)).toBeVisible();
+    await expect(page.getByText(/Sisältää mainoksia/)).toBeVisible();
     await page
       .getByRole("link", { name: "Evästeasetukset", exact: true })
       .click();
@@ -98,7 +98,7 @@ test("Partioaitta links use the right guide sections and respect separate consen
 
   if (placements.some(({ affiliate }) => affiliate)) {
     await expect(
-      page.getByText("Sisältää mainoslinkkejä.", { exact: true }),
+      page.getByText("Sisältää mainoksia.", { exact: true }),
     ).toBeVisible();
     await page
       .getByRole("button", { name: "Salli analytiikka", exact: true })
@@ -130,10 +130,56 @@ test("Partioaitta links use the right guide sections and respect separate consen
     for (const placement of placements.filter(({ affiliate }) => affiliate)) {
       await expect(link(placement)).toHaveAttribute("href", placement.direct);
     }
-  } else {
-    await expect(
-      page.getByRole("button", { name: "Salli Adtraction-seuranta" }),
-    ).toHaveCount(0);
   }
   expect(trackingRequests).toEqual([]);
+});
+
+test("Partioaitta loads only the matching banner after consent to impression tracking", async ({
+  page,
+}) => {
+  const path = "/guides/koiran-talviulkoilu";
+  const imageRequests: string[] = [];
+  await page.route("https://track.adtraction.com/**", (route) => {
+    imageRequests.push(new URL(route.request().url()).searchParams.get("a")!);
+    return route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+    });
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem("pentulaskuri-adtraction-choice-v1", "allowed");
+  });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(path);
+  const banner = page.getByRole("complementary", { name: "Mainos · Partioaitta" });
+  const allow = page.getByRole("button", { name: "Salli Adtraction-seuranta" });
+  await expect(allow).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  expect(imageRequests).toEqual([]);
+
+  await allow.click();
+  await banner.scrollIntoViewIfNeeded();
+  const link = banner.getByRole("link");
+  const image = banner.getByRole("img");
+  await expect(link).toHaveAttribute("href", /[?&]a=1471943107&/);
+  await expect(link).toHaveAttribute("rel", /sponsored/);
+  await expect(image).toHaveAttribute("width", "300");
+  await expect(image).toHaveAttribute("height", "250");
+  await expect.poll(() => imageRequests).toEqual(["1471943107"]);
+  expect(await image.evaluate((element) => element.getBoundingClientRect().right))
+    .toBeLessThanOrEqual(320);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await banner.scrollIntoViewIfNeeded();
+  await expect(link).toHaveAttribute("href", /[?&]a=1471943109&/);
+  await expect(image).toHaveAttribute("width", "980");
+  await expect(image).toHaveAttribute("height", "120");
+  await expect.poll(() => imageRequests).toEqual(["1471943107", "1471943109"]);
+
+  await page.goto("/cookies");
+  await page.getByRole("button", { name: "Peru Adtraction-suostumus" }).click();
+  await page.goto(path);
+  await expect(page.getByRole("heading", { name: "Koirametsät Suomessa" })).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  expect(imageRequests).toEqual(["1471943107", "1471943109"]);
 });

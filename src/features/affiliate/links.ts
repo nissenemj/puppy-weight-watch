@@ -30,6 +30,7 @@ export const SHOP_PLACEMENTS = {
   preparation_guide: { path: "/guides/pennun-hankinnat", retailer: "peten" },
   winter_walk: { path: "/guides/koiran-talviulkoilu", retailer: "partioaitta" },
   day_trip: { path: "/guides/koiran-talviulkoilu", retailer: "partioaitta" },
+  outdoor_banner: { path: "/guides/koiran-talviulkoilu", retailer: "partioaitta" },
 } as const;
 export type ShopPlacement = keyof typeof SHOP_PLACEMENTS;
 
@@ -106,11 +107,6 @@ export function readAdtractionLinks(raw: string | undefined) {
 export const ADTRACTION_LINKS = readAdtractionLinks(
   import.meta.env.VITE_ADTRACTION_LINKS,
 );
-export const HAS_ADTRACTION_LINKS = Object.keys(ADTRACTION_LINKS).length > 0;
 export const HAS_CALCULATOR_ADTRACTION_LINKS = Object.keys(
   ADTRACTION_LINKS,
 ).some((key) => isPetenDestination(key) && key !== "preparation");
-export const HAS_OUTDOOR_ADTRACTION_LINKS = Boolean(
-  ADTRACTION_LINKS.partioaitta_headlamps ||
-    ADTRACTION_LINKS.partioaitta_thermos,
-);

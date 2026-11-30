@@ -3,7 +3,8 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/AffiliateLinks";
-import { ADTRACTION_LINKS, HAS_OUTDOOR_ADTRACTION_LINKS } from "@/features/affiliate/links";
+import { ADTRACTION_LINKS } from "@/features/affiliate/links";
+import { PartioaittaBanner } from "@/features/affiliate/PartioaittaBanner";
 import snowPhoto from "@/assets/editorial-snow.webp";
 
 const visibilityGuide = "https://www.liikenneturva.fi/liikenteessa/heijastin/";
@@ -34,7 +35,7 @@ export default function OutdoorDogGuide() {
       <Link to="/guides" className="site-link">
         <ArrowLeft size={16} aria-hidden="true" /> Takaisin tietopankkiin
       </Link>
-      {HAS_OUTDOOR_ADTRACTION_LINKS && <AdtractionPreferences compact />}
+      <AdtractionPreferences compact />
       <header className="outdoor-guide-hero">
         <div>
           <h1>Talvilenkille ja lähiretkelle koiran kanssa</h1>
@@ -159,6 +160,7 @@ export default function OutdoorDogGuide() {
           </section>
         </section>
       </div>
+      <PartioaittaBanner />
     </article>
   );
 }
