@@ -5,9 +5,16 @@ import { Button } from "@/components/ui/button";
 import snowPhoto from "@/assets/editorial-snow.webp";
 
 const visibilityGuide = "https://www.liikenneturva.fi/liikenteessa/heijastin/";
-const walkingChecklist =
-  "https://www.liikenneturva.fi/wp-content/uploads/2025/10/Turvallisesti-tien-yli_turvallisen_kavelyn_tarkastuslista_A5-ID-35823.pdf";
-const trailEtiquette = "https://www.luontoon.fi/fi/lajit/retkeily-ja-ulkoilu/etiketti";
+const winterFootwearGuide =
+  "https://www.liikenneturva.fi/liikenteessa/pitoa-jalankulkuun/";
+const coldWeatherGuide =
+  "https://evidensia.fi/hoitovinkit/elainlaakari-nain-suojaat-lemmikkisi-pakkasilla/";
+const winterPawCare =
+  "https://www.agria.fi/artikkelit/koira/hoito-ja-kaytos/koiran-tassuhuolto-talvella/";
+const hikingWithDog =
+  "https://www.luontoon.fi/fi/lajit/retkeily-ja-ulkoilu/vinkit/retkensuunnittelu/koiran-kanssa-retkelle";
+const dogNationalParkArticle =
+  "https://www.koiramme.fi/jutut/koiran-kanssa/kansallispuistot-kutsuvat/";
 const dogForestMap = "https://www.suomenkoirametsat.com/map";
 const dogForestsByRegion = "https://www.suomenkoirametsat.com/regions";
 
@@ -46,7 +53,7 @@ export default function OutdoorDogGuide() {
       </header>
       <div className="outdoor-guide-content">
         <section id="talvilenkki" aria-labelledby="talvilenkki-title">
-          <h2 id="talvilenkki-title">Kun lenkkitie on jäinen tai pimeä</h2>
+          <h2 id="talvilenkki-title">Koiran talvilenkki liukkaalla ja pimeällä</h2>
           <ul>
             <li>
               <strong>Valitse kengät tavalliselle reitillesi.</strong> Jos jäätä
@@ -59,10 +66,26 @@ export default function OutdoorDogGuide() {
               Otsalamppu auttaa näkemään päivän viimeisellä lenkillä, kun reitti
               jää katuvalojen ulkopuolelle.
             </li>
+            <li>
+              <strong>Sovita lenkki koiran kylmänsietoon.</strong> Pakkasessa
+              tassujen nostelu ja tärinä voivat kertoa palelemisesta. Jos
+              koira palelee, lyhennä lenkkiä. Tarkista lenkin jälkeen
+              anturoiden välit ja huuhtele mahdollinen tiesuola pois.
+            </li>
           </ul>
           <div className="outdoor-guide-sources">
-            <a className="site-link" href={visibilityGuide}>Liikenneturvan heijastinohje</a>
-            <a className="site-link" href={walkingChecklist}>Kävelyn tarkistuslista (PDF)</a>
+            <a className="site-link" href={winterFootwearGuide}>
+              Liikenneturva · Talvikengät ja liukuesteet
+            </a>
+            <a className="site-link" href={visibilityGuide}>
+              Liikenneturva · Heijastimet ulkoilijalle ja koiralle
+            </a>
+            <a className="site-link" href={coldWeatherGuide}>
+              Evidensia · Koiran ulkoilu pakkasella
+            </a>
+            <a className="site-link" href={winterPawCare}>
+              Agria · Koiran tassuhuolto talvella
+            </a>
           </div>
         </section>
         <section id="lahiretki" aria-labelledby="lahiretki-title">
@@ -81,7 +104,12 @@ export default function OutdoorDogGuide() {
             </li>
           </ul>
           <div className="outdoor-guide-sources">
-            <a className="site-link" href={trailEtiquette}>Luontoon-palvelun retkietiketti</a>
+            <a className="site-link" href={hikingWithDog}>
+              Luontoon · Koiran kanssa retkelle
+            </a>
+            <a className="site-link" href={dogNationalParkArticle}>
+              Koiramme · Kansallispuistot kutsuvat
+            </a>
           </div>
           <section
             id="koirametsat"
