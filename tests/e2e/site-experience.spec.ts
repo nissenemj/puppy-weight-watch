@@ -66,7 +66,9 @@ async function sourceFixtures(page: Page) {
         data = url.searchParams.get("limit") === "1" ? [weights[1]] : weights;
       if (table === "puppy_books") {
         data = route.request().headers().accept?.includes("vnd.pgrst.object")
-          ? books.find(({ id }) => url.searchParams.get("id") === `eq.${id}`) ?? firstBook
+          ? (books.find(
+              ({ id }) => url.searchParams.get("id") === `eq.${id}`,
+            ) ?? firstBook)
           : books;
       }
       await route.fulfill({
@@ -107,9 +109,13 @@ async function checkLayout(page: Page) {
 async function screenshot(page: Page, name: string, width: number) {
   if (process.env.SITE_DESIGN_SCREENSHOTS) {
     if (name === "ruokalaskuri-tulos" && width < 768) {
-      await page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" }).scrollIntoViewIfNeeded();
+      await page
+        .getByRole("region", { name: "Pennun ruoka-annoksen tulos" })
+        .scrollIntoViewIfNeeded();
     } else if (name === "kasvun-seuranta") {
-      await page.getByRole("tabpanel", { name: "Kasvu" }).scrollIntoViewIfNeeded();
+      await page
+        .getByRole("tabpanel", { name: "Kasvu" })
+        .scrollIntoViewIfNeeded();
     } else {
       await page.evaluate(() => window.scrollTo(0, 0));
     }
@@ -136,7 +142,11 @@ async function screenshot(page: Page, name: string, width: number) {
   }
 }
 
-async function calculateFood(page: Page, food = "hau-hau-puppy", weight = "20") {
+async function calculateFood(
+  page: Page,
+  food = "hau-hau-puppy",
+  weight = "20",
+) {
   await page.getByLabel("Käytössä oleva penturuoka").selectOption(food);
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption(weight);
   await page.getByLabel("Pennun ikä taulukossa").selectOption("3–4");
@@ -144,22 +154,54 @@ async function calculateFood(page: Page, food = "hau-hau-puppy", weight = "20") 
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
 }
 
-test("the nearby hiking guide links to the map and regional dog forest directory", async ({ page }) => {
-  await page.goto("/guides/koiran-talviulkoilu#koirametsat");
-  const card = page
-    .getByRole("region", { name: "Ensimmäiselle lähiretkelle" })
-    .getByRole("region", { name: "Koirametsät Suomessa" });
-  await expect(card.getByRole("link", { name: "Avaa koirametsäkartta" }))
-    .toHaveAttribute("href", "https://www.suomenkoirametsat.com/map");
-  await expect(card.getByRole("link", { name: "Selaa maakunnittain" }))
-    .toHaveAttribute("href", "https://www.suomenkoirametsat.com/regions");
+test("the nearby hiking guide links to the map and regional dog forest directory", async ({
+  page,
+}) => {
+  await page.goto("/guides/retki#retki-paluu");
+  const card = page.getByRole("region", { name: "Etsi koirametsä Suomesta" });
+  await expect(
+    card.getByRole("link", { name: "Avaa koirametsäkartta" }),
+  ).toHaveAttribute("href", "https://www.suomenkoirametsat.com/map");
+  await expect(
+    card.getByRole("link", { name: "Selaa maakunnittain" }),
+  ).toHaveAttribute("href", "https://www.suomenkoirametsat.com/regions");
+});
+
+test("the Retki story exposes its stages and respects reduced motion", async ({
+  page,
+}) => {
+  const path = "/guides/retki";
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(path);
+  await expect(
+    page.getByRole("heading", { name: "Lähdetään pienelle retkelle." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("img", {
+      name: "Kaksi koiraa seisoo lumisella retkipolulla.",
+    }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /01 Ennen kuin lähdetään/ }).click();
+  await expect(page).toHaveURL(/#retki-alku$/);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(path);
+  await page
+    .getByRole("navigation", { name: "Retken vaiheet" })
+    .getByRole("link", { name: /04 Takaisin kotiin/ })
+    .click();
+  await expect(page).toHaveURL(/#retki-paluu$/);
+  await expect(
+    page.getByRole("link", { name: "Avaa koirametsäkartta" }),
+  ).toBeVisible();
 });
 
 for (const width of [320, 768, 1024, 1440]) {
   for (const [route, screenshotName] of [
     ["/", "etusivu"],
     ["/guides", "tietopankki"],
-    ["/guides/koiran-talviulkoilu", "koiran-talviulkoilu"],
+    ["/guides/retki", "retki"],
   ]) {
     test(`${route} uses the shared design and accessible navigation at ${width}`, async ({
       page,
@@ -189,10 +231,15 @@ for (const width of [320, 768, 1024, 1440]) {
     );
     await expect(result).toContainText("50 g / ateria, 4 ateriaa päivässä");
     await screenshot(page, "ruokalaskuri-tulos", width);
-    const source = result.getByRole("link", { name: "Valmistajan ruokintaohje" });
+    const source = result.getByRole("link", {
+      name: "Valmistajan ruokintaohje",
+    });
     await result.press("Tab");
     await expect(source).toBeFocused();
-    await expect(source).toHaveAttribute("href", /^https:\/\/hauhau\.fi\/products\//);
+    await expect(source).toHaveAttribute(
+      "href",
+      /^https:\/\/hauhau\.fi\/products\//,
+    );
     await checkLayout(page);
     // Every form label resolves to its own control, including when reused by weight tracking.
     expect(
@@ -239,16 +286,23 @@ test("UX: login validation identifies each field and explains password-free logi
   expect(calls.writes).toEqual([]);
 });
 
-test("puppy food tables work without an API and an incomplete row cannot produce a portion", async ({ page }) => {
+test("puppy food tables work without an API and an incomplete row cannot produce a portion", async ({
+  page,
+}) => {
   const foodRequests: string[] = [];
-  await page.route(/\.supabase\.co\/rest\/v1\/(dog_foods|feeding_guidelines)/, (route) => {
-    foodRequests.push(route.request().url());
-    return route.abort();
-  });
+  await page.route(
+    /\.supabase\.co\/rest\/v1\/(dog_foods|feeding_guidelines)/,
+    (route) => {
+      foodRequests.push(route.request().url());
+      return route.abort();
+    },
+  );
   await page.setViewportSize({ width: 320, height: 1000 });
   await page.goto("/calculator");
   await calculateFood(page, "brit-care-hypoallergenic-puppy", "25");
-  const result = page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" });
+  const result = page.getByRole("region", {
+    name: "Pennun ruoka-annoksen tulos",
+  });
   await expect(result).toContainText("Valmistajan taulukossa ei ole annosta");
   await expect(result.locator(".food-result-total")).toHaveCount(0);
   await expect(result).toContainText("Tarkista annos pakkauksesta");
@@ -262,23 +316,34 @@ test("puppy food tables work without an API and an incomplete row cannot produce
 
 test.describe("the redesigned signed-in workspace", () => {
   test.use({ userState: "signed-in" });
-  test("a puppy with a known birth date shows its measurements without sample comparison data", async ({ page }) => {
+  test("a puppy with a known birth date shows its measurements without sample comparison data", async ({
+    page,
+  }) => {
     await sourceFixtures(page);
     await page.clock.setFixedTime(new Date("2026-11-30T12:00:00Z"));
     const comparisonRequests: string[] = [];
     page.on("request", (request) => {
-      if (request.url().includes("/rest/v1/growth_centiles")) comparisonRequests.push(request.url());
+      if (request.url().includes("/rest/v1/growth_centiles"))
+        comparisonRequests.push(request.url());
     });
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto("/weight-tracker");
-    await expect(page.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" })).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" }),
+    ).toBeVisible();
     await page.getByRole("tab", { name: "Kasvu", exact: true }).click();
     await expect(page.getByText(/^Ikä: /)).toBeVisible();
-    await expect(page.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" })).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" }),
+    ).toBeVisible();
     await expect(page.getByText("6,5 kg", { exact: true })).toBeVisible();
-    await expect(page.getByText('Odotuspaino tänään')).toHaveCount(0);
-    await expect(page.getByLabel('Syntymäpäivä', { exact: true })).toHaveValue('2026-04-01');
-    await expect(page.getByRole("link", { name: "Walthamin kasvukäyrät" })).toBeVisible();
+    await expect(page.getByText("Odotuspaino tänään")).toHaveCount(0);
+    await expect(page.getByLabel("Syntymäpäivä", { exact: true })).toHaveValue(
+      "2026-04-01",
+    );
+    await expect(
+      page.getByRole("link", { name: "Walthamin kasvukäyrät" }),
+    ).toBeVisible();
     await page.getByLabel("Sukupuoli").selectOption("female");
     await page.getByLabel("Arvioitu aikuiskoko").selectOption("2");
     await expect(page.getByText("Ryhmän mediaanipaino tänään")).toBeVisible();
@@ -373,7 +438,9 @@ test.describe("the redesigned signed-in workspace", () => {
     expect(calls.writes).toEqual([]);
   });
 
-  test("today's memory saves from the dashboard into the explicitly selected book", async ({ page }) => {
+  test("today's memory saves from the dashboard into the explicitly selected book", async ({
+    page,
+  }) => {
     const { books } = await sourceFixtures(page);
     const secondBook = {
       ...books[0],
@@ -382,31 +449,42 @@ test.describe("the redesigned signed-in workspace", () => {
     };
     books.push(secondBook);
     const caption = "Ensimmäinen yhteinen retki sateessa.";
-    const inserts: Array<{ book_id: string; caption: string; content_type: string }> = [];
-    await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/memories(?:\?|$)/, async (route) => {
-      const request = route.request();
-      if (request.method() === "POST") {
-        inserts.push(request.postDataJSON());
-      } else if (request.method() !== "GET") {
-        return route.abort();
-      }
-      const bookFilter = new URL(request.url()).searchParams.get("book_id");
-      await route.fulfill({
-        status: request.method() === "POST" ? 201 : 200,
-        json: inserts
-          .filter(({ book_id }) => !bookFilter || bookFilter === `eq.${book_id}`)
-          .map((record) => ({
-            ...record,
-            id: "synthetic-memory",
-            created_at: "2026-11-30T12:00:00Z",
-          })),
-      });
-    });
+    const inserts: Array<{
+      book_id: string;
+      caption: string;
+      content_type: string;
+    }> = [];
+    await page.route(
+      /https:\/\/[^/]+\.supabase\.co\/rest\/v1\/memories(?:\?|$)/,
+      async (route) => {
+        const request = route.request();
+        if (request.method() === "POST") {
+          inserts.push(request.postDataJSON());
+        } else if (request.method() !== "GET") {
+          return route.abort();
+        }
+        const bookFilter = new URL(request.url()).searchParams.get("book_id");
+        await route.fulfill({
+          status: request.method() === "POST" ? 201 : 200,
+          json: inserts
+            .filter(
+              ({ book_id }) => !bookFilter || bookFilter === `eq.${book_id}`,
+            )
+            .map((record) => ({
+              ...record,
+              id: "synthetic-memory",
+              created_at: "2026-11-30T12:00:00Z",
+            })),
+        });
+      },
+    );
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     const shortcut = page.getByRole("region", { name: "Päivän muisto" });
-    const launcher = shortcut.getByRole("button", { name: "Lisää päivän muisto" });
+    const launcher = shortcut.getByRole("button", {
+      name: "Lisää päivän muisto",
+    });
     await launcher.click();
     const picker = shortcut.getByLabel("Pentukirja");
     await expect(picker).toBeFocused();
@@ -416,46 +494,68 @@ test.describe("the redesigned signed-in workspace", () => {
     const composer = page.getByRole("dialog", { name: "Lisää muisto" });
     await expect(composer).toContainText(secondBook.title);
     await composer.getByRole("textbox", { name: "Muisto" }).fill(caption);
-    await composer.getByRole("button", { name: "Tallenna", exact: true }).click();
+    await composer
+      .getByRole("button", { name: "Tallenna", exact: true })
+      .click();
     await expect(composer).toBeHidden();
     await expect(launcher).toBeFocused();
     await expect(shortcut.getByRole("status")).toContainText(secondBook.title);
-    expect(inserts).toEqual([expect.objectContaining({
-      book_id: secondBook.id,
-      caption,
-      content_type: "text",
-    })]);
+    expect(inserts).toEqual([
+      expect.objectContaining({
+        book_id: secondBook.id,
+        caption,
+        content_type: "text",
+      }),
+    ]);
 
     await shortcut.getByRole("link", { name: "Avaa pentukirja" }).click();
     await expect(page).toHaveURL(/\/puppy-book\?kirja=/);
     await expect(page.getByText(caption, { exact: true })).toBeVisible();
   });
 
-  test("the dashboard offers book setup when the account has no book", async ({ page }) => {
+  test("the dashboard offers book setup when the account has no book", async ({
+    page,
+  }) => {
     const { books, writes } = await sourceFixtures(page);
     books.length = 0;
     await page.goto("/");
     const shortcut = page.getByRole("region", { name: "Päivän muisto" });
     await shortcut.getByRole("button", { name: "Lisää päivän muisto" }).click();
-    await expect(shortcut.getByRole("link", { name: "Luo pentukirja" })).toHaveAttribute("href", "/puppy-book");
+    await expect(
+      shortcut.getByRole("link", { name: "Luo pentukirja" }),
+    ).toHaveAttribute("href", "/puppy-book");
     expect(writes).toEqual([]);
   });
 
-  test("the book timeline displays the corrected weight and day", async ({ page }) => {
+  test("the book timeline displays the corrected weight and day", async ({
+    page,
+  }) => {
     await sourceFixtures(page);
-    await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/timeline_entries/, (route) =>
-      route.fulfill({ json: [{
-        id: "weight-timeline",
-        book_id: firstBookId,
-        entry_type: "weight_measurement",
-        title: "Vanha mitattu paino 6 kg",
-        entry_date: "2026-06-30",
-        metadata: { weight_entry_id: weights[1].id, weight_kg: 6, auto_generated: true },
-        is_highlight: false,
-      }] }),
+    await page.route(
+      /https:\/\/[^/]+\.supabase\.co\/rest\/v1\/timeline_entries/,
+      (route) =>
+        route.fulfill({
+          json: [
+            {
+              id: "weight-timeline",
+              book_id: firstBookId,
+              entry_type: "weight_measurement",
+              title: "Vanha mitattu paino 6 kg",
+              entry_date: "2026-06-30",
+              metadata: {
+                weight_entry_id: weights[1].id,
+                weight_kg: 6,
+                auto_generated: true,
+              },
+              is_highlight: false,
+            },
+          ],
+        }),
     );
     await page.goto("/puppy-book?osio=aikajana");
-    await expect(page.getByRole("heading", {name:/Pennun aikajana/})).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Pennun aikajana/ }),
+    ).toBeVisible();
     await expect(page.getByText("6,5 kg", { exact: true })).toBeVisible();
     await expect(page.getByText("3.7.2026", { exact: true })).toBeVisible();
     await expect(page.getByText("Vanha mitattu paino 6 kg")).toHaveCount(0);
@@ -489,35 +589,53 @@ test.describe("local guest measurement", () => {
   }
 });
 
-test("puppy food requires the product and the manufacturer's weight row", async ({ page }) => {
+test("puppy food requires the product and the manufacturer's weight row", async ({
+  page,
+}) => {
   await page.goto("/calculator");
   const calculate = page.getByRole("button", { name: "Laske päiväannos" });
   await expect(calculate).toBeDisabled();
-  await page.getByLabel("Käytössä oleva penturuoka").selectOption("hau-hau-puppy");
+  await page
+    .getByLabel("Käytössä oleva penturuoka")
+    .selectOption("hau-hau-puppy");
   const adultWeight = page.getByLabel("Arvioitu aikuispaino taulukossa");
   await expect(adultWeight).toHaveAttribute("required", "");
   await calculate.click();
   await expect(adultWeight).toBeFocused();
-  await expect(page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" })).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" }),
+  ).toHaveCount(0);
 });
 
 for (const width of [320, 768, 1024, 1440]) {
-  test(`UX: changing the age or meal count hides old food portions at ${width}`, async ({ page }) => {
+  test(`UX: changing the age or meal count hides old food portions at ${width}`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/calculator");
     await calculateFood(page);
-    const result = page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" });
+    const result = page.getByRole("region", {
+      name: "Pennun ruoka-annoksen tulos",
+    });
     const calculate = page.getByRole("button", { name: "Laske päiväannos" });
-    await expect(result.locator(".food-result-total strong")).toHaveText("200 g");
+    await expect(result.locator(".food-result-total strong")).toHaveText(
+      "200 g",
+    );
     await page.getByLabel("Pennun ikä taulukossa").selectOption("5–6");
     await expect(result).toHaveCount(0);
-    await expect(page.getByRole("status").filter({ hasText: "Valinta muuttui" })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Valinta muuttui" }),
+    ).toBeVisible();
     await calculate.click();
-    await expect(result.locator(".food-result-total strong")).toHaveText("230 g");
+    await expect(result.locator(".food-result-total strong")).toHaveText(
+      "230 g",
+    );
     await page.getByLabel("Aterioita päivässä").selectOption("2");
     await expect(result).toHaveCount(0);
     await calculate.click();
-    await expect(result.locator(".food-result-total strong")).toHaveText("230 g");
+    await expect(result.locator(".food-result-total strong")).toHaveText(
+      "230 g",
+    );
     await expect(result).toContainText("115 g / ateria");
     await checkLayout(page);
   });
@@ -540,7 +658,9 @@ test.describe("UX: the first measurement has a useful outcome", () => {
           .getByRole("form", { name: "Uusi painomittaus" })
           .getByRole("status"),
       ).toContainText("lisätty");
-      await expect(page.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" })).toBeVisible();
+      await expect(
+        page.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" }),
+      ).toBeVisible();
       await page.locator(".weight-history-chart summary").click();
       await expect(
         page.getByRole("table", { name: "Painomittaukset", exact: true }),
@@ -668,7 +788,9 @@ test.describe("UX: a failed cloud save keeps the measurement", () => {
       },
     );
     await page.goto("/weight-tracker");
-    await expect(page.getByText(/Tallennus päivittää valitun päivän/)).toBeVisible();
+    await expect(
+      page.getByText(/Tallennus päivittää valitun päivän/),
+    ).toBeVisible();
     await page.getByLabel("Paino (kg)", { exact: true }).fill("7.1");
     await page.getByLabel("Paino (kg)", { exact: true }).press("Enter");
     await expect(page.locator(".weight-summary")).toContainText("7,1 kg");
@@ -678,41 +800,64 @@ test.describe("UX: a failed cloud save keeps the measurement", () => {
     expect(methods).toEqual(["PATCH"]);
   });
 
-  test("adds a historical weighing and moves it to a different day on the selected dog's account", async ({ page }) => {
+  test("adds a historical weighing and moves it to a different day on the selected dog's account", async ({
+    page,
+  }) => {
     await sourceFixtures(page);
     const rows = [...weights];
     const operations: string[] = [];
-    await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/weight_entries/, async (route) => {
-      const request = route.request();
-      if (request.method() === "GET") return route.fulfill({ json: rows });
-      operations.push(request.method());
-      if (request.method() === "POST") {
-        const [measurement] = request.postDataJSON();
-        expect(measurement).toMatchObject({ weight: 3.7, date: "2026-06-01", dog_id: dogId, user_id: owner });
-        rows.push({ ...measurement, created_at: new Date().toISOString() });
-        return route.fulfill({ status: 201, json: [] });
-      }
-      const edited = rows[2];
-      const filters = new URL(request.url()).searchParams;
-      expect(filters.get("id")).toBe(`eq.${edited.id}`);
-      expect(filters.get("dog_id")).toBe(`eq.${dogId}`);
-      expect(filters.get("user_id")).toBe(`eq.${owner}`);
-      expect(request.postDataJSON()).toMatchObject({ date: "2026-07-10", weight: 6.9 });
-      Object.assign(edited, request.postDataJSON());
-      await route.fulfill({ json: { id: edited.id } });
-    });
+    await page.route(
+      /https:\/\/[^/]+\.supabase\.co\/rest\/v1\/weight_entries/,
+      async (route) => {
+        const request = route.request();
+        if (request.method() === "GET") return route.fulfill({ json: rows });
+        operations.push(request.method());
+        if (request.method() === "POST") {
+          const [measurement] = request.postDataJSON();
+          expect(measurement).toMatchObject({
+            weight: 3.7,
+            date: "2026-06-01",
+            dog_id: dogId,
+            user_id: owner,
+          });
+          rows.push({ ...measurement, created_at: new Date().toISOString() });
+          return route.fulfill({ status: 201, json: [] });
+        }
+        const edited = rows[2];
+        const filters = new URL(request.url()).searchParams;
+        expect(filters.get("id")).toBe(`eq.${edited.id}`);
+        expect(filters.get("dog_id")).toBe(`eq.${dogId}`);
+        expect(filters.get("user_id")).toBe(`eq.${owner}`);
+        expect(request.postDataJSON()).toMatchObject({
+          date: "2026-07-10",
+          weight: 6.9,
+        });
+        Object.assign(edited, request.postDataJSON());
+        await route.fulfill({ json: { id: edited.id } });
+      },
+    );
     await page.goto("/weight-tracker");
     await page.getByLabel("Punnituspäivä", { exact: true }).fill("2026-06-01");
     await page.getByLabel("Paino (kg)", { exact: true }).fill("3,7");
-    await page.getByRole("button", { name: "Lisää paino", exact: true }).click();
-    await expect(page.getByRole("form", { name: "Uusi painomittaus" }).getByRole("status")).toContainText("1.6.2026");
+    await page
+      .getByRole("button", { name: "Lisää paino", exact: true })
+      .click();
+    await expect(
+      page.getByRole("form", { name: "Uusi painomittaus" }).getByRole("status"),
+    ).toContainText("1.6.2026");
     await expect(page.locator(".weight-summary")).toContainText("6,5 kg");
     await page.getByText("Näytä tarkat mittaukset", { exact: true }).click();
-    await page.getByRole("button", { name: /Muokkaa mittausta 1\.6\.2026/ }).click();
-    await expect(page.getByLabel("Punnituspäivä", { exact: true })).toHaveValue("2026-06-01");
+    await page
+      .getByRole("button", { name: /Muokkaa mittausta 1\.6\.2026/ })
+      .click();
+    await expect(page.getByLabel("Punnituspäivä", { exact: true })).toHaveValue(
+      "2026-06-01",
+    );
     await page.getByLabel("Punnituspäivä", { exact: true }).fill("2026-07-10");
     await page.getByLabel("Paino (kg)", { exact: true }).fill("6,9");
-    await page.getByRole("button", { name: "Tallenna muutos", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Tallenna muutos", exact: true })
+      .click();
     await expect(page.locator(".weight-summary")).toContainText("6,9 kg");
     await expect(page.locator(".weight-summary")).toContainText("+0,4 kg");
     expect(operations).toEqual(["POST", "PATCH"]);
@@ -721,7 +866,9 @@ test.describe("UX: a failed cloud save keeps the measurement", () => {
 
 test.describe("guest weight history across local calendar days", () => {
   test.use({ timezoneId: "Pacific/Honolulu" });
-  test("stores three old weighings locally and edits the selected record", async ({ page }) => {
+  test("stores three old weighings locally and edits the selected record", async ({
+    page,
+  }) => {
     await page.clock.setFixedTime(new Date("2026-11-30T02:15:00Z"));
     const { writes } = await sourceFixtures(page);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -729,32 +876,58 @@ test.describe("guest weight history across local calendar days", () => {
     const date = page.getByLabel("Punnituspäivä", { exact: true });
     const weight = page.getByLabel("Paino (kg)", { exact: true });
     await expect(date).toHaveValue("2026-11-29");
-    for (const [day, value] of [["2026-11-20", "5,6"], ["2026-11-05", "4,2"], ["2026-11-12", "5,1"]]) {
+    for (const [day, value] of [
+      ["2026-11-20", "5,6"],
+      ["2026-11-05", "4,2"],
+      ["2026-11-12", "5,1"],
+    ]) {
       await date.fill(day);
       await weight.fill(value);
-      await page.getByRole("button", { name: "Lisää paino", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Lisää paino", exact: true })
+        .click();
       await expect(weight).toHaveValue("");
     }
     await expect(page.locator(".weight-summary")).toContainText("5,6 kg");
     await expect(page.locator(".weight-summary")).toContainText("+0,5 kg");
     const storedDays = await page.evaluate(() =>
-      (JSON.parse(localStorage.getItem("pentulaskuri-guest-data") ?? "[]") as { date: string }[])
-        .map((entry) => entry.date).sort(),
+      (
+        JSON.parse(localStorage.getItem("pentulaskuri-guest-data") ?? "[]") as {
+          date: string;
+        }[]
+      )
+        .map((entry) => entry.date)
+        .sort(),
     );
     expect(storedDays).toEqual(["2026-11-05", "2026-11-12", "2026-11-20"]);
     await page.getByText("Näytä tarkat mittaukset", { exact: true }).click();
-    const rows = page.getByRole("table", { name: "Painomittaukset" }).locator("tbody tr");
-    for (const [index, label] of ["5.11.2026", "12.11.2026", "20.11.2026"].entries()) {
+    const rows = page
+      .getByRole("table", { name: "Painomittaukset" })
+      .locator("tbody tr");
+    for (const [index, label] of [
+      "5.11.2026",
+      "12.11.2026",
+      "20.11.2026",
+    ].entries()) {
       await expect(rows.nth(index)).toContainText(label);
     }
-    await rows.first().getByRole("button", {name:/Muokkaa mittausta/}).click();
+    await rows
+      .first()
+      .getByRole("button", { name: /Muokkaa mittausta/ })
+      .click();
     await expect(weight).toBeFocused();
     await date.fill("2026-11-20");
-    await page.getByRole("button", { name: "Tallenna muutos", exact: true }).click();
-    await expect(page.locator("#weight-date-error")).toContainText("Tälle päivälle on jo mittaus");
+    await page
+      .getByRole("button", { name: "Tallenna muutos", exact: true })
+      .click();
+    await expect(page.locator("#weight-date-error")).toContainText(
+      "Tälle päivälle on jo mittaus",
+    );
     await date.fill("2026-11-25");
     await weight.fill("6,2");
-    await page.getByRole("button", { name: "Tallenna muutos", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Tallenna muutos", exact: true })
+      .click();
     await expect(rows).toHaveCount(3);
     await expect(rows.last()).toContainText("25.11.2026");
     await expect(page.locator(".weight-summary")).toContainText("6,2 kg");
@@ -799,13 +972,18 @@ async function recordGuestWeighing(page: Page, day: string, value: string) {
   await expect(weight).toHaveValue("");
 }
 
-test("guest growth comparison follows the same centile after the first two dated weighings", async ({ page }) => {
+test("guest growth comparison follows the same centile after the first two dated weighings", async ({
+  page,
+}) => {
   await sourceFixtures(page);
   await page.clock.setFixedTime(new Date("2026-12-05T12:00:00Z"));
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/weight-tracker");
 
-  const growthLink = page.getByRole("link", { name: "Avaa kasvukäyrä", exact: true });
+  const growthLink = page.getByRole("link", {
+    name: "Avaa kasvukäyrä",
+    exact: true,
+  });
   await expect(growthLink).toBeInViewport();
   await recordGuestWeighing(page, "2026-11-07", "2,51");
   await recordGuestWeighing(page, "2026-10-24", "2,15");
@@ -813,23 +991,35 @@ test("guest growth comparison follows the same centile after the first two dated
   await expect(page).toHaveURL(/#kasvukayra$/);
   await expect(page.locator("#kasvukayra")).toBeFocused();
   const growth = page.getByRole("tabpanel", { name: "Kasvu" });
-  await expect(growth.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" })).toBeVisible();
+  await expect(
+    growth.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" }),
+  ).toBeVisible();
   await growth.getByLabel("Syntymäpäivä").fill("2026-08-01");
   await growth.getByLabel("Sukupuoli").selectOption("female");
   await growth.getByLabel("Arvioitu aikuiskoko").selectOption("1");
-  await expect(growth.getByRole("status").filter({ hasText: "Odotuspaino tänään" })).toContainText("noin 3,2 kg");
-  await expect(growth.locator(".recharts-line-curve[stroke-dasharray='7 4']")).toBeVisible();
+  await expect(
+    growth.getByRole("status").filter({ hasText: "Odotuspaino tänään" }),
+  ).toContainText("noin 3,2 kg");
+  await expect(
+    growth.locator(".recharts-line-curve[stroke-dasharray='7 4']"),
+  ).toBeVisible();
 
   await page.getByRole("tab", { name: "Paino", exact: true }).click();
   await recordGuestWeighing(page, "2026-12-03", "4,5");
   await page.getByRole("tab", { name: "Kasvu", exact: true }).click();
-  await expect(growth.getByRole("status").filter({ hasText: "Odotuspaino tänään" })).toContainText("noin 3,2 kg");
+  await expect(
+    growth.getByRole("status").filter({ hasText: "Odotuspaino tänään" }),
+  ).toContainText("noin 3,2 kg");
   await expect(growth.getByText("4,5 kg", { exact: true })).toBeVisible();
-  await expect(growth.getByText("Odotettu kasvukäyrä", { exact: true })).toBeVisible();
+  await expect(
+    growth.getByText("Odotettu kasvukäyrä", { exact: true }),
+  ).toBeVisible();
   await checkLayout(page);
 
   await growth.getByLabel("Arvioitu aikuiskoko").selectOption("5");
-  await expect(growth.getByText(/kattavat aikuiskoot 40 kiloon asti/)).toBeVisible();
+  await expect(
+    growth.getByText(/kattavat aikuiskoot 40 kiloon asti/),
+  ).toBeVisible();
   await expect(growth.getByText("Odotuspaino tänään")).toHaveCount(0);
 
   await page.reload();
@@ -838,27 +1028,41 @@ test("guest growth comparison follows the same centile after the first two dated
   await expect(growth.getByLabel("Arvioitu aikuiskoko")).toHaveValue("5");
 });
 
-test("an adult dog's puppy measurements still have their historical growth reference", async ({ page }) => {
+test("an adult dog's puppy measurements still have their historical growth reference", async ({
+  page,
+}) => {
   await page.clock.setFixedTime(new Date("2026-12-05T12:00:00Z"));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/weight-tracker?vaihe=aikuinen");
   await recordGuestWeighing(page, "2023-10-24", "2,15");
   await recordGuestWeighing(page, "2023-11-07", "2,51");
   await recordGuestWeighing(page, "2026-11-28", "6");
-  await expect(page.getByRole("tab", { name: "Kasvu", exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole("tab", { name: "Kasvu", exact: true }),
+  ).toHaveCount(0);
   await page.getByRole("link", { name: "Avaa pentuajan kasvukäyrä" }).click();
   const growth = page.getByRole("tabpanel", { name: "Kasvu" });
-  await expect(growth.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" })).toBeVisible();
+  await expect(
+    growth.getByRole("img", { name: "Kasvukäyrä omista painomittauksista" }),
+  ).toBeVisible();
   await growth.getByLabel("Syntymäpäivä").fill("2023-08-01");
   await growth.getByLabel("Sukupuoli").selectOption("female");
   await growth.getByLabel("Arvioitu aikuiskoko").selectOption("1");
-  await expect(growth.getByRole("img", { name: "Kasvukäyrä ja viitealue" })).toBeVisible();
-  await expect(growth.locator(".recharts-line-curve[stroke-dasharray='7 4']")).toBeVisible();
-  await expect(growth.getByText("Odotuspaino 7.11.2023 oli noin 2,5 kg.")).toBeVisible();
+  await expect(
+    growth.getByRole("img", { name: "Kasvukäyrä ja viitealue" }),
+  ).toBeVisible();
+  await expect(
+    growth.locator(".recharts-line-curve[stroke-dasharray='7 4']"),
+  ).toBeVisible();
+  await expect(
+    growth.getByText("Odotuspaino 7.11.2023 oli noin 2,5 kg."),
+  ).toBeVisible();
   await expect(growth.getByText("Odotuspaino tänään")).toHaveCount(0);
 });
 
-test("a direct growth link shows the population curve for a younger puppy without forecasting today", async ({ page }) => {
+test("a direct growth link shows the population curve for a younger puppy without forecasting today", async ({
+  page,
+}) => {
   await page.clock.setFixedTime(new Date("2026-12-05T12:00:00Z"));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/weight-tracker#kasvukayra");
@@ -866,8 +1070,12 @@ test("a direct growth link shows the population curve for a younger puppy withou
   await growth.getByLabel("Syntymäpäivä").fill("2026-10-03");
   await growth.getByLabel("Sukupuoli").selectOption("female");
   await growth.getByLabel("Arvioitu aikuiskoko").selectOption("1");
-  await expect(growth.getByRole("img", { name: "Kasvukäyrä ja viitealue" })).toBeVisible();
-  await expect(growth.getByText("Ryhmän viitekäyrä alkaa 12 viikon iässä.")).toBeVisible();
+  await expect(
+    growth.getByRole("img", { name: "Kasvukäyrä ja viitealue" }),
+  ).toBeVisible();
+  await expect(
+    growth.getByText("Ryhmän viitekäyrä alkaa 12 viikon iässä."),
+  ).toBeVisible();
   await expect(growth.getByText("Odotuspaino tänään")).toHaveCount(0);
   await page.getByRole("tab", { name: "Paino", exact: true }).click();
   await expect(page).not.toHaveURL(/#kasvukayra$/);

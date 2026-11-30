@@ -1,0 +1,364 @@
+.site-frame:has(.outdoor-story) {
+  background: var(--editorial-cream);
+}
+
+.outdoor-story {
+  --outdoor-forest: #223b31;
+  --outdoor-ink: #24312a;
+  --outdoor-line: #cdcfc0;
+  --outdoor-paper: #fffaf0;
+  color: var(--outdoor-ink);
+}
+
+.outdoor-story :is(h1, h2, h3) {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.outdoor-story-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0.75rem 0 1.5rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #202f35;
+  color: #fff8ed;
+}
+
+.outdoor-hero-copy {
+  align-self: center;
+  padding: clamp(1.25rem, 4.8vw, 4.75rem);
+}
+
+.site-frame .outdoor-hero-copy h1 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2.1rem, 8vw, 4.75rem);
+  line-height: 1.02;
+}
+
+.outdoor-hero-copy em {
+  display: block;
+  color: #ebd5ae;
+}
+
+.outdoor-hero-copy p {
+  max-width: 32ch;
+  margin: 1rem 0 1.5rem;
+  color: #ede6d9;
+  line-height: 1.65;
+}
+
+.outdoor-story a.outdoor-start {
+  min-height: 48px;
+  background: #f5ebd7;
+  color: #25342e;
+}
+
+.outdoor-story a.outdoor-start:hover {
+  background: #e9d6ae;
+}
+
+.site-frame .outdoor-story .outdoor-start:focus-visible {
+  outline-color: #fffaf0 !important;
+}
+
+.outdoor-photo {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: #c3cbc4;
+}
+
+.outdoor-photo > img {
+  position: absolute;
+  inset: -32px 0 auto;
+  width: 100%;
+  height: calc(100% + 64px);
+  display: block;
+  object-fit: cover;
+}
+
+.outdoor-hero-photo {
+  aspect-ratio: 1.19;
+}
+
+.outdoor-hero-photo > img {
+  object-position: 50% 62%;
+}
+
+.outdoor-route-nav {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  border-bottom: 1px solid var(--outdoor-line);
+  background: var(--editorial-cream);
+}
+
+.outdoor-route-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--outdoor-forest);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.outdoor-route-nav > span {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  transform-origin: left;
+  background: var(--outdoor-forest);
+  pointer-events: none;
+}
+
+.outdoor-story :is(#talvilenkki, #lahiretki, #koirametsat) {
+  scroll-margin-top: calc(5.25rem + env(safe-area-inset-top));
+}
+
+.outdoor-winter {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.125rem, 4.25vw, 3rem);
+  margin: clamp(1.5rem, 4vw, 3.25rem) 0 clamp(2rem, 5.5vw, 5.25rem);
+  border: 1px solid #ccd4cd;
+  border-radius: 0.5rem;
+  background: #eef1e9;
+}
+
+.outdoor-winter-landscape {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto auto;
+  width: min(80%, 55rem);
+  height: auto;
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+.outdoor-story h2,
+.outdoor-story h3 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.85rem, 4vw, 3.5rem);
+  line-height: 1.08;
+}
+
+.outdoor-winter h2 {
+  max-width: 19ch;
+}
+
+.outdoor-winter-tips {
+  display: grid;
+  gap: 1.25rem;
+  margin: 1.75rem 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.outdoor-winter-tips li {
+  padding-top: 0.9rem;
+  border-top: 1px solid #afb9ad;
+  line-height: 1.65;
+}
+
+.outdoor-winter-tips li > svg {
+  display: block;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-bottom: 0.65rem;
+  color: var(--outdoor-forest);
+}
+
+.outdoor-winter-tips li > strong {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.outdoor-winter-sources {
+  border-top: 1px solid #afb9ad;
+  padding-top: 0.25rem;
+}
+
+.outdoor-winter-sources summary {
+  min-height: 44px;
+  padding-block: 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.outdoor-guide-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+  margin-top: 0.5rem;
+}
+
+.outdoor-trip-grid {
+  display: grid;
+  gap: clamp(1.25rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.outdoor-trail-photo {
+  aspect-ratio: 1.16;
+  border-radius: 0.5rem;
+}
+
+.outdoor-trail-photo > img {
+  object-position: 60% 60%;
+}
+
+.outdoor-trip-copy {
+  min-width: 0;
+}
+
+.outdoor-trip-copy ul {
+  display: grid;
+  gap: 0.875rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+  line-height: 1.65;
+}
+
+.outdoor-trip-lead {
+  max-width: 40ch;
+  margin: 0 0 1.25rem;
+  line-height: 1.65;
+}
+
+.outdoor-sponsor {
+  padding-top: 1.25rem;
+  margin: clamp(1.75rem, 4.5vw, 3.75rem) 0;
+  border-top: 1px solid var(--outdoor-line);
+}
+
+.outdoor-sponsor > aside {
+  margin: 0 0 0.75rem;
+}
+
+.outdoor-sponsor .affiliate-notice {
+  max-width: 60ch;
+  margin: 0;
+}
+
+.outdoor-destination {
+  display: grid;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--outdoor-forest);
+  color: var(--outdoor-paper);
+}
+
+.outdoor-resting-photo {
+  aspect-ratio: 1.65;
+}
+
+.outdoor-resting-photo > img {
+  object-position: 57% 40%;
+}
+
+.outdoor-destination-copy {
+  align-self: center;
+  padding: clamp(1.25rem, 4vw, 3.25rem);
+}
+
+.outdoor-story .outdoor-destination-copy h3 {
+  color: inherit;
+}
+
+.outdoor-destination-copy p {
+  max-width: 41ch;
+  color: #eee9dc;
+  line-height: 1.65;
+}
+
+.outdoor-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+.outdoor-map-actions a:first-child {
+  min-height: 48px;
+  height: auto;
+  white-space: normal;
+  background: #f5ebd7;
+  color: #25342e;
+}
+
+.outdoor-map-actions .site-link {
+  color: var(--outdoor-paper);
+}
+
+.site-frame .outdoor-map-actions a:focus-visible {
+  outline-color: #fffaf0 !important;
+}
+
+@media (min-width: 768px) {
+  .outdoor-winter-tips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .outdoor-story-hero {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .site-frame .outdoor-hero-copy h1 {
+    font-size: clamp(3rem, 4.9vw, 5.2rem);
+  }
+
+  .outdoor-hero-photo {
+    min-height: 31rem;
+    aspect-ratio: auto;
+  }
+
+  .outdoor-route-nav {
+    position: sticky;
+    z-index: 2;
+    top: calc(5rem + env(safe-area-inset-top));
+    justify-content: flex-start;
+    gap: 0 2rem;
+  }
+
+  .outdoor-story :is(#talvilenkki, #lahiretki, #koirametsat) {
+    scroll-margin-top: calc(9.25rem + env(safe-area-inset-top));
+  }
+
+  .outdoor-trip-grid {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  }
+
+  .outdoor-trail-photo {
+    aspect-ratio: 0.93;
+  }
+
+  .outdoor-destination {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .outdoor-resting-photo {
+    min-height: 21rem;
+    aspect-ratio: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outdoor-photo > img {
+    inset: 0;
+    height: 100%;
+    transform: none !important;
+  }
+}
