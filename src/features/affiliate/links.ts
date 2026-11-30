@@ -1,4 +1,5 @@
 export const PETEN_NAME = "Peten Koiratarvike";
+export const PARTIOAITTA_NAME = "Partioaitta";
 
 export const PETEN_DESTINATIONS = {
   preparation:
@@ -13,15 +14,54 @@ export const PETEN_DESTINATIONS = {
     "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-adult-P026608",
 } as const;
 
+export const PARTIOAITTA_DESTINATIONS = {
+  partioaitta_headlamps:
+    "https://www.partioaitta.fi/varusteet/valaisimet/otsalamput/",
+  partioaitta_thermos:
+    "https://www.partioaitta.fi/varusteet/retkiruokailu/termokset/termospullot/",
+} as const;
+
+const shopDestinations = { ...PETEN_DESTINATIONS, ...PARTIOAITTA_DESTINATIONS };
 export type PetenDestination = keyof typeof PETEN_DESTINATIONS;
-export type ShopPlacement = "food_result" | "preparation_guide";
+export type ShopDestination = keyof typeof shopDestinations;
+
+export const SHOP_PLACEMENTS = {
+  food_result: { path: "/calculator", retailer: "peten" },
+  preparation_guide: { path: "/guides/pennun-hankinnat", retailer: "peten" },
+  winter_walk: { path: "/guides/koiran-talviulkoilu", retailer: "partioaitta" },
+  day_trip: { path: "/guides/koiran-talviulkoilu", retailer: "partioaitta" },
+} as const;
+export type ShopPlacement = keyof typeof SHOP_PLACEMENTS;
 
 export function isPetenDestination(value: string): value is PetenDestination {
   return Object.prototype.hasOwnProperty.call(PETEN_DESTINATIONS, value);
 }
 
+export function getShopDestination(destination: ShopDestination) {
+  if (isPetenDestination(destination)) {
+    return {
+      url: PETEN_DESTINATIONS[destination],
+      name: PETEN_NAME,
+      trackingOrigin: "https://track.adtraction.com",
+      placement:
+        destination === "preparation" ? "preparation_guide" : "food_result",
+    } as const;
+  }
+  return {
+    url: PARTIOAITTA_DESTINATIONS[destination],
+    name: PARTIOAITTA_NAME,
+    trackingOrigin: "https://in.partioaitta.fi",
+    placement:
+      destination === "partioaitta_headlamps" ? "winter_walk" : "day_trip",
+  } as const;
+}
+
+function isShopDestination(value: string): value is ShopDestination {
+  return Object.prototype.hasOwnProperty.call(shopDestinations, value);
+}
+
 export function readAdtractionLinks(raw: string | undefined) {
-  const links: Partial<Record<PetenDestination, string>> = {};
+  const links: Partial<Record<ShopDestination, string>> = {};
   if (!raw) return links;
 
   let configured: unknown;
@@ -39,11 +79,12 @@ export function readAdtractionLinks(raw: string | undefined) {
   }
 
   for (const [key, href] of Object.entries(configured)) {
-    if (!isPetenDestination(key) || typeof href !== "string") continue;
+    if (!isShopDestination(key) || typeof href !== "string") continue;
+    const destination = getShopDestination(key);
     try {
       const link = new URL(href);
       if (
-        link.origin === "https://track.adtraction.com" &&
+        link.origin === destination.trackingOrigin &&
         link.pathname === "/t/t" &&
         !link.username &&
         !link.password &&
@@ -51,7 +92,7 @@ export function readAdtractionLinks(raw: string | undefined) {
         /^[1-9]\d*$/.test(link.searchParams.get("a") ?? "") &&
         /^[1-9]\d*$/.test(link.searchParams.get("as") ?? "") &&
         link.searchParams.getAll("url").length === 1 &&
-        link.searchParams.get("url") === PETEN_DESTINATIONS[key]
+        link.searchParams.get("url") === destination.url
       ) {
         links[key] = href;
       }
@@ -68,4 +109,8 @@ export const ADTRACTION_LINKS = readAdtractionLinks(
 export const HAS_ADTRACTION_LINKS = Object.keys(ADTRACTION_LINKS).length > 0;
 export const HAS_CALCULATOR_ADTRACTION_LINKS = Object.keys(
   ADTRACTION_LINKS,
-).some((key) => key !== "preparation");
+).some((key) => isPetenDestination(key) && key !== "preparation");
+export const HAS_OUTDOOR_ADTRACTION_LINKS = Boolean(
+  ADTRACTION_LINKS.partioaitta_headlamps ||
+    ADTRACTION_LINKS.partioaitta_thermos,
+);

@@ -7,7 +7,7 @@ Ensimmäinen kokeilu käyttää nykyisiä ostopäätöksen paikkoja. Ruokalaskur
 Peten ohjelmahakemus lähetettiin Pentulaskurin nykyiselle Adtraction-kanavalle 30.11.2026. Kun ohjelma on hyväksytty, luo kanavan linkkigeneraattorissa pitkä Adtraction-linkki jokaiseen käyttöönotettavaan kohteeseen. Kohteet ja niiden tunnisteet löytyvät tiedostosta `src/features/affiliate/links.ts`. Laita EPI 1 -kenttään käyttökohteen nimi, esimerkiksi `ruokalaskuri` tai `hankintaopas`. Käytä EPI-tunnisteita sijoittelun tunnistamiseen.
 
 1. Tarkista ohjelman voimassaolo, verkkojulkaisun sallittavuus ja linkin lopullinen kohdesivu.
-2. Lisää tarkistetut pitkät linkit Vercelin tuotannon `VITE_ADTRACTION_LINKS`-muuttujaan. Arvo on JSON-objekti, jonka avaimet ovat tuote-ID:t tai `preparation` ja arvot Adtractionin generoimia linkkejä. Muuttuja sisältää sivustolle julkaistavia linkkejä.
+2. Lisää tarkistetut pitkät linkit Vercelin tuotannon `VITE_ADTRACTION_LINKS`-muuttujaan. Arvo on JSON-objekti, jonka avaimet löytyvät tiedostosta `src/features/affiliate/links.ts` ja arvot ovat Adtractionin generoimia linkkejä. Säilytä samalla muiden ohjelmien voimassa olevat linkit.
 3. Julkaise uudelleen. Tarkista tuotannossa suora linkki ennen suostumusta, seurantalinkki suostumuksen jälkeen, Mainoslinkki-merkintä, kohdesivu ja suostumuksen peruminen. Jos ohjelma päättyy tai tuotesivu muuttuu, poista vastaava asetus ja julkaise uudelleen.
 
 Salli Adtraction-seuranta ja suora kauppalinkki ovat samanarvoisia valintoja. Mainostajan nimi ja Mainoslinkki näkyvät seurantalinkin tekstissä. Kauppaan voi siirtyä myös suoralla linkillä. Seuranta alkaa klikkauksesta, ja valinnan voi perua evästeasetuksista.
@@ -16,13 +16,15 @@ Salli Adtraction-seuranta ja suora kauppalinkki ovat samanarvoisia valintoja. Ma
 
 Hakemukset lähetettiin Pentulaskurin Adtraction-kanavalle 30.11.2026. Ohjelmakorteissa Icebug FI:n provisio oli 8 % ja seuranta-aika 30 päivää. Partioaitan provisio oli 5,40 % ja seuranta-aika 14 päivää. Tarkista molemmat ohjelmakortit uudelleen käyttöönotossa.
 
-[Talvilenkille ja lähiretkelle koiran kanssa](https://www.pentulaskuri.com/guides/koiran-talviulkoilu) tarjoaa kaksi sijoittelua. Icebug FI sopii nastakävelykenkiin liukkaalla lenkkitiellä. Partioaitassa ensimmäinen kohde on [otsalamppujen valikoima](https://www.partioaitta.fi/varusteet/valaisimet/otsalamput/). Kumpikin sijoittelu voidaan ottaa käyttöön erikseen, kun ohjelma hyväksyy kanavan. Tarkista Icebugin linkkigeneraattorilla Suomen nastakävelykenkien sivu, lopullinen kohde ja toimitus Suomeen.
+[Talvilenkille ja lähiretkelle koiran kanssa](https://www.pentulaskuri.com/guides/koiran-talviulkoilu) käyttää Partioaitan hyväksyttyä ohjelmaa. Talvilenkin näkyvyysohjeen yhteydessä on [otsalamppujen valikoima](https://www.partioaitta.fi/varusteet/valaisimet/otsalamput/) ja lähiretken pakkausohjeen yhteydessä [termospullojen valikoima](https://www.partioaitta.fi/varusteet/retkiruokailu/termokset/termospullot/).
 
-Luo hakemuksen hyväksynnän jälkeen ohjelman omalla linkkigeneraattorilla pitkä linkki, jonka kohde vastaa oppaan suoraa kauppalinkkiä. Käytä EPI 1 -kentässä tunnistetta `talvilenkki` tai `lahiretki`. Lisää kohteet ja kauppakohtainen mittaus nykyiseen Adtraction-toteutukseen. Ensimmäisessä versiossa riittää yksi linkki käyttötarvetta kohti. Merkitse sponsoroitu linkki mainoslinkiksi ja nimeä mainostaja heti linkin yhteydessä.
+Partioaitan asetusavaimet ovat `partioaitta_headlamps` ja `partioaitta_thermos`. Ohjelman linkkigeneraattori käyttää osoitetta `https://in.partioaitta.fi/t/t` ja sijoittelutunnisteita `talvilenkki` ja `lahiretki`. Tarkista, että pitkä seurantalinkki osoittaa täsmälleen oppaan suoraan kauppalinkkiin. Seurantalinkin tekstissä näkyvät Mainoslinkki ja Partioaitta.
+
+Icebug FI sopii nastakävelykenkiin liukkaalla lenkkitiellä. Tarkista Suomen nastakävelykenkien kohdesivu ja toimitus Suomeen, kun ohjelma hyväksyy kanavan.
 
 ## Ensimmäisen kuukauden mittaus
 
-Vertaa ruokalaskurin tuloksista kauppaan siirtymisiä laskentojen määrään. GA4:n `partner_shop_click` käyttää vain sijoittelua, kauppaa ja linkkityyppiä. Mittaus edellyttää analytiikkasuostumusta. Adtractionissa vertaa sijoittelujen klikkejä, hyväksyttyjä myyntejä ja komissiota EPI-tunnisteilla. GA4- ja Adtraction-luvut kuvaavat eri käyttäjäjoukkoja. Tarkista myös, säilyykö ruoka-annoksen laskennan valmistumisaste.
+Vertaa ruokalaskurin tuloksista kauppaan siirtymisiä laskentojen määrään. GA4:n `partner_shop_click` käyttää vain sijoittelua, kauppaa ja linkkityyppiä. Partioaitan sijoittelut ovat `winter_walk` ja `day_trip`. Mittaus edellyttää analytiikkasuostumusta. Adtractionissa vertaa sijoittelujen klikkejä, hyväksyttyjä myyntejä ja komissiota EPI-tunnisteilla. GA4- ja Adtraction-luvut kuvaavat eri käyttäjäjoukkoja. Tarkista myös, säilyykö ruoka-annoksen laskennan valmistumisaste.
 
 ## Puhenapit
 

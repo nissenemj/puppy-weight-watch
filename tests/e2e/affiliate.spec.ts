@@ -54,3 +54,86 @@ test("the selected food has a direct shop link until Adtraction consent", async 
   }
   expect(trackingRequests).toEqual([]);
 });
+
+test("Partioaitta links use the right guide sections and respect separate consent", async ({
+  page,
+}) => {
+  const configured = JSON.parse(process.env.VITE_ADTRACTION_LINKS ?? "{}");
+  const placements = [
+    {
+      section: "talvilenkki",
+      label: "Otsalamput",
+      direct: "https://www.partioaitta.fi/varusteet/valaisimet/otsalamput/",
+      affiliate: configured.partioaitta_headlamps,
+    },
+    {
+      section: "lahiretki",
+      label: "Termospullot",
+      direct:
+        "https://www.partioaitta.fi/varusteet/retkiruokailu/termokset/termospullot/",
+      affiliate: configured.partioaitta_thermos,
+    },
+  ];
+  const trackingRequests: string[] = [];
+  await page.route("https://in.partioaitta.fi/**", (route) => {
+    trackingRequests.push(route.request().url());
+    return route.abort();
+  });
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/guides/koiran-talviulkoilu");
+  const link = ({ section, label }: (typeof placements)[number]) =>
+    page
+      .locator("#" + section)
+      .getByRole("link", { name: new RegExp("Partioaitta.*" + label) });
+
+  for (const placement of placements) {
+    if (placement.affiliate) {
+      await expect(link(placement)).toHaveAttribute("href", placement.direct);
+      await expect(link(placement)).not.toHaveAttribute("rel", /sponsored/);
+    } else {
+      await expect(link(placement)).toHaveCount(0);
+    }
+  }
+
+  if (placements.some(({ affiliate }) => affiliate)) {
+    await expect(
+      page.getByText("Sisältää mainoslinkkejä.", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Salli analytiikka", exact: true })
+      .click();
+    for (const placement of placements.filter(({ affiliate }) => affiliate)) {
+      await expect(link(placement)).toHaveAttribute("href", placement.direct);
+    }
+    await page
+      .getByRole("button", { name: "Salli Adtraction-seuranta" })
+      .click();
+    for (const placement of placements.filter(({ affiliate }) => affiliate)) {
+      await expect(link(placement)).toHaveAttribute(
+        "href",
+        placement.affiliate,
+      );
+      await expect(link(placement)).toHaveAttribute("rel", /sponsored/);
+      await expect(link(placement)).toHaveText(/Mainoslinkki.*Partioaitta/);
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.goto("/cookies");
+    await page
+      .getByRole("button", { name: "Peru Adtraction-suostumus" })
+      .click();
+    await page.goto("/guides/koiran-talviulkoilu");
+    for (const placement of placements.filter(({ affiliate }) => affiliate)) {
+      await expect(link(placement)).toHaveAttribute("href", placement.direct);
+    }
+  } else {
+    await expect(
+      page.getByRole("button", { name: "Salli Adtraction-seuranta" }),
+    ).toHaveCount(0);
+  }
+  expect(trackingRequests).toEqual([]);
+});

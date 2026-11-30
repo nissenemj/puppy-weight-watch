@@ -1,5 +1,5 @@
 import site from "@/data/sitePages.json";
-import type { ShopPlacement } from "@/features/affiliate/links";
+import { SHOP_PLACEMENTS, type ShopPlacement } from "@/features/affiliate/links";
 
 type AnalyticsChoice = "allowed" | "declined";
 type Stage = "puppy" | "adult";
@@ -214,11 +214,11 @@ export function trackGa4WeightFollowUp(stage: Stage, storage: "browser" | "accou
 }
 
 export function trackGa4ShopClick(placement: ShopPlacement, sponsored: boolean) {
-  const path = placement === "food_result" ? "/calculator" : "/guides/pennun-hankinnat";
+  const { path, retailer } = SHOP_PLACEMENTS[placement];
   if (window.location.pathname !== path) return;
   sendEvent("partner_shop_click", site.origin + path, {
     placement,
-    retailer: "peten",
+    retailer,
     link_type: sponsored ? "sponsored" : "direct",
   });
 }
