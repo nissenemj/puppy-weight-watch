@@ -13,7 +13,7 @@ export default function TalkingButtonsGuide() {
       <SEO
         title="Koiran puhenapit ja Ludon kokemus"
         siteName="Pentulaskuri"
-        description="Ludo käyttää Hunger for Words -puhenappeja. Katso videolta, miten Frodo käyttää ruokaan liittyvää nappia, ja kokeile yhtä sanaa koirasi kanssa."
+        description="Opeta koiralle sana ensin arjen tilanteessa ja siirrä tuttu sana vasta sitten puhenappiin. Katso, miten Frodo käyttää ruokaan liittyvää nappia."
         image="/media/ludo-puhenapit.webp"
         type="article"
       />
@@ -24,7 +24,7 @@ export default function TalkingButtonsGuide() {
         <div>
           <PageIntro
             title="Ludon puhenapit"
-            description="Ludo käyttää Hunger for Words -puhenappeja aktiivisesti. Puhenappiin voi tallentaa oman äänen, joka toistuu painettaessa. Yhdellä napilla ja tutulla sanalla pääsee alkuun."
+            description="Ludo käyttää Hunger for Words -puhenappeja aktiivisesti. Meillä opetus alkaa siitä, että koira oppii yhdistämään puhutun sanan tuttuun tapahtumaan. Vasta sitten sana siirtyy nappiin."
           />
           <a className="site-link" href="#frodo-puhenappi">
             Katso video Frodosta
@@ -41,6 +41,31 @@ export default function TalkingButtonsGuide() {
         </figure>
       </div>
       <div className="talking-buttons-content">
+        <section aria-labelledby="button-practice">
+          <h2 id="button-practice">Ensin sana arjessa, sitten nappiin</h2>
+          <p>
+            Opetuksen ydin on toisto. Käytä samaa sanaa juuri ennen siihen
+            liittyvää tapahtumaa. Kun sana alkaa ennakoida koiralle tuttua
+            tapahtumaa, voit ottaa sen käyttöön myös puhenapissa.
+          </p>
+          <ol className="mt-3">
+            <li>
+              <strong>”Ruokaa”.</strong> Sano ”ruokaa” juuri ennen kuin annat
+              koiralle ruoan. Toista sama sana ruokailuhetkissä ja anna ruoka
+              heti perään.
+            </li>
+            <li>
+              <strong>”Leikitään”.</strong> Sano ”leikitään” aina, kun olette
+              aloittamassa leikkiä, ja aloittakaa leikki heti.
+            </li>
+            <li>
+              <strong>Tallenna tuttu sana nappiin.</strong> Kun yhteys on
+              koiralle tuttu, nauhoita sama sana nappiin. Paina aluksi itse
+              nappia tutussa tilanteessa ja tee heti se, mitä sana tarkoittaa.
+              Anna koiran tutustua nappiin omassa tahdissaan.
+            </li>
+          </ol>
+        </section>
         <section id="frodo-puhenappi" aria-labelledby="frodo-video-title">
           <h2 id="frodo-video-title">Frodo painaa ruokaan liittyvää nappia</h2>
           <figure className="talking-buttons-video">
@@ -53,8 +78,8 @@ export default function TalkingButtonsGuide() {
               poster="/media/frodo-puhenappi.webp"
               aria-labelledby="frodo-video-title"
             >
-              <source src="/media/frodo-puhenappi.webm" type="video/webm" />
               <source src="/media/frodo-puhenappi.mp4" type="video/mp4" />
+              <source src="/media/frodo-puhenappi.webm" type="video/webm" />
               <track
                 kind="captions"
                 src="/media/frodo-puhenappi-fi.vtt"
@@ -67,23 +92,22 @@ export default function TalkingButtonsGuide() {
               ja katsoo ylös.
             </figcaption>
           </figure>
+          <a
+            className="site-link"
+            href="/media/frodo-puhenappi.mp4"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Avaa video suoraan (MP4)
+            <span className="sr-only"> (avautuu uuteen välilehteen)</span>
+          </a>
         </section>
-        <section aria-labelledby="button-practice">
-          <h2 id="button-practice">Kokeile yhtä sanaa arjessa</h2>
-          <ol>
-            <li>Valitse tuttu tilanne, esimerkiksi ulos lähteminen.</li>
-            <li>
-              Tallenna nappiin sana ”ulos”. Paina nappia itse, kun olette jo
-              lähdössä, ja jatka sitten ulos normaalisti.
-            </li>
-            <li>
-              Anna koiran tutustua nappiin omassa tahdissaan. Jos se painaa
-              nappia, huomioi myös tilanne ja koiran muu viestintä.
-            </li>
-          </ol>
+        <section aria-labelledby="button-vocabulary">
+          <h2 id="button-vocabulary">Parhaimmillaan käytössä 42 sanaa</h2>
           <p>
-            Vie koira tarpeilleen ja vastaa sen tarpeisiin tavalliseen tapaan.
-            Nappia voi kokeilla arjen muun viestinnän rinnalla.
+            Napeissamme on ollut nimisanoja, teonsanoja ja tunnesanoja, kuten
+            ”harmittaa” ja ”iloinen”. Sanastoon on kuulunut myös abstraktimpia
+            sanoja, kuten ”apua” ja ”lisää”.
           </p>
         </section>
         <section aria-labelledby="button-research">

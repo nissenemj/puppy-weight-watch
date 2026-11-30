@@ -77,6 +77,12 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) {
     return;
   }
+
+  // Leave media and byte-range responses to the browser and the server.
+  // Cache Storage rejects partial responses, and a full cached file cannot satisfy a range request.
+  if (request.headers.has('range') || request.destination === 'audio' || request.destination === 'video') {
+    return;
+  }
   
   event.respondWith(handleFetch(request));
 });
