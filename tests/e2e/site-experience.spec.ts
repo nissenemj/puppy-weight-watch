@@ -237,6 +237,7 @@ test("home shortcuts open preparation, the book trial and the weighing form", as
   await sourceFixtures(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await expect(page.getByRole("region", { name: "Viimeisin punnitus" })).toHaveCount(0);
   await page.getByRole("link", { name: "Valmistaudu pennun tuloon" }).click();
   await expect(page).toHaveURL(/\/guides\/pennun-hankinnat$/);
 
@@ -658,6 +659,43 @@ test.describe("the redesigned signed-in workspace", () => {
 
 test.describe("local guest measurement", () => {
   test.use({ userState: "guest-with-data" });
+
+  test("guest home shows the latest measurement day and resumes weighing", async ({ page }) => {
+    const calls = await sourceFixtures(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.clock.setFixedTime(new Date("2026-01-03T12:00:00Z"));
+    await page.goto("/");
+
+    const card = page.getByRole("region", { name: "Viimeisin punnitus" });
+    const addWeight = card.getByRole("link", { name: "Kirjaa uusi paino" });
+    const home = page.getByRole("link", { name: "Siirry etusivulle" });
+    const entry = page.locator("#uusi-punnitus");
+
+    await expect(card).toContainText("4,2 kg");
+    await expect(card.locator("time")).toHaveText("1.1.2026");
+    await expect(addWeight).toBeInViewport();
+    await checkLayout(page);
+    await addWeight.click();
+    await expect(page).toHaveURL(/\/weight-tracker#uusi-punnitus$/);
+    await expect(entry).toBeFocused();
+
+    await entry.getByLabel("Paino (kg)").fill("3,8");
+    await entry.getByLabel("Punnituspäivä").fill("2025-12-31");
+    await entry.getByRole("button", { name: "Lisää paino", exact: true }).click();
+    await expect(entry.getByRole("status")).toContainText("3,8 kg tallennettu");
+    await home.click();
+    await expect(card).toContainText("4,2 kg");
+
+    await addWeight.click();
+    await entry.getByLabel("Paino (kg)").fill("4,5");
+    await entry.getByRole("button", { name: "Lisää paino", exact: true }).click();
+    await expect(entry.getByRole("status")).toContainText("4,5 kg tallennettu");
+    await home.click();
+    await expect(card).toContainText("4,5 kg");
+    await expect(card.locator("time")).toHaveAttribute("datetime", "2026-01-03");
+    expect(calls.writes).toEqual([]);
+  });
+
   for (const width of [320, 768, 1024, 1440]) {
     test(`the redesigned entry saves only to this browser at ${width}`, async ({
       page,
@@ -1097,6 +1135,14 @@ test("guest growth comparison follows the same centile after the first two dated
   await expect(
     growth.locator(".recharts-line-curve[stroke-dasharray='7 4']"),
   ).toBeVisible();
+  const chart = growth.getByRole("img", { name: "Kasvukäyrä ja viitealue" });
+  const week14 = chart.locator(".recharts-xAxis .recharts-cartesian-axis-tick")
+    .filter({ hasText: /^14$/ });
+  await expect(week14).toBeVisible();
+  const measuredWeek14 = chart.locator("circle.recharts-line-dot").nth(1);
+  expect(Number(await measuredWeek14.getAttribute("cx"))).toBeCloseTo(
+    Number(await week14.locator("line").getAttribute("x1")),
+  );
 
   await page.getByRole("tab", { name: "Paino", exact: true }).click();
   await recordGuestWeighing(page, "2026-12-03", "4,5");

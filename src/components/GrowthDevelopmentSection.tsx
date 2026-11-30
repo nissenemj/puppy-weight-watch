@@ -101,6 +101,13 @@ function GrowthComparison({
   expected: boolean;
 }) {
   const caption = useId();
+  const firstWeek = Math.ceil(data[0].age / 7);
+  const lastWeek = Math.floor(data[data.length - 1].age / 7);
+  const weekStep = Math.max(1, Math.floor((lastWeek - firstWeek) / 4));
+  const weekTicks = Array.from(
+    { length: Math.floor((lastWeek - firstWeek) / weekStep) + 1 },
+    (_, index) => (firstWeek + index * weekStep) * 7,
+  );
   return (
     <figure className="m-0 min-w-0" aria-labelledby={caption}>
       <div role="img" aria-label="Kasvukäyrä ja viitealue">
@@ -113,8 +120,8 @@ function GrowthComparison({
               dataKey="age"
               type="number"
               domain={["dataMin", "dataMax"]}
-              tickCount={5}
-              tickFormatter={(days: number) => String(Math.round(days / 7))}
+              ticks={weekTicks}
+              tickFormatter={(days: number) => String(days / 7)}
               label={{
                 value: "Ikä (viikkoa)",
                 position: "insideBottom",

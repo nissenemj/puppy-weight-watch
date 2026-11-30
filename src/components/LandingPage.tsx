@@ -1,12 +1,15 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ShoppingBag, Shield, HeartHandshake, MessageCircle } from "lucide-react";
+import { ArrowRight, ShoppingBag, Shield, HeartHandshake, MessageCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
+import { useGuestAuth } from "@/contexts/GuestAuthContext";
 import puppyHome from "@/assets/editorial-home.webp";
 import puppyHomeSmall from "@/assets/editorial-home-small.webp";
 import { BookPhotoSpread } from "@/components/BookPhotoSpread";
+import { day, formatDay } from "@/features/annual-book/model";
+import { compareMeasurements, type WeightMeasurement } from "@/features/weight-tracking/measurements";
 import { createWebApplicationSchema } from "@/utils/structuredData";
 import { trackHeroCTAClicked, trackPageViewed } from "@/utils/analytics";
 
@@ -38,6 +41,21 @@ const guides = [
 ];
 
 export default function LandingPage() {
+  const { isGuest, guestWeightEntries } = useGuestAuth();
+  const lastWeight = isGuest
+    ? guestWeightEntries.reduce<WeightMeasurement | undefined>((latest, entry) => {
+        if (
+          typeof entry?.id !== "string" ||
+          !Number.isFinite(entry.weight) ||
+          entry.weight <= 0 ||
+          !day.safeParse(entry.date).success ||
+          (entry.created_at != null && typeof entry.created_at !== "string")
+        ) return latest;
+
+        return !latest || compareMeasurements(entry, latest) > 0 ? entry : latest;
+      }, undefined)
+    : undefined;
+
   useEffect(() => {
     trackPageViewed("Homepage", "/");
   }, []);
@@ -58,26 +76,50 @@ export default function LandingPage() {
             Tarkista ruoka-annos, seuraa kasvua ja kokoa pennun ensimmäisen
             vuoden muistot kirjaksi.
           </p>
+          {lastWeight && (
+            <section className="site-home-weighing" aria-labelledby="home-last-weighing">
+              <div>
+                <h2 id="home-last-weighing">Viimeisin punnitus</h2>
+                <strong>{new Intl.NumberFormat("fi-FI").format(lastWeight.weight)} kg</strong>
+                <p>
+                  Mitattu <time dateTime={lastWeight.date}>{formatDay(lastWeight.date)}</time>
+                  {" · tallessa tässä selaimessa"}
+                </p>
+              </div>
+              <Button
+                asChild
+                className="editorial-primary"
+                onClick={() => trackHeroCTAClicked("Kirjaa uusi paino", "/weight-tracker")}
+              >
+                <Link to="/weight-tracker#uusi-punnitus">
+                  Kirjaa uusi paino <Plus size={16} aria-hidden="true" />
+                </Link>
+              </Button>
+            </section>
+          )}
           <div className="site-home-actions">
             <Button
               asChild
-              className="editorial-primary"
+              variant={lastWeight ? "outline" : "default"}
+              className={lastWeight ? "editorial-secondary" : "editorial-primary"}
               onClick={() =>
                 trackHeroCTAClicked("Laske ruokamäärä", "/calculator")
               }
             >
               <Link to="/calculator">Laske ruokamäärä</Link>
             </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="editorial-secondary"
-              onClick={() =>
-                trackHeroCTAClicked("Kirjaa paino", "/weight-tracker")
-              }
-            >
-              <Link to="/weight-tracker#uusi-punnitus">Kirjaa paino</Link>
-            </Button>
+            {!lastWeight && (
+              <Button
+                asChild
+                variant="outline"
+                className="editorial-secondary"
+                onClick={() =>
+                  trackHeroCTAClicked("Kirjaa paino", "/weight-tracker")
+                }
+              >
+                <Link to="/weight-tracker#uusi-punnitus">Kirjaa paino</Link>
+              </Button>
+            )}
           </div>
           <div className="mt-4 flex flex-wrap gap-x-6">
             <Link to="/guides/pennun-hankinnat" className="site-link">
