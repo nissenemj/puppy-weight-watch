@@ -28,9 +28,9 @@ export type ShopDestination = keyof typeof shopDestinations;
 export const SHOP_PLACEMENTS = {
   food_result: { path: "/calculator", retailer: "peten" },
   preparation_guide: { path: "/guides/pennun-hankinnat", retailer: "peten" },
-  winter_walk: { path: "/guides/koiran-talviulkoilu", retailer: "partioaitta" },
-  day_trip: { path: "/guides/koiran-talviulkoilu", retailer: "partioaitta" },
-  outdoor_banner: { path: "/guides/koiran-talviulkoilu", retailer: "partioaitta" },
+  winter_walk: { path: "/guides/retki", retailer: "partioaitta" },
+  day_trip: { path: "/guides/retki", retailer: "partioaitta" },
+  outdoor_banner: { path: "/guides/retki", retailer: "partioaitta" },
 } as const;
 export type ShopPlacement = keyof typeof SHOP_PLACEMENTS;
 

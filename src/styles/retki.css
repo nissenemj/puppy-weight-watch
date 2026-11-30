@@ -1,0 +1,298 @@
+.retki-page {
+  --retki-ink: #233f50;
+  --retki-muted: #53636a;
+  --retki-line: #d4dfe4;
+  --retki-paper: #f7f4ec;
+  --retki-moss: #52745d;
+  color: var(--retki-ink);
+}
+
+.retki-back-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0 1.25rem;
+  border-bottom: 1px solid var(--retki-line);
+}
+
+.retki-route-label {
+  color: var(--retki-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.retki-page > .analytics-preferences { margin-block: 1rem 0; }
+
+.retki-hero {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  padding: clamp(3rem, 8vw, 7rem) 0 clamp(3rem, 7vw, 6rem);
+}
+
+.retki-hero-copy { min-width: 0; }
+
+.retki-kicker,
+.retki-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 1rem;
+  color: var(--retki-moss);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.retki-kicker span {
+  display: inline-block;
+  width: 2rem;
+  height: 1px;
+  background: var(--retki-moss);
+}
+
+.site-frame .retki-hero h1 {
+  max-width: 9ch;
+  margin: 0 0 1.5rem;
+  color: var(--retki-ink);
+  font: 400 clamp(3rem, 8vw, 6.75rem)/0.96 Georgia, serif;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+
+.retki-hero-lead {
+  max-width: 45ch;
+  margin: 0;
+  color: var(--retki-muted);
+  font-size: clamp(1rem, 1.5vw, 1.16rem);
+  line-height: 1.85;
+}
+
+.retki-anchor-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 2rem;
+}
+
+.retki-anchor-nav a {
+  min-height: 36px;
+  color: var(--retki-muted);
+  font-size: 0.77rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+}
+
+.retki-anchor-nav a:hover { color: var(--retki-ink); }
+
+.retki-hero-photo { position: relative; margin: 0; }
+
+.retki-hero-photo::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1.25rem -1.25rem -1.25rem 1.25rem;
+  border: 1px solid #cbd8c5;
+  background: #e7efe2;
+  content: "";
+}
+
+.retki-hero-photo img {
+  display: block;
+  width: 100%;
+  max-height: 44rem;
+  aspect-ratio: 0.9;
+  object-fit: cover;
+  object-position: center 70%;
+}
+
+.retki-hero-photo figcaption {
+  margin-top: 0.75rem;
+  color: var(--retki-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.retki-intro-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 56rem;
+  margin: 0 auto clamp(3rem, 8vw, 7rem);
+  padding: 1.25rem 1.5rem;
+  border-block: 1px solid var(--retki-line);
+}
+
+.retki-intro-note p { max-width: 60ch; margin: 0; color: var(--retki-muted); line-height: 1.7; }
+.retki-intro-note strong { color: var(--retki-ink); }
+.retki-note-icon { flex: 0 0 auto; color: var(--retki-moss); }
+
+.retki-story-layout {
+  display: grid;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.retki-stage {
+  position: sticky;
+  top: 5.5rem;
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--retki-paper);
+}
+
+.retki-stage-topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--retki-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.retki-stage-art {
+  position: relative;
+  min-height: 16rem;
+  margin: 1rem -0.25rem 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f3e9cc 0%, #f8f5e9 54%, #e5eee0 54%, #e5eee0 100%);
+}
+
+.retki-stage-horizon {
+  position: absolute;
+  right: -12%;
+  bottom: 28%;
+  left: -12%;
+  height: 18%;
+  border-radius: 50% 50% 0 0;
+  background: #cadbc5;
+  opacity: 0.65;
+}
+
+.retki-stage-sun { position: absolute; top: 1.3rem; right: 1.5rem; color: #c28d3c; }
+.retki-stage-leaf { position: absolute; color: #6c8e70; }
+.retki-stage-leaf-one { top: 2.75rem; left: 1.5rem; }
+.retki-stage-leaf-two { top: 5rem; left: 3.9rem; color: #9caf87; }
+
+.retki-stage-path {
+  position: absolute;
+  right: 18%;
+  bottom: -13%;
+  left: 26%;
+  height: 70%;
+  border: 2px solid rgba(82, 116, 93, 0.28);
+  border-bottom: 0;
+  border-radius: 55% 45% 0 0;
+  transform: rotate(-17deg);
+}
+
+.retki-stage-path-front { right: 5%; bottom: -32%; left: 42%; transform: rotate(18deg); opacity: 0.75; }
+.retki-stage-puppy { position: absolute; right: 27%; bottom: 18%; color: var(--retki-ink); transform: rotate(-12deg); }
+.retki-stage-sparkle { position: absolute; color: #c28d3c; }
+.retki-stage-sparkle-one { top: 40%; left: 27%; }
+.retki-stage-sparkle-two { right: 24%; bottom: 28%; }
+
+.retki-stage-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.5rem;
+  padding: 1rem 0 0.85rem;
+  border-bottom: 1px solid var(--retki-line);
+}
+
+.retki-stage-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--retki-ink);
+  background: color-mix(in srgb, var(--retki-moss) 16%, white);
+}
+
+.retki-stage-caption p { margin: 0 0 0.2rem; color: var(--retki-muted); font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; }
+.retki-stage-caption strong { display: block; font: 400 1.15rem/1.2 Georgia, serif; }
+
+.retki-stage-progress { display: flex; gap: 0; margin: 0; padding: 1rem 0 0; list-style: none; }
+.retki-stage-progress li { flex: 1; min-width: 0; }
+.retki-stage-progress a { display: grid; gap: 0.45rem; color: var(--retki-muted); font-size: 0.68rem; text-decoration: none; }
+.retki-stage-progress a > span:first-child { display: block; height: 2px; background: var(--retki-line); transition: background 220ms ease; }
+.retki-stage-progress li.is-active a > span:first-child { background: var(--retki-moss); }
+.retki-stage-progress li.is-active a { color: var(--retki-ink); font-weight: 700; }
+
+.retki-story { min-width: 0; }
+.retki-scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  min-height: 30rem;
+  padding: 0 0 clamp(4rem, 10vw, 8rem);
+  scroll-margin-top: 6rem;
+}
+
+.retki-scene + .retki-scene { padding-top: clamp(2rem, 5vw, 4rem); border-top: 1px solid var(--retki-line); }
+.retki-scene-marker { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--scene-accent); }
+.retki-scene-marker::before { width: 1px; min-height: 2.5rem; background: var(--scene-accent); content: ""; opacity: 0.55; }
+.retki-scene-marker span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; }
+.retki-scene-copy { max-width: 46rem; }
+.retki-scene-copy .retki-eyebrow { margin-bottom: 0.85rem; color: var(--scene-accent); }
+.site-frame .retki-scene h2 { margin: 0 0 1.25rem; color: var(--retki-ink); font: 400 clamp(2rem, 4.7vw, 4rem)/1.03 Georgia, serif; letter-spacing: -0.05em; text-wrap: balance; }
+.retki-scene-copy > p:not(.retki-eyebrow) { max-width: 62ch; margin: 0 0 1.25rem; color: var(--retki-muted); font-size: 1.04rem; line-height: 1.9; }
+.retki-scene-copy ul { max-width: 62ch; margin: 0; padding-left: 1.15rem; color: var(--retki-muted); line-height: 1.85; }
+.retki-scene-copy li + li { margin-top: 0.85rem; }
+.retki-scene-copy strong { color: var(--retki-ink); }
+
+.retki-inline-links { display: grid; gap: 0.15rem; margin-top: 1.5rem; }
+.retki-inline-links .site-link { width: fit-content; min-height: 38px; color: var(--retki-muted); font-size: 0.83rem; }
+.retki-partner-link { margin-top: 0.35rem; }
+.retki-partner-link a { min-height: 36px; }
+
+.retki-pack-checklist { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 1.5rem; }
+.retki-pack-checklist span { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--retki-moss); font-size: 0.82rem; font-weight: 700; }
+
+.retki-map-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; margin-top: 2rem; padding: 1.25rem; background: var(--retki-paper); }
+.retki-map-card-icon { display: grid; width: 3rem; height: 3rem; place-items: center; color: var(--retki-moss); border: 1px solid #cbd8c5; border-radius: 50%; }
+.retki-map-card .retki-eyebrow { margin-bottom: 0.35rem; }
+.site-frame .retki-map-card h3 { margin: 0 0 0.5rem; font: 400 1.6rem/1.2 Georgia, serif; }
+.retki-map-card p:not(.retki-eyebrow) { margin: 0; color: var(--retki-muted); line-height: 1.7; }
+.retki-map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1rem; margin-top: 1rem; }
+.retki-map-actions a:first-child { min-height: 44px; height: auto; white-space: normal; }
+
+.retki-sources { display: grid; gap: 1.5rem; margin: 1rem 0 2rem; padding: 2rem 0; border-block: 1px solid var(--retki-line); }
+.retki-sources h2 { max-width: 18ch; margin: 0; font: 400 clamp(1.8rem, 3vw, 2.6rem)/1.1 Georgia, serif; letter-spacing: -0.04em; }
+.retki-source-grid { display: grid; align-content: start; gap: 0.5rem; }
+.retki-source-grid a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; color: var(--retki-muted); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 768px) {
+  .retki-hero { grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.78fr); gap: clamp(3rem, 8vw, 9rem); }
+  .retki-story-layout { grid-template-columns: minmax(16rem, 0.72fr) minmax(0, 1.28fr); }
+  .retki-stage { padding: 1.5rem; }
+  .retki-sources { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+}
+
+@media (max-width: 767px) {
+  .retki-back-row { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
+  .retki-route-label { margin-left: 0.2rem; }
+  .retki-hero { padding-top: 3rem; }
+  .retki-hero-photo::before { inset: 0.75rem -0.75rem -0.75rem 0.75rem; }
+  .retki-stage { position: relative; top: auto; margin-bottom: 2rem; padding: 1rem; }
+  .retki-stage-art { min-height: 13rem; }
+  .retki-scene { grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.85rem; min-height: 0; }
+  .retki-scene-marker::before { min-height: 1.75rem; }
+  .retki-scene-marker svg { width: 16px; height: 16px; }
+  .retki-map-card { grid-template-columns: 1fr; }
+  .retki-map-card-icon { width: 2.5rem; height: 2.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retki-stage-progress a > span:first-child { transition: none; }
+  .retki-hero-photo { animation: none; }
+}

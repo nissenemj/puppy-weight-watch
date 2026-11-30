@@ -9,7 +9,7 @@
     "/guides/pennun-hankinnat": { "heading": "Pennun hankinnat", "description": "Käy läpi pennun ensimmäisten viikkojen tarvikkeet ja valmistelut ennen kotiintuloa." },
     "/guides/puppy-guide": { "heading": "Pennun ruokintaopas", "description": "Tutustu pennun ravintoaineisiin, ruokintarutiineihin ja ruokamäärän arviointiin." },
     "/guides/koiran-puhenapit": { "heading": "Ludon puhenapit", "description": "Näin tuttu sana opitaan ensin arjessa ja otetaan sitten käyttöön puhenapissa. Katso Frodon video ja tutustu 42 sanan sanastoomme." },
-    "/guides/koiran-talviulkoilu": { "heading": "Talvilenkille ja lähiretkelle koiran kanssa", "description": "Pitoa jäiselle lenkille, näkyvyyttä pimeään ja varusteet koiran lähiretkelle." },
+    "/guides/retki": { "heading": "Retki koiran kanssa", "description": "Valitse sopiva reitti, pakkaa tarpeellinen ja anna yhteiselle retkelle aikaa." },
     "/guides/socialization": { "heading": "Pennun sosiaalistaminen", "description": "Tutustuta pentu uusiin asioihin rauhallisesti sen omassa tahdissa." },
     "/guides/safety": { "heading": "Pennun turvallisuus", "description": "Katso pennun turvallisuusohjeet ja seuraa koiranomistajille tarkoitettuja turvallisuustiedotteita." },
     "/guides/feeding": { "heading": "Pennun ruokinta ja annostelutiedot", "description": "Lue, miten ruoan valmistajan annosteluohjeita käytetään pennun ruokinnassa." },
@@ -29,7 +29,8 @@
     "/info/feeding-data": "/guides/feeding",
     "/info/puppy-guide": "/guides/puppy-guide",
     "/info/socialization-guide": "/guides/socialization",
-    "/info/safety": "/guides/safety"
+    "/info/safety": "/guides/safety",
+    "/guides/koiran-talviulkoilu": "/guides/retki"
   },
   "appPaths": ["/puppy-book", "/login", "/auth/callback", "/onboarding", "/admin/messages", "/blog"]
 }

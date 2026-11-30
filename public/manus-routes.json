@@ -1,0 +1,140 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "title": "Pentulaskuri"
+    },
+    {
+      "path": "/weight-tracker",
+      "title": "Painonseuranta"
+    },
+    {
+      "path": "/calculator",
+      "title": "Ruokalaskuri"
+    },
+    {
+      "path": "/guides",
+      "title": "Oppaat"
+    },
+    {
+      "path": "/guides/luettavaa",
+      "title": "Luettavaa"
+    },
+    {
+      "path": "/guides/pennun-hankinnat",
+      "title": "Pennun hankinnat"
+    },
+    {
+      "path": "/guides/puppy-guide",
+      "title": "Pennun ruokintaopas"
+    },
+    {
+      "path": "/guides/koiran-puhenapit",
+      "title": "Ludon puhenapit"
+    },
+    {
+      "path": "/guides/retki",
+      "title": "Retki koiran kanssa"
+    },
+    {
+      "path": "/guides/koiran-talviulkoilu",
+      "title": "Retki koiran kanssa"
+    },
+    {
+      "path": "/guides/socialization",
+      "title": "Pennun sosiaalistaminen"
+    },
+    {
+      "path": "/guides/safety",
+      "title": "Pennun turvallisuus"
+    },
+    {
+      "path": "/guides/feeding",
+      "title": "Pennun ruokinta"
+    },
+    {
+      "path": "/guides/relaxation-protocol",
+      "title": "Rauhoittumisharjoitukset"
+    },
+    {
+      "path": "/info",
+      "title": "Tietoa pennun omistajalle"
+    },
+    {
+      "path": "/info/food-types",
+      "title": "Koiran ruokatyypit"
+    },
+    {
+      "path": "/info/feeding-data",
+      "title": "Pennun ruokinta"
+    },
+    {
+      "path": "/info/puppy-guide",
+      "title": "Pennun ruokintaopas"
+    },
+    {
+      "path": "/info/socialization-guide",
+      "title": "Pennun sosiaalistaminen"
+    },
+    {
+      "path": "/info/safety",
+      "title": "Pennun turvallisuus"
+    },
+    {
+      "path": "/puppy-book",
+      "title": "Pentukirja"
+    },
+    {
+      "path": "/login",
+      "title": "Kirjaudu"
+    },
+    {
+      "path": "/auth/callback",
+      "title": "Kirjautuminen"
+    },
+    {
+      "path": "/onboarding",
+      "title": "Aloitus"
+    },
+    {
+      "path": "/puppy-book-landing",
+      "title": "Pentukirja"
+    },
+    {
+      "path": "/muistokirja",
+      "title": "Pentukirjan esimerkki"
+    },
+    {
+      "path": "/satukuvat",
+      "title": "Koiran satukuvat"
+    },
+    {
+      "path": "/contact",
+      "title": "Ota yhteyttä"
+    },
+    {
+      "path": "/blog",
+      "title": "Blogi"
+    },
+    {
+      "path": "/admin/messages",
+      "title": "Viestit"
+    },
+    {
+      "path": "/privacy",
+      "title": "Tietosuoja"
+    },
+    {
+      "path": "/terms",
+      "title": "Käyttöehdot"
+    },
+    {
+      "path": "/cookies",
+      "title": "Evästeet"
+    },
+    {
+      "path": "/accessibility",
+      "title": "Saavutettavuus"
+    }
+  ]
+}
