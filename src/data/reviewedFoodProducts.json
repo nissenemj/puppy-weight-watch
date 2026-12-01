@@ -1,0 +1,1111 @@
+[
+  {
+    "name": "Jahti&Vahti Pentu",
+    "manufacturer": "Jahti&Vahti",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pennun ensimmäisistä kiinteistä aterioista 8–18 viikon ikään. Sopii myös tiineille ja imettäville emoille.",
+    "composition": "Kana antaa proteiinia ja rasvaa. Muita aineksia ovat kaura, peruna, juurikaskuitu, käsitelty panimohiiva, kivennäiset, vitamiinit ja tokoferolit.",
+    "proteins": [
+      "Kana"
+    ],
+    "analysis": {
+      "protein": 29,
+      "fat": 17,
+      "fibre": 2.8,
+      "ash": 7,
+      "moisture": 8,
+      "calcium": 1.5,
+      "phosphorus": 1.1
+    },
+    "packs": [
+      "12 kg"
+    ],
+    "sources": [
+      {
+        "label": "Jahti&Vahti",
+        "url": "https://jahtivahti.fi/tuotteet/jahtivahti-pentu/"
+      },
+      {
+        "label": "S-kaupat",
+        "url": "https://www.s-kaupat.fi/tuote/jahtiandvahti-pentu-12-kg/6417679047764"
+      }
+    ],
+    "wheatFree": true,
+    "grainFree": false,
+    "matches": [
+      {
+        "code": "JV_PUPPY",
+        "name": "Jahti&Vahti Pentu",
+        "brand": "Jahti&Vahti",
+        "form": "Kuiva"
+      },
+      {
+        "code": "JV-PENTU",
+        "name": "Pentu",
+        "brand": "Jahti&Vahti",
+        "form": "Kuiva"
+      },
+      {
+        "code": "JV_PENTU",
+        "name": "Jahti&Vahti Pentu",
+        "brand": "Jahti&Vahti",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "JV_PUPPY",
+    "checked": "2026-12-01",
+    "kcalPer100g": 390
+  },
+  {
+    "name": "Hau-Hau Champion Pentu & Emo",
+    "manufacturer": "Hau-Hau Champion",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pennut noin 1–12 kuukauden iässä sekä emot tiineyden viimeiseltä kolmannekselta imetyksen loppuun.",
+    "composition": "Siipikarjajauhoa on 45 % (kanaa 41 %), riisiä 16 % ja kauraa 13 %. Lisäksi siipikarjanrasvaa, kanan maksasta saatavaa hydrolysaattia, omenaa, hernettä, hiivaa, camelinaöljyä, prebiootteja ja jukkauutetta.",
+    "proteins": [
+      "Kana",
+      "Siipikarja"
+    ],
+    "analysis": {
+      "protein": 32,
+      "fat": 19,
+      "fibre": 2.4,
+      "ash": 7,
+      "moisture": 10,
+      "calcium": 1.6,
+      "phosphorus": 1.2
+    },
+    "packs": [
+      "2 kg",
+      "12 kg"
+    ],
+    "sources": [
+      {
+        "label": "Hau-Hau Champion",
+        "url": "https://hauhau.fi/products/kanaa-riisia-ja-kauraa-kotimainen-koiranpennun-kuivaruoka"
+      },
+      {
+        "label": "Kärkkäinen",
+        "url": "https://www.karkkainen.com/verkkokauppa/hau-hau-champion-pennuille-ja-emoille-kana-riisi-kaura-12-kg-koiran-kuivaruoka"
+      }
+    ],
+    "wheatFree": true,
+    "grainFree": false,
+    "note": "Valmistajan mukaan siipikarjan joukossa voi olla myös kalkkunaa.",
+    "matches": [
+      {
+        "code": "HHC_PUPPY_DRY",
+        "name": "Hau-Hau Champion Pentu & Emo",
+        "brand": "Hau-Hau Champion",
+        "form": "Kuiva"
+      },
+      {
+        "code": "HHC_PUPPY",
+        "name": "Hau-Hau Champion Pentu & Emo",
+        "brand": "Hau-Hau Champion",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "HHC_PUPPY_DRY",
+    "checked": "2026-12-01",
+    "kcalPer100g": 412
+  },
+  {
+    "name": "Werraton Emo ja pentu",
+    "manufacturer": "Werraton",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Tiineet ja imettävät emot sekä pennut kiinteän ruoan aloituksesta. Valmistajan mukaan ruoka soveltuu koko kasvukaudeksi alle 25 kg:n aikuispainoon.",
+    "composition": "Siipikarjasta saatavien proteiinin ja rasvan lisäksi reseptissä on kananmunaa, krilliä, perunaa, melassileikettä ja pellavaa. Mukana on myös hiivaa, marjajauhetta, kivennäisiä, vitamiineja ja piimaata.",
+    "proteins": [
+      "Siipikarja",
+      "Kananmuna",
+      "Krilli"
+    ],
+    "analysis": {
+      "protein": 32,
+      "fat": 20,
+      "fibre": 2,
+      "ash": 8,
+      "calcium": 1.5,
+      "phosphorus": 1
+    },
+    "packs": [
+      "4 kg",
+      "9 kg"
+    ],
+    "sources": [
+      {
+        "label": "Rovio Pet Foods",
+        "url": "https://roviopetfoods.fi/tuote/werraton-emo-ja-pentu-koiralle/"
+      },
+      {
+        "label": "Peten Koiratarvike",
+        "url": "https://www.petenkoiratarvike.com/tuote/werraton-emo-ja-pentu-P155927"
+      }
+    ],
+    "wheatFree": true,
+    "grainFree": true,
+    "matches": [
+      {
+        "code": "WER-EP",
+        "name": "Emo & Pentu",
+        "brand": "Werraton",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "WER-EP",
+    "checked": "2026-12-01",
+    "kcalPer100g": 412
+  },
+  {
+    "name": "Brit Care Dog Hypoallergenic Puppy Lamb & Rice",
+    "manufacturer": "Brit",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Kaikkien rotujen pennut 4 viikon iästä 12 kuukauden ikään.",
+    "composition": "Kuivattua lammasta on 46 % ja riisiä 30 %. Rasvoina käytetään kananrasvaa ja lohiöljyä. Muut ainekset sisältävät hiivaa, omenaa, hernettä, aromia, prebiootteja, glukosamiinia, kondroitiinia, yrttejä, tyrniä ja inaktivoitua maitohappobakteeria.",
+    "proteins": [
+      "Lammas"
+    ],
+    "analysis": {
+      "protein": 32,
+      "fat": 18,
+      "fibre": 1.5,
+      "ash": 7.7,
+      "moisture": 10,
+      "calcium": 1.4,
+      "phosphorus": 1.1
+    },
+    "packs": [
+      "1 kg",
+      "3 kg",
+      "12 kg"
+    ],
+    "sources": [
+      {
+        "label": "Brit – Puppy Lamb & Rice, tuoteseloste",
+        "url": "https://brit-petfood.es/producto/brit-care-dog-hipoalergenico-puppy/"
+      },
+      {
+        "label": "Peten Koiratarvike",
+        "url": "https://www.petenkoiratarvike.com/tuote/brit-care-dog-puppy-hypoallergenic-P201829?pid=201829"
+      },
+      {
+        "label": "Foderboden",
+        "url": "https://foderboden.se/sv/products/brit-care-dog-hypoallergenic-puppy"
+      }
+    ],
+    "wheatFree": true,
+    "grainFree": false,
+    "note": "Ilmoitettu eläinproteiini on lammas. Reseptissä on myös kanasta ja lohesta peräisin olevia rasvoja.",
+    "matches": [
+      {
+        "code": "BC_PUPPY_DRY_LAMB",
+        "name": "Brit Care Dog Hypoallergenic Puppy Lamb & Rice",
+        "brand": "Brit",
+        "form": "Kuiva"
+      },
+      {
+        "code": "BC_PUPPY_LAMB",
+        "name": "Brit Care Dog Hypoallergenic Puppy Lamb & Rice",
+        "brand": "Brit",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "BC_PUPPY_DRY_LAMB",
+    "checked": "2026-12-01",
+    "kcalPer100g": 398
+  },
+  {
+    "name": "Royal Canin Mini Puppy",
+    "manufacturer": "Royal Canin",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pienikokoisten rotujen pennut 2–10 kuukauden iässä. Valmistajan tuotekuvauksessa aikuispaino on 4–10 kg.",
+    "composition": "Eläinproteiinit tulevat siipikarjasta, naudasta, siasta ja eläinproteiinien hydrolysaatista. Viljoina on riisiä, maissia ja vehnää. Lisäksi eläinrasvaa, soija-, kala- ja leväöljyä, juurikasta, hiivaa, prebiootteja, kivennäisiä, jukkaa ja samettikukkaa.",
+    "proteins": [
+      "Siipikarja",
+      "Nauta",
+      "Sika"
+    ],
+    "analysis": {
+      "protein": 31,
+      "fat": 20,
+      "ash": 7.8,
+      "fibre": 1.5
+    },
+    "packs": [
+      "800 g",
+      "2 kg",
+      "8 kg"
+    ],
+    "sources": [
+      {
+        "label": "Royal Canin",
+        "url": "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---mini-3000"
+      },
+      {
+        "label": "zooplus",
+        "url": "https://www.zooplus.fi/shop/koirat/kuivaruoka/royal_canin_size/mini/1336550"
+      }
+    ],
+    "wheatFree": false,
+    "grainFree": false,
+    "glutenFree": false,
+    "note": "Valmistaja ilmoittaa kalaöljyn sekä hydrolysoidun eläinproteiinin, jonka eläinlajeja ei yksilöidä.",
+    "matches": [
+      {
+        "code": "RC_MINI_PUPPY_DRY",
+        "name": "Royal Canin Mini Puppy",
+        "brand": "Royal Canin",
+        "form": "Kuiva"
+      },
+      {
+        "code": "RC_MINI_PUPPY",
+        "name": "Royal Canin Mini Puppy",
+        "brand": "Royal Canin",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "RC_MINI_PUPPY_DRY",
+    "checked": "2026-12-01",
+    "kcalPer100g": 407.2
+  },
+  {
+    "name": "Royal Canin Mini Puppy paloja kastikkeessa",
+    "manufacturer": "Royal Canin",
+    "foodType": "Märkä",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pienikokoisten rotujen pennut 2–10 kuukauden iässä, aikuispaino enintään 10 kg.",
+    "composition": "Valmistaja kuvaa raaka-aineet ryhminä. Ruoassa on lihaa ja eläinperäisiä tuotteita, rasvoja, öljyjä, viljaa, kasviperäisiä tuotteita, kivennäisiä ja hiivoja.",
+    "proteins": [],
+    "analysis": {
+      "protein": 8,
+      "fat": 6,
+      "ash": 1.9,
+      "fibre": 1,
+      "moisture": 79.2
+    },
+    "packs": [
+      "85 g",
+      "12 × 85 g"
+    ],
+    "sources": [
+      {
+        "label": "Royal Canin",
+        "url": "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---mini---chunks-in-gravy-1099"
+      },
+      {
+        "label": "zooplus",
+        "url": "https://www.zooplus.fi/shop/koirat/purkkiruoka/royal_canin/mini/696685"
+      }
+    ],
+    "grainFree": false,
+    "note": "Eläin- ja viljalajeja ei yksilöidä valmistajan ainesosaluettelossa.",
+    "matches": [
+      {
+        "code": "RC_MINI_PUPPY_WET",
+        "name": "Royal Canin Mini Puppy (märkäruoka)",
+        "brand": "Royal Canin",
+        "form": "Märkä"
+      }
+    ],
+    "code": "RC_MINI_PUPPY_WET",
+    "checked": "2026-12-01"
+  },
+  {
+    "name": "Royal Canin Maxi Puppy",
+    "manufacturer": "Royal Canin",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Suurikokoisten rotujen pennut 2–15 kuukauden iässä, aikuispaino 26–44 kg.",
+    "composition": "Siipikarjan, naudan ja sian proteiinien lisäksi ruoka sisältää eläinproteiinien hydrolysaattia. Viljoina on riisiä, maissia ja vehnää. Lisäksi eläinrasvaa, kasvikuituja, psylliumia, hiivaa, prebiootteja, kivennäisiä, kala-, soija- ja leväöljyä, kasviuutteita, glukosamiinia ja rustohydrolysaattia.",
+    "proteins": [
+      "Siipikarja",
+      "Nauta",
+      "Sika"
+    ],
+    "analysis": {
+      "protein": 30,
+      "fat": 16,
+      "ash": 7.9,
+      "fibre": 2.8
+    },
+    "packs": [
+      "1 kg",
+      "3 kg",
+      "4 kg",
+      "12 kg",
+      "15 kg"
+    ],
+    "sources": [
+      {
+        "label": "Royal Canin",
+        "url": "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---maxi-3006"
+      },
+      {
+        "label": "zooplus",
+        "url": "https://www.zooplus.fi/shop/koirat/kuivaruoka/royal_canin_size/maxi/140794"
+      }
+    ],
+    "wheatFree": false,
+    "grainFree": false,
+    "glutenFree": false,
+    "note": "Valmistaja ilmoittaa kalaöljyn sekä hydrolysoidun eläinproteiinin, jonka eläinlajeja ei yksilöidä.",
+    "matches": [
+      {
+        "code": "RC-MAXI",
+        "name": "Maxi Puppy",
+        "brand": "Royal Canin",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "RC-MAXI",
+    "checked": "2026-12-01",
+    "kcalPer100g": 377.9
+  },
+  {
+    "name": "Acana Puppy & Junior",
+    "manufacturer": "Acana",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pennuille, joiden arvioitu aikuispaino on 9–25 kg.",
+    "composition": "Kana on mukana sekä tuoreena että kuivattuna (kumpaakin 18 %). Muita eläinperäisiä aineksia ovat kanan sisäelimet, kalkkuna, kananmuna, silli ja muu kala. Kasvipohjan muodostavat muun muassa linssit, herneet ja kikherneet.",
+    "proteins": [
+      "Kana",
+      "Kalkkuna",
+      "Kananmuna",
+      "Kala",
+      "Silli"
+    ],
+    "analysis": {
+      "protein": 33,
+      "fat": 20,
+      "fibre": 5,
+      "ash": 7,
+      "moisture": 12,
+      "calcium": 1.5,
+      "phosphorus": 1.1
+    },
+    "packs": [
+      "2 kg",
+      "6 kg",
+      "11,4 kg",
+      "17 kg"
+    ],
+    "sources": [
+      {
+        "label": "Acana – valmistajan EU-tuotetiedot",
+        "url": "https://emea.acana.com/en/dogs/dog-food/eu-aca-puppy-junior.html"
+      },
+      {
+        "label": "Musti ja Mirri – tuotetiedot Suomessa",
+        "url": "https://www.mustijamirri.fi/acana-dog-puppy-junior"
+      },
+      {
+        "label": "RuokaKoiralle – Puppy Recipe",
+        "url": "https://ruokakoiralle.fi/products/acana-puppy-recipe-koiralle"
+      }
+    ],
+    "note": "Valmistajan ja kaupan tiedot eroavat yhden kalalajin kohdalla. Varmista tarkka kalalaji pakkauksesta.",
+    "wheatFree": true,
+    "grainFree": true,
+    "matches": [
+      {
+        "code": "ACANA_PUPPY_DRY",
+        "name": "Acana Puppy & Junior",
+        "brand": "Acana",
+        "form": "Kuiva"
+      },
+      {
+        "code": "ACANA_PUPPY",
+        "name": "Acana Puppy & Junior",
+        "brand": "Acana",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "ACANA_PUPPY_DRY",
+    "checked": "2026-12-01",
+    "kcalPer100g": 366,
+    "glutenFree": true
+  },
+  {
+    "name": "ESSENTIAL the BEGINNING Small Breed",
+    "manufacturer": "Essential",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pennuille, joiden arvioitu aikuispaino on enintään 15 kg.",
+    "composition": "Tuoretta kanaa ja ankkaa on yhteensä 34 %. Kuivattuna samojen lajien osuus on 30 %. Lohi ja taimen muodostavat yhdessä 7 % ja kananmuna 7 %. Mukana on kananrasvaa ja -kastiketta, bataattia, perunaa, herneitä, pellavaa, kasviksia, hedelmiä, marjoja, levää, yrttejä, prebiootteja, kivennäisiä ja vitamiineja.",
+    "proteins": [
+      "Kana",
+      "Ankka",
+      "Lohi",
+      "Taimen",
+      "Kananmuna"
+    ],
+    "analysis": {
+      "protein": 35,
+      "fat": 21,
+      "ash": 8,
+      "moisture": 8.5,
+      "calcium": 1.6,
+      "phosphorus": 1.3
+    },
+    "packs": [
+      "2,5 kg",
+      "10 kg"
+    ],
+    "sources": [
+      {
+        "label": "Essential Foods – valmistajan tuotetiedot",
+        "url": "https://essentialfoods.dk/products/the-beginning-small-breed-2-5kg-uk"
+      },
+      {
+        "label": "Peten Koiratarvike – Small Breed",
+        "url": "https://www.petenkoiratarvike.com/tuote/essential-the-beginning-small-breed-P214093?pid=214106"
+      }
+    ],
+    "note": "Raakakuidun arvo eroaa valmistajan ja jälleenmyyjän tiedoissa. Tarkista arvo omasta pakkauksesta.",
+    "wheatFree": true,
+    "grainFree": true,
+    "matches": [
+      {
+        "code": "ESS_BEGIN_SMALL",
+        "name": "ESSENTIAL the BEGINNING",
+        "brand": "Essential",
+        "form": "Kuiva"
+      },
+      {
+        "code": "ESSENTIAL_BEGIN",
+        "name": "ESSENTIAL The Beginning",
+        "brand": "Essential",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "ESS_BEGIN_SMALL",
+    "checked": "2026-12-01"
+  },
+  {
+    "name": "ESSENTIAL the BEGINNING Large Breed",
+    "manufacturer": "Essential",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pennuille, joiden arvioitu aikuispaino on yli 15 kg.",
+    "composition": "Tuoretta kanaa ja ankkaa on yhteensä 30 %. Kuivattuna samojen lajien osuus on 28 %. Lohi ja taimen muodostavat yhdessä 7 % ja kananmuna 7 %. Mukana on kananrasvaa ja -kastiketta, bataattia, perunaa, herneitä, pellavaa, kasviksia, hedelmiä, marjoja, levää, yrttejä, prebiootteja, kivennäisiä ja vitamiineja.",
+    "proteins": [
+      "Kana",
+      "Ankka",
+      "Lohi",
+      "Taimen",
+      "Kananmuna"
+    ],
+    "analysis": {
+      "fat": 14,
+      "moisture": 8.5,
+      "calcium": 1.4
+    },
+    "packs": [
+      "2,5 kg",
+      "10 kg"
+    ],
+    "sources": [
+      {
+        "label": "Essential Foods – valmistajan tuotetiedot",
+        "url": "https://essentialfoods.dk/products/the-beginning-large-breed-10kg-uk"
+      },
+      {
+        "label": "Peten Koiratarvike – Large Breed",
+        "url": "https://www.petenkoiratarvike.com/tuote/essential-the-beginning-large-breed-10-kg-P214094?pid=214094"
+      },
+      {
+        "label": "Essential Foods",
+        "url": "https://essentialfoods.com/products/the-beginning-large-breed-10kg-uk"
+      },
+      {
+        "label": "Essential Suomi",
+        "url": "https://www.essential.fi/product/371/the-beginning-large-breed-pennuille-125-kg-essential"
+      }
+    ],
+    "note": "Proteiinin, kuidun, tuhkan ja fosforin pitoisuudet vaihtelevat lähteissä. Tarkista nämä arvot omasta pakkauksestasi.",
+    "wheatFree": true,
+    "grainFree": true,
+    "matches": [
+      {
+        "code": "ESS_BEGIN_LARGE",
+        "name": "ESSENTIAL the BEGINNING Large Breed",
+        "brand": "Essential",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "ESS_BEGIN_LARGE",
+    "checked": "2026-12-01"
+  },
+  {
+    "name": "Dagsmark HÄME kala–kaura",
+    "manufacturer": "Dagsmark",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Aikuisten koirien ylläpitoruokintaan.",
+    "composition": "Kalajauhoa on 30 %. Kauraa on kahdessa muodossa, kaurana 28 % ja kaurajauhona 6 %. Mukana on myös perunaa, rypsi- ja camelinaöljyä sekä kuivattua omenaa.",
+    "proteins": [
+      "Kala"
+    ],
+    "analysis": {
+      "protein": 26,
+      "fat": 13,
+      "fibre": 2.6,
+      "ash": 6.7,
+      "calcium": 1.3,
+      "phosphorus": 1.0
+    },
+    "packs": [
+      "2 kg",
+      "10 kg"
+    ],
+    "sources": [
+      {
+        "label": "Dagsmark – valmistajan nykyinen kala-kauraresepti",
+        "url": "https://dagsmarkpetfood.fi/products/dagsmark-hame-vehnaton-kala-kaura-koiran-kuivaruoka"
+      },
+      {
+        "label": "VetaPet – kala-kaura",
+        "url": "https://vetapet.fi/products/dagsmark-hame-kala-kaura-koiralle"
+      }
+    ],
+    "wheatFree": true,
+    "grainFree": false,
+    "note": "Tiedot koskevat nykyistä kala-kaurareseptiä.",
+    "matches": [
+      {
+        "code": "DAG-HAME",
+        "name": "HÄME",
+        "brand": "Dagsmark",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "DAG-HAME",
+    "checked": "2026-12-01",
+    "kcalPer100g": 363
+  },
+  {
+    "name": "Dagsmark LAPPI kana–peruna",
+    "manufacturer": "Dagsmark",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Aikuisten koirien ylläpitoruokintaan.",
+    "composition": "32 % reseptistä on siipikarjaa. Mukana on kanaa (28 %) ja hydrolysoitua siipikarjaproteiinia. Perunaa on 28 %. Muita aineksia ovat keltaherne, siipikarjanrasva, omena ja camelinaöljy.",
+    "proteins": [
+      "Kana",
+      "Siipikarja"
+    ],
+    "analysis": {
+      "protein": 29,
+      "fat": 13,
+      "fibre": 3.5,
+      "ash": 7,
+      "calcium": 1.6,
+      "phosphorus": 1.0
+    },
+    "packs": [
+      "2 kg",
+      "5 kg",
+      "10 kg"
+    ],
+    "sources": [
+      {
+        "label": "Dagsmark – valmistajan tuotetiedot",
+        "url": "https://dagsmarkpetfood.fi/products/dagsmark-lappi-viljaton-kana-peruna-koiran-kuivaruoka"
+      },
+      {
+        "label": "Kärkkäinen – 10 kg",
+        "url": "https://www.karkkainen.com/verkkokauppa/dagsmark-lappi-10-kg-koiran-taysravinto"
+      }
+    ],
+    "wheatFree": true,
+    "grainFree": true,
+    "matches": [
+      {
+        "code": "DAG-LAPPI",
+        "name": "LAPPI",
+        "brand": "Dagsmark",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "DAG-LAPPI",
+    "checked": "2026-12-01",
+    "kcalPer100g": 368
+  },
+  {
+    "name": "Josera Medi/Maxi Junior Kids",
+    "manufacturer": "Josera",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Keskikokoisten ja suurten rotujen pennuille kuudennesta elinviikosta alkaen.",
+    "composition": "Kuivattua siipikarjaproteiinia on 27,5 % ja riisiä 25 %. Resepti sisältää kanaa, täysjyvämaissia, juurikaskuitua ja hydrolysoitua siipikarjaproteiinia. Mukana on myös lohiöljyä ja vihersimpukasta saatavaa proteiinia.",
+    "proteins": [
+      "Kana",
+      "Siipikarja",
+      "Vihersimpukka"
+    ],
+    "analysis": {
+      "protein": 25,
+      "fat": 12,
+      "fibre": 2.3,
+      "ash": 6.7,
+      "calcium": 1.3,
+      "phosphorus": 1.0
+    },
+    "packs": [
+      "12,5 kg"
+    ],
+    "sources": [
+      {
+        "label": "Josera – Medi/Maxi Junior Kids, tuoteseloste (PDF)",
+        "url": "https://www.josera.de/media/datatransfer/import/product/images/DE_MediMaxi_Junior_Kids_14042025.pdf"
+      },
+      {
+        "label": "Zooplus – Medi/Maxi Junior Kids",
+        "url": "https://www.zooplus.fi/shop/koirat/kuivaruoka/josera/junior/2413770?activeVariant=2413770.4"
+      }
+    ],
+    "grainFree": false,
+    "glutenFree": true,
+    "wheatFree": true,
+    "matches": [
+      {
+        "code": "JOS-KIDS",
+        "name": "Kids",
+        "brand": "Josera",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "JOS-KIDS",
+    "checked": "2026-12-01"
+  },
+  {
+    "name": "Kaisa Puppy",
+    "manufacturer": "Kaisa",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Kasvaville koiranpennuille.",
+    "composition": "VOM Suomi ilmoittaa aineosien osuudet kuivapainosta. Kananlihan osuus on 67 %, munan 11 %, valkoisen kalan 10 % ja vehnän 7 %. Ruokaan on lisätty kivennäisaineita ja vitamiineja.",
+    "proteins": [
+      "Kana",
+      "Kala",
+      "Kananmuna"
+    ],
+    "analysis": {
+      "protein": 25,
+      "fat": 14,
+      "fibre": 3,
+      "ash": 7,
+      "moisture": 7,
+      "calcium": 1.2,
+      "phosphorus": 0.8
+    },
+    "packs": [
+      "6 kg"
+    ],
+    "sources": [
+      {
+        "label": "VOM Suomi – Kaisa Puppy 6 kg",
+        "url": "https://www.vomsuomi.fi/product/444/kaisa-puppy-penturuoka-6kg-pe-0327"
+      }
+    ],
+    "wheatFree": false,
+    "grainFree": false,
+    "glutenFree": false,
+    "matches": [
+      {
+        "code": "KAI-PUPPY",
+        "name": "Puppy",
+        "brand": "Kaisa",
+        "form": "Kuiva"
+      }
+    ],
+    "code": "KAI-PUPPY",
+    "checked": "2026-12-01",
+    "kcalPer100g": 410
+  },
+  {
+    "name": "MUSH Vaisto Puppy Jäänsininen – nauta, poro ja lohi",
+    "manufacturer": "MUSH",
+    "foodType": "Raaka",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Kasvaville pennuille. Vanhempi Vaisto-resepti.",
+    "composition": "Nautaa 35 % (lihaa, sydäntä, mahaa, maksaa ja rustoa), poroa 35 % (lihaa, luuta, keuhkoa ja rustoa) ja ruodollista lohta 22 %. Loput 8 % ovat parsakaalia, lehtisalaattia, omenaa, porkkanaa sekä auringonkukka- ja camelinaöljyä.",
+    "proteins": [
+      "Nauta",
+      "Poro",
+      "Lohi"
+    ],
+    "analysis": {
+      "protein": 16.2,
+      "fat": 14.2,
+      "fibre": 1.2,
+      "ash": 4.4,
+      "moisture": 63.5,
+      "calcium": 1.2,
+      "phosphorus": 0.7
+    },
+    "packs": [
+      "800 g",
+      "3 kg"
+    ],
+    "sources": [
+      {
+        "label": "Levin Lemmikkitarvike – Vaisto 800 g",
+        "url": "https://levinlemmikkitarvike.fi/p37146/mush-vaisto-puppy-j%C3%A4%C3%A4nsininen-nauta-poro-lohi-800-g"
+      },
+      {
+        "label": "Karvakuono – Vaisto 3 kg",
+        "url": "https://karvakuono.net/tuote/mush-vaisto-puppy-jaansininen-3kg/"
+      }
+    ],
+    "note": "Vanha Vaisto-resepti. Everyday Iceblue on erillinen resepti, jonka nauta-, poro- ja lohiosuudet sekä ravintoarvot poikkeavat tästä.",
+    "matches": [
+      {
+        "code": "MUSH_PUPPY_RAW_T1",
+        "name": "MUSH Vaisto Puppy (nauta-poro-lohi)",
+        "brand": "MUSH",
+        "form": "Raaka"
+      },
+      {
+        "code": "MUSH_PUPPY_T1",
+        "name": "MUSH Vaisto Puppy (nauta-poro-lohi)",
+        "brand": "MUSH",
+        "form": "Raaka"
+      },
+      {
+        "code": "MUSH_PUPPY_IB",
+        "name": "MUSH Vaisto Puppy Ice Blue",
+        "brand": "MUSH",
+        "form": "Raaka"
+      }
+    ],
+    "code": "MUSH_PUPPY_RAW_T1",
+    "checked": "2026-12-01",
+    "kcalPer100g": 199
+  },
+  {
+    "name": "MUSH Everyday Iceblue – nauta, poro ja lohi",
+    "manufacturer": "MUSH",
+    "foodType": "Raaka",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Kasvaville pennuille",
+    "composition": "Nautaa 52 % (liha, maha, maksa, sydän, munuainen ja rusto), poroa 20 % (liha, luut, keuhkot, maha, maksa ja rusto) ja ruodollista lohta 20 %. Kasviperäisinä aineksina jäävuorisalaattia, parsakaalia, porkkanaa, omenakuitua ja kylmäpuristettua auringonkukkaöljyä.",
+    "proteins": [
+      "Nauta",
+      "Poro",
+      "Lohi"
+    ],
+    "analysis": {
+      "protein": 14.8,
+      "fat": 14.5,
+      "fibre": 0.6,
+      "ash": 2.9,
+      "moisture": 66.3,
+      "calcium": 0.8,
+      "phosphorus": 0.5
+    },
+    "packs": [
+      "800 g",
+      "3 kg"
+    ],
+    "sources": [
+      {
+        "label": "MUSH – Everyday Iceblue",
+        "url": "https://www.mushbarf.com/product/everyday-iceblue/"
+      },
+      {
+        "label": "Dogsport – Everyday Puppy Iceblue",
+        "url": "https://www.dogsport.fi/koiran-ruoat/mush-everyday-puppy-iceblue-nauta-poro-lohi/p/6455/"
+      },
+      {
+        "label": "Peten Koiratarvike – Everyday Iceblue",
+        "url": "https://www.petenkoiratarvike.com/tuote/mush-everyday-iceblue-pennun-raakaruoka-nauta-poro-lohi-P218741"
+      }
+    ],
+    "matches": [],
+    "code": "MUSH_EVERYDAY_ICEBLUE",
+    "checked": "2026-12-01",
+    "kcalPer100g": 193
+  },
+  {
+    "name": "SMAAK raaka täysravinto – nauta, kalkkuna ja kana",
+    "manufacturer": "SMAAK",
+    "foodType": "Raaka",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pennuille ja aktiivisille aikuisille koirille",
+    "composition": "Eläinperäiset ainekset ovat naudanliha, kalkkunan luut ja broilerinmaksa. Lisäksi jäävuorisalaattia, kurkkua, panimohiivaa, rouhittua pellavansiementä, kylmäpuristettua kasviöljyä, merilevää, puolukkaa, vitamiineja, kivennäisaineita ja glukosamiinia.",
+    "proteins": [
+      "Nauta",
+      "Kalkkuna",
+      "Kana"
+    ],
+    "analysis": {
+      "protein": 15.8,
+      "fat": 15.4,
+      "fibre": 1.7,
+      "ash": 3.3,
+      "moisture": 62.8,
+      "calcium": 1.1,
+      "phosphorus": 0.69
+    },
+    "packs": [
+      "1 kg"
+    ],
+    "wheatFree": true,
+    "grainFree": true,
+    "glutenFree": true,
+    "sources": [
+      {
+        "label": "Musti ja Mirri – SMAAK, tuotenumero 201339",
+        "url": "https://www.mustijamirri.fi/smaak-raaka-taysravinto-nauta-kalkkuna-kana-1kg"
+      },
+      {
+        "label": "Peten Koiratarvike – sama pakkaus",
+        "url": "https://www.petenkoiratarvike.com/tuote/smaak-raaka-taysravinto-nauta-kalkkuna-kana-1kg-P201339?pid=201339"
+      }
+    ],
+    "matches": [
+      {
+        "code": "SMAAK_PUPPY_RAW",
+        "name": "SMAAK Raaka täysravinto (nauta-kalkkuna-kana)",
+        "brand": "SMAAK",
+        "form": "Raaka"
+      }
+    ],
+    "code": "SMAAK_PUPPY_RAW",
+    "checked": "2026-12-01",
+    "kcalPer100g": 202
+  },
+  {
+    "name": "VOM Puppy",
+    "manufacturer": "VOM",
+    "foodType": "Raaka",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pennuille kasvun ajaksi",
+    "composition": "Kanasta mukana lihaa, nahkaa ja luuta. Muut eläinperäiset ainekset ovat naudan maha ja maksa, lohi sekä kananmuna. Ruokaan on lisätty vitamiineja ja kivennäisaineita.",
+    "proteins": [
+      "Kana",
+      "Nauta",
+      "Lohi",
+      "Kananmuna"
+    ],
+    "analysis": {
+      "protein": 16,
+      "fat": 16,
+      "fibre": 0,
+      "ash": 4,
+      "moisture": 64,
+      "calcium": 0.8,
+      "phosphorus": 0.6
+    },
+    "packs": [
+      "500 g",
+      "560 g",
+      "2,5 kg",
+      "6 kg",
+      "9 kg"
+    ],
+    "sources": [
+      {
+        "label": "VOM og Hundemat – Puppy",
+        "url": "https://vomoghundemat.fi/tuotteet/vom-puppy/"
+      },
+      {
+        "label": "Nordic Pet Shop – VOM Puppy 500 g",
+        "url": "https://nordicpetshop.com/products/vom-puppy-raakaruoka-500-g-koiranpennuille"
+      }
+    ],
+    "matches": [
+      {
+        "code": "VOM-PUPPY",
+        "name": "VOM Puppy",
+        "brand": "VOM",
+        "form": "Raaka"
+      },
+      {
+        "code": "VOM_PUPPY",
+        "name": "VOM Puppy",
+        "brand": "VOM",
+        "form": "Raaka"
+      }
+    ],
+    "code": "VOM-PUPPY",
+    "checked": "2026-12-01",
+    "kcalPer100g": 208
+  },
+  {
+    "name": "DIBO Pennun nauta-kana-kasvispullat (aiemmin Oscar)",
+    "manufacturer": "Oscar",
+    "foodType": "Raaka",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pienten ja keskikokoisten rotujen pennuille 6 kuukauden ikään asti. Valmistajan mukaan myös tiineille ja imettäville nartuille.",
+    "composition": "Suomalaista nautaa 74 % (mukana maksaa) ja kanaa jauhettuine luineen 13 %. Kasviksia 5 %. Lisäksi kananmunaa, pellavansiemenöljyä, kivennäisaineita, kasvikuitua, merilevää ja vitamiineja.",
+    "proteins": [
+      "Nauta",
+      "Kana",
+      "Kananmuna"
+    ],
+    "analysis": {
+      "protein": 20,
+      "fat": 19,
+      "fibre": 2,
+      "ash": 2.5,
+      "moisture": 56,
+      "calcium": 1.1,
+      "phosphorus": 0.7
+    },
+    "packs": [
+      "1 kg"
+    ],
+    "grainFree": true,
+    "sources": [
+      {
+        "label": "DIBO / The Nutriment Company Finland – pennun pullat",
+        "url": "https://elainruoka.com/products/dibo-pennun-nauta-kana-kasvispullat-1kg"
+      },
+      {
+        "label": "S-kaupat – EAN 6410180004943",
+        "url": "https://www.s-kaupat.fi/tuote/dibo-pennun-nauta-kana-kasvispullat-1kg/6410180004943"
+      }
+    ],
+    "note": "Valmistajan mukaan aiempi Oscar-tuote myydään nyt DIBO-nimellä.",
+    "matches": [
+      {
+        "code": "OSCAR_PUPPY",
+        "name": "Oscar Pennun nauta-kana-kasvispullat",
+        "brand": "Oscar",
+        "form": "Raaka"
+      }
+    ],
+    "code": "OSCAR_PUPPY",
+    "checked": "2026-12-01",
+    "kcalPer100g": 251
+  },
+  {
+    "name": "Nutriment by RAUH! Puppy – nauta-kana-kasvispullat",
+    "manufacturer": "Nutriment by RAUH!",
+    "foodType": "Raaka",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pienten ja keskikokoisten rotujen pennuille noin 6 kuukauden ikään asti",
+    "composition": "Naudanlihaa ja naudan keuhkoa, munuaista ja maksaa yhteensä 68 %. Kananlihaa ja jauhettua luuta 20 %, kasvissosetta 5 % ja kananmunaa 3 %. Muut aineet ovat kasvikuitu, pellavansiemenöljy, merilevä sekä lisätyt vitamiinit ja kivennäisaineet.",
+    "proteins": [
+      "Nauta",
+      "Kana",
+      "Kananmuna"
+    ],
+    "analysis": {
+      "protein": 20,
+      "fat": 18,
+      "fibre": 2,
+      "ash": 2.5,
+      "moisture": 57.5,
+      "calcium": 0.8,
+      "phosphorus": 0.2
+    },
+    "packs": [
+      "1 kg",
+      "7,2 kg"
+    ],
+    "grainFree": true,
+    "sources": [
+      {
+        "label": "Nutriment – Beef-Chicken-Vegetables",
+        "url": "https://nutriment.fi/pakasteet/beef-chicken-vegetables"
+      },
+      {
+        "label": "Voimaeläin – Nutriment pennun nauta-kana-kasvis",
+        "url": "https://www.voimaelain.fi/koirat/pentu-nauta-kana-kasvis-taysravinto-pakaste-nutriment/p/048140/"
+      }
+    ],
+    "matches": [],
+    "code": "NUTRIMENT_BEEF_CHICKEN_VEGETABLES",
+    "checked": "2026-12-01"
+  },
+  {
+    "name": "DIBO Nautajauheliha",
+    "manufacturer": "DIBO",
+    "foodType": "Raaka",
+    "nutritionType": "Täydennysravinto",
+    "lifeStage": "Koirille muun ruoan lisänä. Valmistaja ei ilmoita erillistä ikärajaa.",
+    "composition": "Tuote sisältää yksinomaan suomalaista nautaa (100 %).",
+    "proteins": [
+      "Nauta"
+    ],
+    "analysis": {
+      "protein": 19.5,
+      "fat": 17,
+      "fibre": 0,
+      "ash": 1,
+      "moisture": 62.5
+    },
+    "packs": [
+      "500 g"
+    ],
+    "grainFree": true,
+    "sources": [
+      {
+        "label": "DIBO / The Nutriment Company Finland – Nautajauheliha",
+        "url": "https://elainruoka.com/products/dibo-nautajauheliha-500g"
+      },
+      {
+        "label": "Minimani – DIBO Nautajauheliha 500 g",
+        "url": "https://www.minimani.fi/oscar-dibo-nautajauheliha-pakaste-500-g.html"
+      },
+      {
+        "label": "K-Ruoka – EAN 6410180005247",
+        "url": "https://www.k-ruoka.fi/kauppa/tuote/dibo-nautajauheliha-koiralle-500g-pa-6410180005247"
+      }
+    ],
+    "note": "Raakapakaste, joka on tarkoitettu muun ruokavalion täydennykseksi.",
+    "matches": [],
+    "code": "DIBO_NAUTAJAUHELIHA_500G",
+    "checked": "2026-12-01",
+    "kcalPer100g": 212
+  },
+  {
+    "name": "PentuNEU 500 g",
+    "manufacturer": "NEUfrau Oy",
+    "foodType": "Kypsäpakaste",
+    "nutritionType": "Täydennysravinto",
+    "lifeStage": "Pennuille ja aikuisille koirille muun ruokavalion osana",
+    "composition": "Pakkauksissa mainitaan sianliha ja sian elimet, naudan maha ja jänne, silakka, riisi, ohra, porkkana, herne, piimä ja kananmuna. Osassa pakkauksista mainitaan myös perunatärkkelys ja pinaatti.",
+    "proteins": [
+      "Sika",
+      "Nauta",
+      "Silakka",
+      "Kananmuna",
+      "Maito"
+    ],
+    "analysis": {},
+    "packs": [
+      "500 g"
+    ],
+    "grainFree": false,
+    "glutenFree": false,
+    "sources": [
+      {
+        "label": "NEUfrau – valmistajan tuotekortti, s. 7",
+        "url": "https://www.neufrau.eu/index_htm_files/Tuotekortit_kaikki.pdf#page=7"
+      },
+      {
+        "label": "Dogstop – Pentu-NEU 500 g",
+        "url": "https://www.dogstop.fi/product/neu-pentu-neu-500g/"
+      },
+      {
+        "label": "IlonTassut – PentuNEU 500 g",
+        "url": "https://ilontassut.fi/tuote/neu-pentuneu-500g/"
+      }
+    ],
+    "note": "Valmistajan tuotekortissa samalla viivakoodilla (6430032470542) on kaksi pakkausversiota. Niiden koostumuksessa ja ravintoarvoissa on eroja. Tarkista kalsium, fosfori ja muut pitoisuudet omasta pakkauksestasi.",
+    "matches": [],
+    "code": "NEU_PENTUNEU_500G",
+    "checked": "2026-12-01"
+  }
+]

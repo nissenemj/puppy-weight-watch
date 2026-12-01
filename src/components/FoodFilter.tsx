@@ -18,6 +18,7 @@ export interface FoodFilters {
   glutenFree: boolean
   proteinSource: string
   countryOrigin: string
+  reviewedOnly?: boolean
   hasDetailedInfo: boolean
 }
 
@@ -76,6 +77,7 @@ export function FoodFilter({
     if (filters.proteinSource && filters.proteinSource !== 'all') count++
     if (filters.countryOrigin && filters.countryOrigin !== 'all') count++
     if (filters.hasDetailedInfo) count++
+    if (filters.reviewedOnly) count++
     return count
   }
 
@@ -132,9 +134,9 @@ export function FoodFilter({
           </div>
           
           <div>
-            <Label>Ruokatyyppi</Label>
+            <Label htmlFor="food-type-filter">Ruokatyyppi</Label>
             <Select value={filters.foodType} onValueChange={(value) => updateFilter('foodType', value)}>
-              <SelectTrigger>
+              <SelectTrigger id="food-type-filter">
                 <SelectValue placeholder="Kaikki tyypit" />
               </SelectTrigger>
                <SelectContent>
@@ -142,6 +144,7 @@ export function FoodFilter({
                  <SelectItem value="Kuiva">Kuivaruoka</SelectItem>
                  <SelectItem value="Märkä">Märkäruoka</SelectItem>
                  <SelectItem value="Raaka">Raakaruoka</SelectItem>
+                 <SelectItem value="Kypsäpakaste">Kypsäpakaste</SelectItem>
                </SelectContent>
             </Select>
           </div>
@@ -149,9 +152,9 @@ export function FoodFilter({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           <div>
-            <Label>Ravintotypi</Label>
+            <Label htmlFor="nutrition-type-filter">Ravintotyyppi</Label>
             <Select value={filters.nutritionType} onValueChange={(value) => updateFilter('nutritionType', value)}>
-              <SelectTrigger>
+              <SelectTrigger id="nutrition-type-filter">
                 <SelectValue placeholder="Kaikki ravintotyypit" />
               </SelectTrigger>
                <SelectContent>
@@ -220,6 +223,10 @@ export function FoodFilter({
         </div>
         
         <div className="flex flex-wrap gap-6">
+          <div className="flex items-center space-x-2">
+            <Checkbox id="reviewed-only" checked={Boolean(filters.reviewedOnly)} onCheckedChange={value => updateFilter('reviewedOnly', value === true)} />
+            <Label htmlFor="reviewed-only">Lähteistä tarkistetut</Label>
+          </div>
           <div className="flex items-center space-x-2">
             <Checkbox 
               id="grain-free"

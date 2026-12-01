@@ -22,6 +22,11 @@ const wheatIngredient = /(?:^|[^\p{L}])(?:[\p{L}]*vehnä(?!tön|ttöm)[\p{L}]*|s
 const otherCereal = /(?:^|[^\p{L}])(?:kaura|ohra|riisi|ruis|maissi)[\p{L}]*(?:$|[^\p{L}])/iu;
 
 export function catalogDiet(food: DogFood): Record<CatalogDiet, boolean> {
+  if (food.review) return {
+    wheatFree: food.review.wheatFree === true || food.review.grainFree === true,
+    grainFree: food.review.grainFree === true,
+    glutenFree: food.review.glutenFree === true,
+  };
   const unknown = { wheatFree: false, grainFree: false, glutenFree: false };
   if (ambiguousLegacyProducts.has(food.product_code)) return unknown;
 

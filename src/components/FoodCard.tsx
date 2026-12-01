@@ -18,6 +18,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { DogFood, DogFoodService, FoodNutrition, FoodManufacturer } from '@/services/dogFoodService'
+import { ReviewedFoodDetails } from "./ReviewedFoodDetails";
+import { catalogFoodType } from "@/data/reviewedFoods";
 import { IngredientInfo } from './IngredientInfo'
 import { IngredientEditor } from './admin/IngredientEditor'
 import { AllergenEditor } from './admin/AllergenEditor'
@@ -28,7 +30,7 @@ import { dbToAppTypes, appToDbTypes } from '@/utils/typeUtils'
 import { toast } from 'sonner'
 
 // Component to show linked dosage images
-function LinkedDosageImages({ foodId }: { foodId: string }) {
+function LinkedDosageImages({ foodId, relatedIds }: { foodId: string; relatedIds?: string[] }) {
   const [dosageImages, setDosageImages] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -38,7 +40,7 @@ function LinkedDosageImages({ foodId }: { foodId: string }) {
         const { data } = await supabase
           .from('dosage_images')
           .select('*')
-          .eq('dog_food_id', foodId)
+          .in('dog_food_id', relatedIds ?? [foodId])
           .order('created_at', { ascending: false })
 
         setDosageImages(data || [])
@@ -52,7 +54,7 @@ function LinkedDosageImages({ foodId }: { foodId: string }) {
     if (foodId) {
       fetchLinkedImages()
     }
-  }, [foodId])
+  }, [foodId, relatedIds])
 
   if (loading || dosageImages.length === 0) return null
 
@@ -91,6 +93,7 @@ function LinkedDosageImages({ foodId }: { foodId: string }) {
 }
 
 interface FoodCardProps {
+  storedFood?: DogFood
   food: DogFood
   onSelect?: (food: DogFood) => void
   isSelected?: boolean
@@ -102,7 +105,7 @@ interface FoodCardProps {
   editingFood?: DogFood | null
 }
 
-export function FoodCard({ food, onSelect, isSelected = false, showDetails = false, isAdmin = false, onEdit, onDelete, onUpdate, editingFood }: FoodCardProps) {
+export function FoodCard({ food, storedFood = food, onSelect, isSelected = false, showDetails = false, isAdmin = false, onEdit, onDelete, onUpdate, editingFood }: FoodCardProps) {
   const [showDosageTable, setShowDosageTable] = useState(false)
   const [enhancedEditingFood, setEnhancedEditingFood] = useState<DogFood | null>(null)
   const [savingEnhanced, setSavingEnhanced] = useState(false)
@@ -129,8 +132,8 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
     const proteinPct = food.protein_percentage || food.nutrition?.protein_percentage
     const fatPct = food.fat_percentage || food.nutrition?.fat_percentage
     
-    if (proteinPct) parts.push(`${proteinPct}% proteiini`)
-    if (fatPct) parts.push(`${fatPct}% rasva`)
+    if (proteinPct != null) parts.push(`${proteinPct.toLocaleString("fi-FI")} % proteiinia`)
+    if (fatPct != null) parts.push(`${fatPct.toLocaleString("fi-FI")} % rasvaa`)
     return parts.length > 0 ? parts.join(', ') : null
   }
 
@@ -202,17 +205,17 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
   const safetyWarning = food.nutrition?.special_features?.includes('VAROITUS: Turvallisuusongelmat 2023')
   const recallId = calculatorFood?.id ?? food.product_code
   const recalled = foodRecalls[recallId] || (packageProduct && foodRecalls[packageProduct.url])
-  const warning = calculatorFood ? null : getDosageWarning()
+  const warning = calculatorFood || food.review ? null : getDosageWarning()
   const isEditing = editingFood?.id === food.id
   const isEnhancedEditing = enhancedEditingFood?.id === food.id
 
   const startEnhancedEdit = () => {
     setEnhancedEditingFood({
-      ...food,
-      food_ingredients: food.food_ingredients || [],
-      allergens: food.allergens || [],
-      nutrition: dbToAppTypes.foodNutrition(food.nutrition) as FoodNutrition,
-      manufacturer_info: dbToAppTypes.foodManufacturer(food.manufacturer_info) as FoodManufacturer
+      ...storedFood,
+      food_ingredients: storedFood.food_ingredients || [],
+      allergens: storedFood.allergens || [],
+      nutrition: dbToAppTypes.foodNutrition(storedFood.nutrition) as FoodNutrition,
+      manufacturer_info: dbToAppTypes.foodManufacturer(storedFood.manufacturer_info) as FoodManufacturer
     })
   }
 
@@ -337,10 +340,10 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
               </div>
             ) : (
               <>
-                <CardTitle className="text-lg mb-2">{food.name}</CardTitle>
+                <CardTitle className="text-lg mb-2">{food.review?.name ?? food.name}</CardTitle>
             <div className="flex flex-wrap gap-2 mb-2">
               <Badge variant="outline">{food.manufacturer}</Badge>
-              <Badge variant="secondary">{food.food_type}</Badge>
+              <Badge variant="secondary">{catalogFoodType(food)}</Badge>
               <Badge 
                 variant={food.nutrition_type === 'Täysravinto' ? 'default' : 'outline'}
               >
@@ -353,9 +356,10 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
               ))}
             </div>
             
-            <div className="text-sm text-muted-foreground mb-2">
+            {food.review && <p className="mb-2 text-sm">{food.review.lifeStage}</p>}
+            {(!food.review || calculatorFood) && <div className="text-sm text-muted-foreground mb-2">
               <span className="font-medium">Annostelumenetelmä:</span> {calculatorFood ? "Arvioitu aikuispaino ja ikä" : getDosageMethodLabel(food.dosage_method)}
-            </div>
+            </div>}
 
             {safetyWarning && (
               <Alert variant="destructive" className="mb-3">
@@ -414,7 +418,7 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
               <div className="flex items-center gap-1 text-xs">
                 <div className={`w-2 h-2 rounded-full ${hasDetailedData ? 'bg-green-500' : 'bg-gray-300'}`}></div>
                 <span className="text-muted-foreground">
-                  {hasDetailedData ? 'Yksityiskohtaiset tiedot saatavilla' : 'Perustiedot'}
+                  {food.review ? 'Lähteistä tarkistettu' : hasDetailedData ? 'Yksityiskohtaiset tiedot saatavilla' : 'Perustiedot'}
                 </span>
               </div>
               {hasFeedingGuidelines && (
@@ -426,7 +430,7 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
             </div>
 
             {/* Linked dosage images indicator */}
-            <LinkedDosageImages foodId={food.id} />
+            {!food.id.startsWith("recipe:") && <LinkedDosageImages foodId={food.id} relatedIds={food.catalogRowIds} />}
             </>
             )}
           </div>
@@ -447,7 +451,7 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => onEdit?.(food)}
+                  onClick={() => onEdit?.(storedFood)}
                   title="Muokkaa perustietoja"
                 >
                   <Edit className="h-4 w-4" />
@@ -590,7 +594,7 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
             </div>
           )}
 
-          {showDetails && <IngredientInfo food={food} />}
+          {showDetails && (food.review ? <ReviewedFoodDetails recipe={food.review} /> : <IngredientInfo food={food} />)}
         </CardContent>
       )}
 

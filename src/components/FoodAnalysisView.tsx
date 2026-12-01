@@ -1,3 +1,5 @@
+import { catalogFoodType, reviewFoodCatalog } from "@/data/reviewedFoods";
+import { ReviewedNutrients } from "./ReviewedFoodDetails";
 import { catalogDiet, visibleFreeFrom, visibleNutritionFeatures } from "@/data/catalogDiet";
 import { CatalogDietSummary } from "@/components/CatalogDietSummary";
 import React, { useState, useEffect } from 'react'
@@ -50,7 +52,7 @@ export default function FoodAnalysisView() {
   const fetchFoods = async () => {
     try {
       const data = await DogFoodService.getAllDogFoods()
-      setFoods(data)
+      setFoods(reviewFoodCatalog(data))
     } catch (error) {
       console.error('Error fetching foods:', error)
     } finally {
@@ -64,9 +66,9 @@ export default function FoodAnalysisView() {
     if (filters.wheatFree && !diet.wheatFree) return false
     if (filters.glutenFree && !diet.glutenFree) return false
     if (filters.hypoallergenic && !food.nutrition?.special_features?.includes('Hypoallergeeninen')) return false
-    if (filters.rawFood && food.food_type !== 'Raaka') return false
-    if (filters.dryFood && food.food_type !== 'Kuiva') return false
-    if (filters.wetFood && food.food_type !== 'Märkä') return false
+    if (filters.rawFood && catalogFoodType(food) !== 'Raaka') return false
+    if (filters.dryFood && catalogFoodType(food) !== 'Kuiva') return false
+    if (filters.wetFood && catalogFoodType(food) !== 'Märkä') return false
     return true
   })
 
@@ -211,9 +213,9 @@ export default function FoodAnalysisView() {
                             onCheckedChange={() => toggleFoodSelection(food.id)}
                           />
                           <div className="flex-1">
-                            <div className="font-medium text-sm">{food.manufacturer} - {food.name}</div>
+                            <div className="font-medium text-sm">{food.manufacturer} - {food.review?.name ?? food.name}</div>
                             <div className="flex gap-2 mt-1">
-                              <Badge variant="outline" className="text-xs">{food.food_type}</Badge>
+                              <Badge variant="outline" className="text-xs">{catalogFoodType(food)}</Badge>
                               {!hasCompleteData(food) && (
                                 <Badge variant="destructive" className="text-xs">Puutteelliset tiedot</Badge>
                               )}
@@ -250,7 +252,7 @@ export default function FoodAnalysisView() {
                     <Card key={food.id}>
                       <CardHeader>
                         <CardTitle className="text-lg">
-                          {food.manufacturer} - {food.name}
+                          {food.manufacturer} - {food.review?.name ?? food.name}
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
@@ -265,7 +267,8 @@ export default function FoodAnalysisView() {
                               </div>
                             </div>
                             <div>
-                              <h4 className="font-semibold mb-2">Hiilihydraatit</h4>
+                              <h4 className="font-semibold mb-2">{food.review ? "Koostumus" : "Hiilihydraatit"}</h4>
+                              {food.review && <p className="text-sm">{food.review.composition}</p>}
                               <div className="space-y-1">
                                 {getCarbSources(food).map((carb, idx) => (
                                   <Badge key={idx} variant="secondary" className="mr-1 mb-1">{carb}</Badge>
@@ -310,12 +313,13 @@ export default function FoodAnalysisView() {
                     <Card key={food.id}>
                       <CardHeader>
                         <CardTitle className="text-sm">
-                          {food.manufacturer} - {food.name}
+                          {food.manufacturer} - {food.review?.name ?? food.name}
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
                         <div className="space-y-3">
                           <CatalogDietSummary food={food} />
+                          {food.review && <p className="text-sm">{food.review.composition}</p>}
 
                           {food.allergens && food.allergens.length > 0 && (
                             <div className="space-y-2">
@@ -372,11 +376,11 @@ export default function FoodAnalysisView() {
                       <Card key={food.id}>
                         <CardHeader>
                           <CardTitle className="text-sm">
-                            {food.manufacturer} - {food.name}
+                            {food.manufacturer} - {food.review?.name ?? food.name}
                           </CardTitle>
                         </CardHeader>
                         <CardContent>
-                          {food.nutrition ? (
+                          {food.review ? <ReviewedNutrients recipe={food.review} /> : food.nutrition ? (
                             <div className="space-y-3">
                               <div className="grid grid-cols-2 gap-2">
                                 {food.nutrition.protein_percentage && (
@@ -444,7 +448,7 @@ export default function FoodAnalysisView() {
                         <div className="space-y-3">
                           {selectedFoodData.map(food => (
                             <div key={food.id} className="border-b pb-2 last:border-b-0">
-                              <h4 className="font-medium text-sm mb-2">{food.manufacturer} - {food.name}</h4>
+                              <h4 className="font-medium text-sm mb-2">{food.manufacturer} - {food.review?.name ?? food.name}</h4>
                               <div className="flex flex-wrap gap-2">
                                 {visibleNutritionFeatures(food).map((feature, idx) => (
                                   <Badge key={idx} variant="outline" className="text-xs">
