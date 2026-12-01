@@ -28,6 +28,7 @@ import { ADTRACTION_LINKS } from "@/features/affiliate/links";
 import { PartioaittaBanner } from "@/features/affiliate/PartioaittaBanner";
 import snowPhoto from "@/assets/editorial-snow.webp";
 import carPhoto from "@/assets/retki-automatka.webp";
+import kongProductPhoto from "@/assets/kong-ultimate-peten.webp";
 import retkiLandscape from "@/assets/retki-map-landscape.webp";
 import "@/styles/retki.css";
 
@@ -426,7 +427,13 @@ export default function OutdoorDogGuide() {
                   KONGin tuote- ja käyttöohje
                 </a>
               </p>
-              <PartnerShopLink destination="kong_ultimate" label="KONG Ultimate -turvavyö" />
+              <figure className="retki-car-product">
+                <PartnerShopLink destination="kong_ultimate" label="KONG Ultimate -turvavyö">
+                  <img src={kongProductPhoto} width={600} height={600} loading="lazy" decoding="async"
+                    alt="Koira istuu auton takaistuimella. KONG Ultimate -turvavyö ulottuu selkänojasta koiran valjaisiin." />
+                </PartnerShopLink>
+                <figcaption>Tuotekuva Peten Koiratarvikkeen verkkokaupasta.</figcaption>
+              </figure>
             </aside>
           </StoryScene>
 
@@ -464,6 +471,14 @@ export default function OutdoorDogGuide() {
               <span><Check size={15} aria-hidden="true" /> talutin</span>
               <span><Check size={15} aria-hidden="true" /> näkyvyys</span>
             </div>
+            <aside className="retki-gear" aria-label="Retkivarusteet Partioaitasta">
+              <p className="affiliate-product-disclosure">Mainos · Partioaitta</p>
+              <div className="retki-gear-products">
+                <PartnerShopLink destination="partioaitta_pack" label="Päiväreppu" />
+                <PartnerShopLink destination="partioaitta_lamp" label="Otsalamppu" />
+                <PartnerShopLink destination="partioaitta_bottle" label="Termospullo" />
+              </div>
+            </aside>
           </StoryScene>
 
           <StoryScene scene={retkiScenes[2]}>

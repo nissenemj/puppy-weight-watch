@@ -1,3 +1,5 @@
+import { FEED_PRODUCTS, getFeedProduct } from "./feedProducts";
+
 export const PETEN_NAME = "Peten Koiratarvike";
 export const PARTIOAITTA_NAME = "Partioaitta";
 
@@ -7,13 +9,13 @@ export const PETEN_DESTINATIONS = {
   preparation:
     "https://www.petenkoiratarvike.com/kategoria/koirat/koiranpennut-10",
   "brit-care-hypoallergenic-puppy":
-    "https://www.petenkoiratarvike.com/tuote/brit-care-dog-puppy-hypoallergenic-P201829",
+    FEED_PRODUCTS["brit-care-hypoallergenic-puppy"].url,
   "royal-canin-mini-puppy-fi":
-    "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-puppy-P026604",
+    FEED_PRODUCTS["royal-canin-mini-puppy-fi"].url,
   "royal-canin-maxi-puppy-fi":
-    "https://www.petenkoiratarvike.com/tuote/royal-canin-maxi-puppy-P001404",
+    FEED_PRODUCTS["royal-canin-maxi-puppy-fi"].url,
   "royal-canin-mini-adult-fi":
-    "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-adult-P026608",
+    FEED_PRODUCTS["royal-canin-mini-adult-fi"].url,
 } as const;
 
 export const PARTIOAITTA_DESTINATIONS = {
@@ -21,6 +23,9 @@ export const PARTIOAITTA_DESTINATIONS = {
     "https://www.partioaitta.fi/varusteet/valaisimet/otsalamput/",
   partioaitta_thermos:
     "https://www.partioaitta.fi/varusteet/retkiruokailu/termokset/termospullot/",
+  partioaitta_pack: FEED_PRODUCTS.partioaitta_pack.url,
+  partioaitta_lamp: FEED_PRODUCTS.partioaitta_lamp.url,
+  partioaitta_bottle: FEED_PRODUCTS.partioaitta_bottle.url,
 } as const;
 
 const shopDestinations = { ...PETEN_DESTINATIONS, ...PARTIOAITTA_DESTINATIONS };
@@ -64,7 +69,9 @@ export function getShopDestination(destination: ShopDestination) {
     name: PARTIOAITTA_NAME,
     trackingOrigin: "https://in.partioaitta.fi",
     placement:
-      destination === "partioaitta_headlamps" ? "winter_walk" : "day_trip",
+      destination === "partioaitta_headlamps" || destination === "partioaitta_lamp"
+        ? "winter_walk"
+        : "day_trip",
   } as const;
 }
 
@@ -95,8 +102,11 @@ export function readAdtractionLinks(raw: string | undefined) {
     const destination = getShopDestination(key);
     try {
       const link = new URL(href);
+      const feed = getFeedProduct(key);
+      const validOrigin = link.origin === destination.trackingOrigin ||
+        (feed && link.origin === new URL(feed.affiliateUrl).origin);
       if (
-        link.origin === destination.trackingOrigin &&
+        validOrigin &&
         link.pathname === "/t/t" &&
         !link.username &&
         !link.password &&
@@ -115,7 +125,10 @@ export function readAdtractionLinks(raw: string | undefined) {
   return links;
 }
 
-export const ADTRACTION_LINKS = {
+export const ADTRACTION_LINKS: Partial<Record<ShopDestination, string>> = {
+  ...Object.fromEntries(
+    Object.entries(FEED_PRODUCTS).map(([key, product]) => [key, product.affiliateUrl]),
+  ),
   kong_ultimate:
     "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=203487&fid=2969&url=" +
     PETEN_DESTINATIONS.kong_ultimate,
@@ -125,7 +138,3 @@ export const ADTRACTION_LINKS = {
 export function isFoodShopDestination(key: string): key is PetenDestination {
   return isPetenDestination(key) && getShopDestination(key).placement === "food_result";
 }
-
-export const HAS_CALCULATOR_ADTRACTION_LINKS = Object.keys(
-  ADTRACTION_LINKS,
-).some(isFoodShopDestination);

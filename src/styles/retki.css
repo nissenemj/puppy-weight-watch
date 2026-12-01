@@ -288,6 +288,21 @@
 .retki-stage-caption strong { display: block; color: #fff4de; font: 400 1.18rem/1.2 Georgia, serif; }
 
 .retki-story { min-width: 0; }
+.retki-gear { margin-top: 1.6rem; }
+.retki-gear-products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.6rem; }
+.retki-gear-products .affiliate-product-link {
+  position: relative; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0.8rem;
+}
+.retki-gear-products .affiliate-product-link img { height: 6rem; }
+.retki-gear-products .affiliate-product-copy { padding-right: 1.1rem; }
+.retki-gear-products .affiliate-product-link svg { position: absolute; right: 0.65rem; bottom: 0.85rem; }
+@media (max-width: 39rem) {
+  .retki-gear-products { grid-template-columns: minmax(0, 1fr); }
+  .retki-gear-products .affiliate-product-link { grid-template-columns: 3.75rem minmax(0, 1fr) auto; }
+  .retki-gear-products .affiliate-product-link img { height: 3.75rem; }
+  .retki-gear-products .affiliate-product-link svg { position: static; }
+}
+
 .retki-map-card { scroll-margin-top: 6rem; }
 .retki-scene {
   position: relative;
@@ -330,7 +345,7 @@
 }
 .retki-car-story :is(figure, p, .retki-eyebrow) { margin: 0; }
 .site-frame .retki-car-story h3 { margin: 0; font: 400 clamp(1.5rem, 3vw, 2rem)/1.15 Georgia, serif; }
-.retki-car-story img {
+.retki-car-story figure > img {
   display: block;
   width: 100%;
   height: auto;
@@ -341,7 +356,19 @@
 }
 .retki-car-story figcaption { margin-top: 0.5rem; color: var(--retki-muted); font-size: 0.875rem; line-height: 1.5; }
 .retki-car-story p:not(.retki-eyebrow) { color: var(--retki-muted); line-height: 1.7; }
-.retki-car-story .affiliate-store-link { width: fit-content; max-width: 100%; }
+.retki-car-product { max-width: 23rem; }
+.retki-car-product .affiliate-store-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+}
+.retki-car-product img {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.4rem;
+}
 
 .retki-pack-checklist { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 1.5rem; }
 .retki-pack-checklist span { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--retki-moss); font-size: 0.82rem; font-weight: 700; }

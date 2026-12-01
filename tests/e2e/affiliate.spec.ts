@@ -1,11 +1,9 @@
 import { test, expect } from "../fixtures/navigation";
 
 const direct =
-  "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-puppy-P026604";
+  "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-puppy-P026604?pid=026605";
 const productId = "royal-canin-mini-puppy-fi";
-const affiliate = JSON.parse(process.env.VITE_ADTRACTION_LINKS ?? "{}")[
-  productId
-];
+const affiliate = "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=026605&fid=2969&url=" + direct;
 
 test("the car travel photo and Peten product are shown with consent-aware links", async ({ page }) => {
   const product = "https://www.petenkoiratarvike.com/tuote/koiran-turvavyo-kong-ultimate-P203487?pid=203487";
@@ -20,9 +18,13 @@ test("the car travel photo and Peten product are shown with consent-aware links"
   const card = page.locator("#automatka");
   const link = card.getByRole("link", { name: /Peten Koiratarvike.*KONG Ultimate/ });
   await expect(card.getByText("Mainos · Peten Koiratarvike")).toBeVisible();
-  await expect(card.locator("figcaption")).toContainText("Frodo käyttää Ludoa tyynynä");
-  await card.getByRole("img").scrollIntoViewIfNeeded();
-  await expect.poll(() => card.locator("img").evaluate(el => el.naturalWidth)).toBe(1153);
+  await expect(card.getByText("Automatkalla Frodo käyttää Ludoa tyynynä.")).toBeVisible();
+  const familyPhoto = card.getByRole("img", { name: /Frodo lepuuttaa/ });
+  await familyPhoto.scrollIntoViewIfNeeded();
+  await expect.poll(() => familyPhoto.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1153);
+  const productPhoto = link.getByRole("img", { name: /KONG Ultimate/ });
+  await productPhoto.scrollIntoViewIfNeeded();
+  await expect.poll(() => productPhoto.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(600);
   await expect(link).toHaveAttribute("href", product);
   await page.getByRole("button", { name: "Salli Adtraction-seuranta" }).click();
   await expect(link).toHaveAttribute("href", tracked);
@@ -38,7 +40,7 @@ test("the selected food has a direct shop link until Adtraction consent", async 
   page,
 }) => {
   const trackingRequests: string[] = [];
-  await page.route("https://track.adtraction.com/**", (route) => {
+  await page.route(/https:\/\/(track\.adtraction\.com|pin\.petenkoiratarvike\.com)\//, (route) => {
     trackingRequests.push(route.request().url());
     return route.fulfill({ body: "Test link" });
   });
@@ -51,34 +53,20 @@ test("the selected food has a direct shop link until Adtraction consent", async 
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
   const shopLink = page.getByRole("link", { name: /Peten Koiratarvike/ });
   await expect(shopLink).toHaveAttribute("href", direct);
-  await expect(shopLink).not.toHaveAttribute("rel", /sponsored/);
+  await expect(shopLink).toHaveAttribute("rel", /sponsored/);
+  const card = page.locator(".affiliate-food-store");
+  await expect(card.getByText("Mainos · Peten Koiratarvike")).toBeVisible();
+  const pack = shopLink.locator("img");
+  await pack.scrollIntoViewIfNeeded();
+  await expect.poll(() => pack.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 
-  if (affiliate) {
-    await page
-      .getByRole("button", { name: "Salli analytiikka", exact: true })
-      .click();
-    await expect(shopLink).toHaveAttribute("href", direct);
-    await page
-      .getByRole("button", { name: "Salli Adtraction-seuranta" })
-      .click();
-    await expect(shopLink).toHaveAttribute("href", affiliate);
-    await expect(shopLink).toHaveText(/Mainoslinkki.*Peten Koiratarvike/);
-    await expect(shopLink).toHaveAttribute("rel", /sponsored/);
-    await expect(page.getByText(/Sisältää mainoksia/)).toBeVisible();
-    await page
-      .getByRole("link", { name: "Evästeasetukset", exact: true })
-      .click();
-    await page
-      .getByRole("button", { name: "Peru Adtraction-suostumus" })
-      .click();
-    await expect(
-      page.getByText("Käytössä ovat suorat kauppalinkit."),
-    ).toBeVisible();
-  } else {
-    await expect(
-      page.getByRole("button", { name: "Salli Adtraction-seuranta" }),
-    ).toHaveCount(0);
-  }
+  await page.getByRole("button", { name: "Salli analytiikka", exact: true }).click();
+  await expect(shopLink).toHaveAttribute("href", direct);
+  await card.getByRole("button", { name: "Salli Adtraction-seuranta" }).click();
+  await expect(shopLink).toHaveAttribute("href", affiliate);
+  await card.getByRole("link", { name: "Evästeasetukset", exact: true }).click();
+  await page.getByRole("button", { name: "Peru Adtraction-suostumus" }).click();
+  await expect(page.getByText("Käytössä ovat suorat kauppalinkit.")).toBeVisible();
   expect(trackingRequests).toEqual([]);
 });
 
@@ -159,6 +147,36 @@ test("Partioaitta links use the right guide sections and respect separate consen
     }
   }
   expect(trackingRequests).toEqual([]);
+});
+
+test("Retkireppu shows the three feed products and their matching links", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/guides/retki#retki-reppu");
+  const offers = page.getByRole("complementary", { name: "Retkivarusteet Partioaitasta" });
+  const products = [
+    ["Savotta Niukka", "PAR_6419134210508", "2195"],
+    ["Petzl Tikkina", "3342540839083", "168"],
+    ["Thermos FBB", "200085338139", "168"],
+  ];
+  const links = [];
+  for (const [name, sku, feed] of products) {
+    const link = offers.getByRole("link", { name: new RegExp(name) });
+    const direct = (await link.getAttribute("href"))!;
+    expect(new URL(direct).hostname).toBe("www.partioaitta.fi");
+    const image = link.locator("img");
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    links.push({ link, direct, sku, feed });
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Salli Adtraction-seuranta" }).click();
+  for (const { link, direct, sku, feed } of links) {
+    const target = new URL((await link.getAttribute("href"))!);
+    expect(target.hostname).toBe("in.partioaitta.fi");
+    expect(target.searchParams.get("cupa_sku")).toBe(sku);
+    expect(target.searchParams.get("fid")).toBe(feed);
+    expect(target.searchParams.get("url")).toBe(direct);
+  }
 });
 
 test("Partioaitta banners load without tracking at both widths and use sponsored URLs only with consent", async ({
