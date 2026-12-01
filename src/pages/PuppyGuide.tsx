@@ -108,8 +108,9 @@ const PuppyGuide = () => {
                     <h4 className="font-semibold text-primary mb-2">Keskeinen viesti</h4>
                     <p className="text-sm">
                       Jokainen pentu on ainutlaatuinen, ja sen energiantarve riippuu rodusta, iästä, aktiivisuustasosta
-                      ja aineenvaihdunnasta. Ruokapussin annostelutaulukko on lähtökohta, mutta kuntoluokka on kompassi.
+                      ja aineenvaihdunnasta. Aloita pakkauksen annostelutaulukosta ja seuraa pennun kasvua ja kehon kuntoa.
                     </p>
+                    <Link className="site-link mt-3" to="/calculator">Tarkista oman penturuoan päiväannos</Link>
                   </div>
                 </div>
               </InfoCard>
@@ -561,8 +562,8 @@ const PuppyGuide = () => {
                         </ul>
 
                         <p className="text-sm bg-muted/50 p-3 rounded">
-                          <strong>Suositus:</strong> Käytä kaupallisesti valmistettuja, tasapainotettuja raakatäysravintoja
-                          (esim. MUSH Vaisto Puppy), jotka on ammattilaisten toimesta suunniteltu.
+                          Tarkista pakkauksesta, soveltuuko tuote pennun pääruoaksi. Noudata valmistajan säilytysohjetta ja kiinnitä huomiota käsihygieniaan.{" "}
+                          <a className="site-link" href="https://www.ruokavirasto.fi/elaimet/rehut/tietoa-rehuista/lemmikkielainten-ruoka/koirien-ja-kissojen-ruoka/raakaruoka/">Ruokaviraston ohje raakaruoan käsittelyyn</a>
                         </p>
                       </div>
                     </div>
@@ -900,18 +901,15 @@ const PuppyGuide = () => {
                             Jos pennulla on jatkuvia iho- tai vatsaoireita, syynä voi olla ruoka-aineallergia.
                           </p>
                           <p className="text-sm">
-                            <strong>Ratkaisu:</strong> Eläinlääkärin valvonnassa toteutettu eliminaatiodieetti,
-                            jossa käytetään vain yhtä proteiininlähdettä (ns. monoproteiiniruoka),
-                            on tehokas tapa selvittää allergian aiheuttaja.
+                            Eläinlääkäri voi suunnitella pennun kasvuvaiheeseen sopivan eliminaatiodieetin ja neuvoa, miten mahdollista ruoka-aineallergiaa selvitetään.
                           </p>
                         </div>
 
                         <div className="bg-accent/10 p-4 rounded-lg border border-accent/20">
                           <h4 className="font-semibold text-accent mb-2">🔬 Tieteellinen näyttö</h4>
                           <p className="text-sm">
-                            Helsingin yliopiston DogRisk-tutkimusryhmä on osoittanut, että vähän prosessoitu,
-                            raakaruokapainotteinen ruokavalio pentuaikana on yhteydessä merkittävästi pienempään
-                            allergioiden ja atopian riskiin aikuisiällä.
+                            DogRisk-kyselyssä havaittiin yhteyksiä pentuajan ruokien ja omistajien myöhemmin ilmoittamien iho-oireiden välillä. Tuloksista ei voi johtaa allergiaa ehkäisevää ruokavaliota.{" "}
+                            <Link className="site-link" to="/info/food-types">Lue tutkimuksesta ja ruokatyypeistä</Link>
                           </p>
                         </div>
                       </div>
@@ -1071,7 +1069,7 @@ const PuppyGuide = () => {
                       },
                       {
                         question: "Kuinka paljon raakaruokaa pentu tarvitsee?",
-                        answer: "Raakaruokinnassa pentu syö keskimäärin 2,5-3% oletetusta aikuispainosta. Määrät ovat aina suuntaa antavia ja ruokamäärää tulee säätää pennun painokehityksen mukaan. Seuraa pennun kasvua ja säädä määriä tarpeen mukaan."
+                        answer: "Pennulle ei ole osoitettu tarvittavaa raakaruokaosuutta. Jos käytät kasvavalle pennulle tarkoitettua täysravintoa, tarkista päiväannos juuri sen pakkauksesta. Kotona koostettavan ruokavalion sopivuus kannattaa arvioida eläinlääkärin kanssa."
                       },
                       {
                         question: "Miten seurata pennun ruokamäärien riittävyyttä?",

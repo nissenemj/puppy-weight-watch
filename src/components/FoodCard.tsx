@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { catalogCalculatorFood } from "@/data/catalogCalculatorFood";
+import { FoodRecallNotice } from "@/components/FoodRecallNotice";
 import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -189,7 +192,8 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
     return null
   }
 
-  const warning = getDosageWarning()
+  const calculatorFood = catalogCalculatorFood(food)
+  const warning = calculatorFood ? null : getDosageWarning()
   const isEditing = editingFood?.id === food.id
   const isEnhancedEditing = enhancedEditingFood?.id === food.id
 
@@ -341,7 +345,7 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
             </div>
             
             <div className="text-sm text-muted-foreground mb-2">
-              <span className="font-medium">Annostelumenetelmä:</span> {getDosageMethodLabel(food.dosage_method)}
+              <span className="font-medium">Annostelumenetelmä:</span> {calculatorFood ? "Arvioitu aikuispaino ja ikä" : getDosageMethodLabel(food.dosage_method)}
             </div>
 
             {food.nutrition?.special_features?.includes('VAROITUS: Turvallisuusongelmat 2023') && (
@@ -377,7 +381,7 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
               )}
             </div>
 
-            {food.notes && (
+            {food.notes && !(calculatorFood && food.notes.startsWith("Annostelutaulukkoa ei saatavilla")) && (
               <p className="text-sm text-muted-foreground">{food.notes}</p>
             )}
 
@@ -482,6 +486,13 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
             )}
           </div>
         </div>
+        {calculatorFood && (
+          <div className="space-y-2">
+            <FoodRecallNotice foodId={calculatorFood.id} />
+            <Link className="site-link" to={`/calculator?ruoka=${calculatorFood.id}`}>Tarkista tämän ruoan päiväannos</Link>
+            <p><a className="site-link" href={calculatorFood.sourceUrl}>Valmistajan annosteluohje</a></p>
+          </div>
+        )}
       </CardHeader>
 
       {(warning || showDetails || showDosageTable) && (

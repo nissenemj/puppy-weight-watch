@@ -1,3 +1,4 @@
+import { foodRecalls } from "@/data/foodRecalls";
 import { FEED_PRODUCTS, getFeedProduct } from "./feedProducts";
 
 export const PETEN_NAME = "Peten Koiratarvike";
@@ -8,6 +9,8 @@ export const PETEN_DESTINATIONS = {
     "https://www.petenkoiratarvike.com/tuote/koiran-turvavyo-kong-ultimate-P203487?pid=203487",
   preparation:
     "https://www.petenkoiratarvike.com/kategoria/koirat/koiranpennut-10",
+  puppy_bowl: FEED_PRODUCTS.puppy_bowl.url,
+  "royal-canin-medium-puppy-fi": FEED_PRODUCTS["royal-canin-medium-puppy-fi"].url,
   "brit-care-hypoallergenic-puppy":
     FEED_PRODUCTS["brit-care-hypoallergenic-puppy"].url,
   "royal-canin-mini-puppy-fi":
@@ -61,7 +64,7 @@ export function getShopDestination(destination: ShopDestination) {
       name: PETEN_NAME,
       trackingOrigin: "https://track.adtraction.com",
       placement:
-        destination === "preparation" ? "preparation_guide" : "food_result",
+        (destination === "preparation" || destination === "puppy_bowl") ? "preparation_guide" : "food_result",
     } as const;
   }
   return {
@@ -137,4 +140,9 @@ export const ADTRACTION_LINKS: Partial<Record<ShopDestination, string>> = {
 
 export function isFoodShopDestination(key: string): key is PetenDestination {
   return isPetenDestination(key) && getShopDestination(key).placement === "food_result";
+}
+
+
+export function foodOfferAvailable(foodId: string): foodId is PetenDestination {
+  return isFoodShopDestination(foodId) && !foodRecalls[foodId];
 }

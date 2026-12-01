@@ -1,3 +1,4 @@
+import { FoodRecallNotice } from "@/components/FoodRecallNotice";
 import { useState } from "react";
 import {
   DOG_FOOD_INGREDIENTS,
@@ -96,6 +97,7 @@ export function FoodCatalogField({
           ))}
         </select>
       </div>
+      {selected && <FoodRecallNotice foodId={selected.id} />}
       <details
         className="food-catalog-details"
         onChange={(event) => event.stopPropagation()}

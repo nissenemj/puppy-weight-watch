@@ -36,6 +36,7 @@ const MANUFACTURER_LINKS = {
 
 export default function Calculator() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const requestedFood = searchParams.get("ruoka");
   const adult = searchParams.get("vaihe") === "aikuinen";
   useEffect(() => {
     trackPageViewed("Calculator", "/calculator");
@@ -59,6 +60,7 @@ export default function Calculator() {
           value={adult ? "aikuinen" : "pentu"}
           onChange={(event) => {
             const next = new URLSearchParams(searchParams);
+            next.delete("ruoka");
             if (event.target.value === "aikuinen")
               next.set("vaihe", "aikuinen");
             else next.delete("vaihe");
@@ -69,7 +71,7 @@ export default function Calculator() {
           <option value="aikuinen">Aikuinen, täysikasvuinen koira</option>
         </select>
       </div>
-      {adult ? <AdultFoodCalculator /> : <AdvancedFoodCalculator />}
+      {adult ? <AdultFoodCalculator key={requestedFood} requestedFood={requestedFood} /> : <AdvancedFoodCalculator key={requestedFood} requestedFood={requestedFood} />}
       <section
         className="site-manufacturers"
         aria-labelledby="manufacturer-title"

@@ -218,7 +218,7 @@ p.affiliate-notice {font-size:0.875rem;line-height:1.6;}
   margin-top:0.75rem;
   padding-top:0.65rem;
 }
-p.affiliate-product-disclosure { margin: 0 0 0.6rem; font-size: 0.78rem; font-weight: 650; color: #495c53; }
+p.affiliate-product-disclosure { margin: 0 0 0.6rem; font-size: 0.875rem; font-weight: 650; color: #495c53; }
 .affiliate-food-store .affiliate-notice { margin: 0.9rem 0 0; }
 .affiliate-store-link {
   display:inline-flex;align-items:center;gap:0.5rem;min-height:44px;
@@ -240,7 +240,8 @@ p.affiliate-product-disclosure { margin: 0 0 0.6rem; font-size: 0.78rem; font-we
 .affiliate-product-link img { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: contain; }
 .affiliate-product-copy { display: grid; gap: 0.25rem; line-height: 1.35; }
 .affiliate-product-copy strong { font-size: 1rem; }
-.affiliate-product-copy > span { color: #475b50; font-size: 0.82rem; font-weight: 450; }
+.affiliate-product-copy small { font-size: 0.875rem; }
+.affiliate-product-copy > span { color: #475b50; font-size: 0.875rem; font-weight: 450; }
 .affiliate-product-link:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 3px; }
 .affiliate-food-store .affiliate-product-link { max-width: 24rem; }
 .talking-buttons-hero {display:grid;align-items:center;gap:1.25rem;margin-bottom:2rem;}

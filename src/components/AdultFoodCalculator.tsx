@@ -24,13 +24,17 @@ const number = (value: number) =>
 const checkedDate = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC" });
 export default function AdultFoodCalculator({
   currentWeight,
+  requestedFood = null,
 }: {
+  requestedFood?: string | null;
   currentWeight?: number;
 }) {
   const id = useId();
   const [weight, setWeight] = useState(currentWeight?.toString() ?? "");
   const { remembered, remember, notice } = useRememberedFood("adult", ADULT_DOG_FOODS);
-  const [foodId, setFoodId] = useState(remembered);
+  const [foodId, setFoodId] = useState(() =>
+    requestedFood === null ? remembered : ADULT_DOG_FOODS.find((item) => item.id === requestedFood)?.id ?? "",
+  );
   const [method, setMethod] = useState<"manufacturer" | "energy">(
     "manufacturer",
   );
@@ -120,6 +124,7 @@ export default function AdultFoodCalculator({
             trackGa4FoodResult(
               "adult",
               method === "manufacturer" ? "table" : "energy",
+              foodId,
             );
           } else if (method === "manufacturer") {
             trackGa4FoodIssue("adult", "table_row");
@@ -306,7 +311,7 @@ export default function AdultFoodCalculator({
           )}
           <p>
             <a href={food.sourceUrl} target="_blank" rel="noopener noreferrer">
-              Valmistajan tuote ja ruokintaohje (avautuu uuteen välilehteen)
+              Valmistajan annosteluohje <span className="sr-only">(avautuu uuteen välilehteen)</span>
             </a>
             . {food.sourceLocale}, tarkistettu{" "}
             {checkedDate.format(new Date(food.checkedAt))}. Tarkista
