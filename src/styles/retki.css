@@ -330,7 +330,15 @@
 }
 .retki-car-story :is(figure, p, .retki-eyebrow) { margin: 0; }
 .site-frame .retki-car-story h3 { margin: 0; font: 400 clamp(1.5rem, 3vw, 2rem)/1.15 Georgia, serif; }
-.retki-car-story img { display: block; width: 100%; height: auto; border-radius: 0.4rem; }
+.retki-car-story img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center 70%;
+  border-radius: 0.4rem;
+}
 .retki-car-story figcaption { margin-top: 0.5rem; color: var(--retki-muted); font-size: 0.875rem; line-height: 1.5; }
 .retki-car-story p:not(.retki-eyebrow) { color: var(--retki-muted); line-height: 1.7; }
 .retki-car-story .affiliate-store-link { width: fit-content; max-width: 100%; }

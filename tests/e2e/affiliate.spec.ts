@@ -7,7 +7,7 @@ const affiliate = JSON.parse(process.env.VITE_ADTRACTION_LINKS ?? "{}")[
   productId
 ];
 
-test("the staged car travel ad uses the exact Peten product and respects consent", async ({ page }) => {
+test("the car travel photo and Peten product are shown with consent-aware links", async ({ page }) => {
   const product = "https://www.petenkoiratarvike.com/tuote/koiran-turvavyo-kong-ultimate-P203487?pid=203487";
   const tracked = "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=203487&fid=2969&url=" + product;
   const requests: string[] = [];
@@ -20,9 +20,9 @@ test("the staged car travel ad uses the exact Peten product and respects consent
   const card = page.locator("#automatka");
   const link = card.getByRole("link", { name: /Peten Koiratarvike.*KONG Ultimate/ });
   await expect(card.getByText("Mainos · Peten Koiratarvike")).toBeVisible();
-  await expect(card.locator("figcaption")).toContainText("tekoälyllä");
+  await expect(card.locator("figcaption")).toContainText("Frodo käyttää Ludoa tyynynä");
   await card.getByRole("img").scrollIntoViewIfNeeded();
-  await expect.poll(() => card.locator("img").evaluate(el => el.naturalWidth)).toBe(1080);
+  await expect.poll(() => card.locator("img").evaluate(el => el.naturalWidth)).toBe(1153);
   await expect(link).toHaveAttribute("href", product);
   await page.getByRole("button", { name: "Salli Adtraction-seuranta" }).click();
   await expect(link).toHaveAttribute("href", tracked);

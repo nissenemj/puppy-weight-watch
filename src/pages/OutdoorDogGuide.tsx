@@ -409,9 +409,9 @@ export default function OutdoorDogGuide() {
               <p className="retki-eyebrow">Mainos · Peten Koiratarvike</p>
               <h3 id="automatka-title">Ludon ja Frodon paikat takapenkillä</h3>
               <figure>
-                <img src={carPhoto} width={1080} height={810} loading="lazy" decoding="async"
-                  alt="Kaksi koiraa auton takapenkillä. Istuvan koiran vieressä näkyvät KONG Ultimate -turvavyön hihnat ja valjaisiin ulottuva metallihaka." />
-                <figcaption>Lavastettu kuva. Turvavyöt ja valjaat on havainnollistettu tekoälyllä. Tarkista kiinnitystapa KONGin käyttöohjeesta.</figcaption>
+                <img src={carPhoto} width={1153} height={2048} loading="lazy" decoding="async"
+                  alt="Frodo lepuuttaa päätään Ludon päällä auton takapenkillä. Koirien takana selkänojassa näkyvät turvavyön hihnat." />
+                <figcaption>Automatkalla Frodo käyttää Ludoa tyynynä.</figcaption>
               </figure>
               <p>
                 Ludolla ja Frodolla on kummallakin oma KONG Ultimate -turvavyö.
