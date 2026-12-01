@@ -22,11 +22,13 @@ const grams = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 });
 const calories = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 0 });
 const checkedDate = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC" });
 
-export default function AdvancedFoodCalculator() {
+export default function AdvancedFoodCalculator({ requestedFood = null }: { requestedFood?: string | null } = {}) {
   const id = useId();
   const resultRegion = useRef<HTMLDivElement>(null);
   const { remembered, remember, notice } = useRememberedFood("puppy", PUPPY_DOG_FOODS);
-  const [foodId, setFoodId] = useState(remembered);
+  const [foodId, setFoodId] = useState(() =>
+    requestedFood === null ? remembered : PUPPY_DOG_FOODS.find((item) => item.id === requestedFood)?.id ?? "",
+  );
   const [weightKg, setWeightKg] = useState("");
   const [age, setAge] = useState("");
   const [meals, setMeals] = useState("");
@@ -82,7 +84,7 @@ export default function AdvancedFoodCalculator() {
               setStale(false);
               setSubmitted(true);
               if (submitted) revealResult();
-              if (amount !== null) trackGa4FoodResult("puppy", "table");
+              if (amount !== null) trackGa4FoodResult("puppy", "table", foodId);
               else if (!nextFood && row && food?.ages.includes(age))
                 trackGa4FoodIssue("puppy", "table_row");
             }}
@@ -280,7 +282,7 @@ export default function AdvancedFoodCalculator() {
             )}
             <p>
               <a className="journal-text-link" href={food.sourceUrl}>
-                Valmistajan ruokintaohje
+                Valmistajan annosteluohje
               </a>
               {food.chartUrl && (
                 <>

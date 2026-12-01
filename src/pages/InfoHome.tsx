@@ -21,7 +21,7 @@ export default function InfoHome() {
     },
     {
       question: "Onko raakaruokinta turvallista pennuille?",
-      answer: "Helsingin yliopiston tutkimusten mukaan vähintään 20% raakaruokaa pennun ruokavaliossa vähentää allergia- ja atopiaoireita aikuisiässä merkittävästi."
+      answer: "Raaka liha voi sisältää taudinaiheuttajia. Tarkista pakkauksesta, onko tuote kasvavalle koiralle tarkoitettu täysravinto, ja noudata Ruokaviraston käsittelyohjeita. Itse koostetun ruokavalion suunnitteluun kannattaa pyytää eläinlääkärin apua."
     },
     {
       question: "Kuinka usein pennun ruokamäärää tulee säätää?",

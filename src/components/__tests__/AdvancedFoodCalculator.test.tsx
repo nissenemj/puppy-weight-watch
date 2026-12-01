@@ -62,7 +62,7 @@ describe("valmistajan penturuokataulukko", () => {
       expect(result.getByText(day, { exact: true })).toBeInTheDocument();
       expect(result.getByText(new RegExp(meal))).toBeInTheDocument();
       expect(
-        result.getByRole("link", { name: "Valmistajan ruokintaohje" }),
+        result.getByRole("link", { name: "Valmistajan annosteluohje" }),
       ).toHaveAttribute("href", expect.stringMatching(/^https:\/\//));
     },
   );

@@ -1,5 +1,5 @@
 import site from "@/data/sitePages.json";
-import { SHOP_PLACEMENTS, type ShopPlacement } from "@/features/affiliate/links";
+import { foodOfferAvailable, SHOP_PLACEMENTS, type ShopPlacement } from "@/features/affiliate/links";
 
 type AnalyticsChoice = "allowed" | "declined";
 type Stage = "puppy" | "adult";
@@ -185,13 +185,14 @@ export function trackGa4FoodIssue(
   );
 }
 
-export function trackGa4FoodResult(stage: Stage, method: "table" | "energy") {
+export function trackGa4FoodResult(stage: Stage, method: "table" | "energy", foodId: string) {
   const page = foodPage();
   if (!page) return;
   trackGa4FoodStart(stage);
   sendEvent("feeding_calculation_complete", page, {
     life_stage: stage,
     calculation_method: method,
+    partner_offer: foodOfferAvailable(foodId) ? "shown" : "none",
   });
 }
 
@@ -223,8 +224,9 @@ export function trackGa4WeightFollowUp(stage: Stage, storage: "browser" | "accou
 
 export function trackGa4ShopClick(placement: ShopPlacement, sponsored: boolean) {
   const { path, retailer } = SHOP_PLACEMENTS[placement];
-  if (window.location.pathname !== path) return;
-  sendEvent("partner_shop_click", site.origin + path, {
+  const page = placement === "food_result" ? foodPage() : window.location.pathname === path ? site.origin + path : undefined;
+  if (!page) return;
+  sendEvent("partner_shop_click", page, {
     placement,
     retailer,
     link_type: sponsored ? "sponsored" : "direct",

@@ -25,7 +25,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/AffiliateLinks";
-import { ADTRACTION_LINKS } from "@/features/affiliate/links";
 import { PartioaittaBanner } from "@/features/affiliate/PartioaittaBanner";
 import sunsetPhoto from "@/assets/guide-photos/ilta-kalliolla.webp";
 import snowPhoto from "@/assets/editorial-snow.webp";
@@ -327,6 +326,7 @@ export default function OutdoorDogGuide() {
             lähimetsän kierros, jossa keliin varautuminen, rauhallinen tahti ja
             yhteinen pysähdys tekevät matkasta hyvän.
           </p>
+          <p className="text-sm">Sisältää Peten Koiratarvikkeen ja Partioaitan mainoslinkkejä.</p>
           <nav className="retki-anchor-nav" aria-label="Retken vaiheet">
             {retkiScenes.map((scene) => (
               <a key={scene.id} className="site-link" href={`#retki-${scene.id}`}>
@@ -415,8 +415,14 @@ export default function OutdoorDogGuide() {
             </div>
             <aside id="automatka" className="retki-car-story" aria-labelledby="automatka-title">
               <p className="retki-eyebrow">Mainos · Peten Koiratarvike</p>
-              <AdtractionPreferences compact />
               <h3 id="automatka-title">Ludon ja Frodon paikat takapenkillä</h3>
+              <p>
+                KONG Ultimate on koiran autovaljaisiin liitettävä kiinnitysvyö. Tarkista autosi kiinnityspisteet ja valjaiden yhteensopivuus ennen käyttöä. Liikenneturva suosittelee testattuja autovaljaita tai kuljetushäkkiä.
+              </p>
+              <div className="retki-inline-links">
+                <a className="site-link" href="https://www.kongcompany.com/kong-ultimate-safety-tether/">KONGin tuote- ja kiinnitysohje</a>
+                <a className="site-link" href="https://www.liikenneturva.fi/ajankohtaista/vapaa-koira-autossa-voi-vaarantaa-muut/">Liikenneturvan ohje koiran kuljettamiseen</a>
+              </div>
               <figure>
                 <img src={carPhoto} width={1153} height={2048} loading="lazy" decoding="async"
                   alt="Frodo lepuuttaa päätään Ludon päällä auton takapenkillä. Koirien takana selkänojassa näkyvät turvavyön hihnat." />
@@ -428,13 +434,6 @@ export default function OutdoorDogGuide() {
                 aikana. Meillä vyöt ovat pysyneet sotkeutumatta. Se tuo meille
                 mielenrauhaa automatkoilla.
               </p>
-              <p>
-                Vyö kiinnitetään koiran autovaljaisiin. Tarkista auton ja valjaiden
-                yhteensopivuus sekä kiinnitysohje ennen käyttöä.{" "}
-                <a className="site-link" href="https://www.kongcompany.com/kong-ultimate-safety-tether/">
-                  KONGin tuote- ja käyttöohje
-                </a>
-              </p>
               <figure className="retki-car-product">
                 <PartnerShopLink destination="kong_ultimate" label="KONG Ultimate -turvavyö">
                   <img src={kongProductPhoto} width={600} height={600} loading="lazy" decoding="async"
@@ -442,6 +441,7 @@ export default function OutdoorDogGuide() {
                 </PartnerShopLink>
                 <figcaption>Tuotekuva Peten Koiratarvikkeen verkkokaupasta.</figcaption>
               </figure>
+              <AdtractionPreferences compact />
             </aside>
           </StoryScene>
 
@@ -456,21 +456,11 @@ export default function OutdoorDogGuide() {
                 <strong>Vettä molemmille.</strong> Ota mukaan pullo ja koiralle
                 kuppi. Kakkapussit, tuttu talutin ja pieni pyyhe kulkevat samassa
                 taskussa.
-                {ADTRACTION_LINKS.partioaitta_thermos && (
-                  <div className="retki-partner-link">
-                    <PartnerShopLink destination="partioaitta_thermos" label="Termospullot" />
-                  </div>
-                )}
               </li>
               <li>
                 <strong>Näkyvyys mukaan, vaikka aurinko paistaisi.</strong> Heijastava
                 liivi, valjaat tai talutin auttaa hämärässä. Otsalamppu tekee
                 paluusta rennomman, jos metsässä viivytään.
-                {ADTRACTION_LINKS.partioaitta_headlamps && (
-                  <div className="retki-partner-link">
-                    <PartnerShopLink destination="partioaitta_headlamps" label="Otsalamput" />
-                  </div>
-                )}
               </li>
             </ul>
             <div className="retki-pack-checklist" aria-label="Retkirepun muistilista">

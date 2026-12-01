@@ -327,7 +327,7 @@ for (const width of [320, 768, 1024, 1440]) {
     await expect(result).toContainText("50 g / ateria, 4 ateriaa päivässä");
     await screenshot(page, "ruokalaskuri-tulos", width);
     const source = result.getByRole("link", {
-      name: "Valmistajan ruokintaohje",
+      name: "Valmistajan annosteluohje",
     });
     await result.press("Tab");
     await expect(source).toBeFocused();

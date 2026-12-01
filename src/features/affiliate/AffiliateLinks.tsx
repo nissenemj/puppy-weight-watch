@@ -6,7 +6,7 @@ import { setAdtractionChoice, useAdtractionChoice } from "./choice";
 import {
   ADTRACTION_LINKS,
   getShopDestination,
-  isFoodShopDestination,
+  foodOfferAvailable,
   type ShopDestination,
 } from "./links";
 import { trackGa4ShopClick } from "@/utils/ga4";
@@ -78,9 +78,14 @@ export function PartnerShopLink({
   children?: ReactNode;
 }) {
   const choice = useAdtractionChoice();
-  const affiliateHref =
-    choice === "allowed" ? ADTRACTION_LINKS[destination] : undefined;
   const shop = getShopDestination(destination);
+  const tracking = choice === "allowed" ? ADTRACTION_LINKS[destination] : undefined;
+  let affiliateHref = tracking;
+  if (tracking && (shop.placement === "food_result" || destination === "puppy_bowl")) {
+    const url = new URL(tracking);
+    url.searchParams.set("epi", shop.placement);
+    affiliateHref = url.href;
+  }
   const product = getFeedProduct(destination);
   return (
     <a
@@ -100,11 +105,12 @@ export function PartnerShopLink({
           <img src={product.image} width={160} height={160} loading="lazy" decoding="async" alt="" />
           <span className="affiliate-product-copy">
             <strong>{product.name}</strong>
-            <span>{label ?? "Katso pakkaus"}<span className="sr-only"> · {shop.name}</span></span>
+            <span>{label}</span>
+            {shop.name === "Partioaitta" && <small>Mainos · {shop.name}</small>}
           </span>
         </>
       ) : (
-        <span>{affiliateHref && "Mainoslinkki · "}{shop.name}{label && ` · ${label}`}</span>
+        <span>Mainoslinkki · {shop.name}{label && ` · ${label}`}</span>
       )}
       <ExternalLink size={16} aria-hidden="true" />
       <span className="sr-only"> (avautuu uuteen välilehteen)</span>
@@ -113,11 +119,11 @@ export function PartnerShopLink({
 }
 
 export function FoodShopLink({ foodId }: { foodId: string }) {
-  if (!isFoodShopDestination(foodId)) return null;
+  if (!foodOfferAvailable(foodId)) return null;
   return (
     <div className="affiliate-food-store">
       <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
-      <PartnerShopLink destination={foodId} />
+      <PartnerShopLink destination={foodId} label="Katso hinta ja pakkauskoot Peten Koiratarvikkeessa" />
       <AdtractionPreferences compact />
     </div>
   );

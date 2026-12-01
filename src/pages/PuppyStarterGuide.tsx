@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import SEO from "@/components/SEO";
 import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/AffiliateLinks";
-import { ADTRACTION_LINKS } from "@/features/affiliate/links";
 import puppyHome from "@/assets/guide-photos/pentu-pedissa-1200.webp";
 import puppyHomeSmall from "@/assets/guide-photos/pentu-pedissa-640.webp";
 import {
@@ -102,7 +101,6 @@ export default function PuppyStarterGuide() {
       <Link className="journal-back" to="/guides">
         <ArrowLeft size={16} aria-hidden="true" /> Takaisin oppaisiin
       </Link>
-      {ADTRACTION_LINKS.preparation && <AdtractionPreferences compact />}
 
       <section className="journal-hero" aria-labelledby="starter-title">
         <div>
@@ -116,6 +114,7 @@ export default function PuppyStarterGuide() {
             Tee kodista pennulle hyvä paikka. Sopikaa arjen käytännöt, kokoa
             perustarvikkeet ja tallenna ensimmäinen muisto jo odottaessa.
           </p>
+          <p className="journal-note">Sisältää Peten Koiratarvikkeen mainoslinkin.</p>
           <a className="journal-button" href="#kotikierros">
             Aloita kotikierros <ArrowRight size={18} aria-hidden="true" />
           </a>
@@ -197,6 +196,11 @@ export default function PuppyStarterGuide() {
               </label>
             ))}
           </div>
+          <aside className="affiliate-food-store mt-5" aria-label="Ruoka- ja vesikuppi Peten Koiratarvikkeessa">
+            <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
+            <PartnerShopLink destination="puppy_bowl" label="Katso kupin koko ja hinta Peten Koiratarvikkeessa" />
+            <AdtractionPreferences compact />
+          </aside>
         </section>
 
         <aside className="starter-sidebar" aria-labelledby="later-title">
@@ -228,14 +232,6 @@ export default function PuppyStarterGuide() {
       </div>
 
       <PreparationMemory controller={preparation} />
-
-      {ADTRACTION_LINKS.preparation && (
-        <section className="journal-section" aria-labelledby="stores-title">
-          <h2 id="stores-title">Pennun tarvikkeita verkkokaupassa</h2>
-          <p>Vertaa sopivuutta, kokonaishintaa ja toimitusehtoja ennen tilausta.</p>
-          <PartnerShopLink destination="preparation" />
-        </section>
-      )}
 
       <section className="journal-callout" aria-labelledby="first-memory-title">
         <div>
