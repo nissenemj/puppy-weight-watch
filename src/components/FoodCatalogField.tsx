@@ -1,3 +1,4 @@
+import { getFeedProduct } from "@/features/affiliate/feedProducts";
 import { FoodRecallNotice } from "@/components/FoodRecallNotice";
 import { useState } from "react";
 import {
@@ -97,7 +98,7 @@ export function FoodCatalogField({
           ))}
         </select>
       </div>
-      {selected && <FoodRecallNotice foodId={selected.id} />}
+      {selected && <FoodRecallNotice foodId={selected.id} productUrl={getFeedProduct(selected.id)?.url} />}
       <details
         className="food-catalog-details"
         onChange={(event) => event.stopPropagation()}

@@ -20,13 +20,17 @@ Hakemukset lähetettiin Pentulaskurin Adtraction-kanavalle 30.11.2026. Ohjelmako
 
 Icebug FI sopii nastakävelykenkiin liukkaalla lenkkitiellä. Tarkista Suomen nastakävelykenkien kohdesivu ja toimitus Suomeen, kun ohjelma hyväksyy kanavan.
 
+## Ruokaluettelon pakkauskuvat
+
+`/guides/feeding` näyttää paikallisen pakkauskuvan ja mainostajan nimen vain tunnistetulle tuotteelle. Tarkista resepti, elämänvaihe, kuiva- tai märkäruoka sekä myytävän pakkauksen tuotetunnus Peten syötteestä. Luettelon EPI on `food_catalog` ja laskurin EPI on `food_result`. Suoran kauppalinkin saa auki myös ilman seurantasuostumusta.
+
 ## Ensimmäisen kuukauden mittaus
 
 GA4:n tapahtuman `feeding_calculation_complete` parametri `partner_offer=shown` erottaa tulokset, joissa täsmälleen valitulle tuotteelle on tarjolla kauppalinkki. Edellytyksenä on analytiikkasuostumus. Seuraa rinnalla aloitettujen laskentojen valmistumista. `partner_shop_click` erottaa sijoittelun, kaupan ja suoran tai seurattavan linkin. Adtractionissa hyväksytyt tilaukset voi rajata EPI-arvoilla `food_result` ja `preparation_guide`. Käytä vain sijoittelutunnistetta. Laske hyväksytyt tilaukset EPI-arvolla `food_result` tuhatta GA4:n mittaamaa `partner_offer=shown`-tulosta kohden. Käytä samaa tarkastelujaksoa ja anna tilauksille aikaa vahvistua. Adtraction ja GA4 edellyttävät erillisiä suostumuksia, joten suhdeluku on suuntaa antava.
 
 ## Vahvistettu takaisinvetotiedote
 
-Tarkista Ruokaviraston alkuperäisestä tiedotteesta täsmällinen tuote ja erät. Lisää laskurin ruokatunniste, erätunnukset (tai tieto kaikkien erien takaisinvedosta) sekä viranomaislinkki tiedostoon `src/data/foodRecalls.ts` ja julkaise muutos. Valitun ruoan kohdalle tulee erätiedote ja molemmat kauppalinkit (suora ja seurattava) poistuvat. Säilytä ilmoitus, kunnes tilanne on tarkistettu. Yleinen uutisvirta näyttää otsikoita, joista eräosumaa ei voi vahvistaa automaattisesti.
+Tarkista Ruokaviraston alkuperäisestä tiedotteesta täsmällinen tuote ja erät. Käytä takaisinvedon avaimena laskurin ruokatunnistetta tai luettelotuotteen suoraa pakkauskohtaista Peten URL:ia. Sama URL sulkee kyseisen pakkauksen myynnin kaikilta sen luetteloriveiltä. Lisää erätunnukset (tai tieto kaikkien erien takaisinvedosta) sekä viranomaislinkki tiedostoon `src/data/foodRecalls.ts` ja julkaise muutos. Valitun ruoan kohdalle tulee erätiedote ja molemmat kauppalinkit (suora ja seurattava) poistuvat. Säilytä ilmoitus, kunnes tilanne on tarkistettu. Yleinen uutisvirta näyttää otsikoita, joista eräosumaa ei voi vahvistaa automaattisesti.
 
 ## Puhenapit
 

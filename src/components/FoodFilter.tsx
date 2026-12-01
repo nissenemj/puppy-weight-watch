@@ -256,6 +256,9 @@ export function FoodFilter({
             <Label htmlFor="detailed-info">Yksityiskohtaiset tiedot</Label>
           </div>
         </div>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Vehnätön-rajaus perustuu tuotteen ilmoitettuun koostumukseen. Puuttuva tai ristiriitainen tieto jää haun ulkopuolelle. Tarkista ajantasainen koostumus ja mahdolliset jäämät pakkauksesta.
+        </p>
       </CardContent>
     </Card>
   )

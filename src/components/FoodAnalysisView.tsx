@@ -1,3 +1,5 @@
+import { catalogDiet, visibleFreeFrom, visibleNutritionFeatures } from "@/data/catalogDiet";
+import { CatalogDietSummary } from "@/components/CatalogDietSummary";
 import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -57,9 +59,10 @@ export default function FoodAnalysisView() {
   }
 
   const filteredFoods = foods.filter(food => {
-    if (filters.grainFree && !food.nutrition?.grain_free) return false
-    if (filters.wheatFree && !food.nutrition?.wheat_free) return false
-    if (filters.glutenFree && !food.nutrition?.gluten_free) return false
+    const diet = catalogDiet(food)
+    if (filters.grainFree && !diet.grainFree) return false
+    if (filters.wheatFree && !diet.wheatFree) return false
+    if (filters.glutenFree && !diet.glutenFree) return false
     if (filters.hypoallergenic && !food.nutrition?.special_features?.includes('Hypoallergeeninen')) return false
     if (filters.rawFood && food.food_type !== 'Raaka') return false
     if (filters.dryFood && food.food_type !== 'Kuiva') return false
@@ -272,7 +275,7 @@ export default function FoodAnalysisView() {
                             <div>
                               <h4 className="font-semibold mb-2">Erityisominaisuudet</h4>
                               <div className="space-y-1">
-                                {food.nutrition?.special_features?.map((feature, idx) => (
+                                {visibleNutritionFeatures(food).map((feature, idx) => (
                                   <Badge key={idx} variant="default" className="mr-1 mb-1">{feature}</Badge>
                                 ))}
                               </div>
@@ -312,35 +315,15 @@ export default function FoodAnalysisView() {
                       </CardHeader>
                       <CardContent>
                         <div className="space-y-3">
-                          <div className="grid grid-cols-3 gap-2 text-center">
-                            <div>
-                              <div className={`text-2xl ${food.nutrition?.grain_free ? 'text-green-600' : 'text-gray-400'}`}>
-                                {food.nutrition?.grain_free ? '✓' : '✗'}
-                              </div>
-                              <div className="text-xs">Viljaton</div>
-                            </div>
-                            <div>
-                              <div className={`text-2xl ${food.nutrition?.wheat_free ? 'text-green-600' : 'text-gray-400'}`}>
-                                {food.nutrition?.wheat_free ? '✓' : '✗'}
-                              </div>
-                              <div className="text-xs">Vehnätön</div>
-                            </div>
-                            <div>
-                              <div className={`text-2xl ${food.nutrition?.gluten_free ? 'text-green-600' : 'text-gray-400'}`}>
-                                {food.nutrition?.gluten_free ? '✓' : '✗'}
-                              </div>
-                              <div className="text-xs">Gluteeniton</div>
-                            </div>
-                          </div>
+                          <CatalogDietSummary food={food} />
 
                           {food.allergens && food.allergens.length > 0 && (
                             <div className="space-y-2">
-                              {food.allergens.filter(a => a.allergen_type === 'free_from').length > 0 && (
+                              {visibleFreeFrom(food).length > 0 && (
                                 <div>
                                   <h5 className="text-xs font-medium text-green-700 mb-1">Vapaa allergeeneista:</h5>
                                   <div className="flex flex-wrap gap-1">
-                                    {food.allergens
-                                      .filter(a => a.allergen_type === 'free_from')
+                                    {visibleFreeFrom(food)
                                       .map(allergen => (
                                         <Badge key={allergen.id} variant="secondary" className="text-xs bg-green-100 text-green-800">
                                           ✓ {allergen.allergen_name}
@@ -452,7 +435,7 @@ export default function FoodAnalysisView() {
                     ))}
                   </div>
 
-                  {selectedFoodData.some(food => food.nutrition?.special_features) && (
+                  {selectedFoodData.some(food => visibleNutritionFeatures(food).length) && (
                     <Card>
                       <CardHeader>
                         <CardTitle className="text-lg">Erityisominaisuuksien vertailu</CardTitle>
@@ -463,7 +446,7 @@ export default function FoodAnalysisView() {
                             <div key={food.id} className="border-b pb-2 last:border-b-0">
                               <h4 className="font-medium text-sm mb-2">{food.manufacturer} - {food.name}</h4>
                               <div className="flex flex-wrap gap-2">
-                                {food.nutrition?.special_features?.map((feature, idx) => (
+                                {visibleNutritionFeatures(food).map((feature, idx) => (
                                   <Badge key={idx} variant="outline" className="text-xs">
                                     {feature}
                                   </Badge>

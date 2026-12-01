@@ -4,8 +4,10 @@ import type { DogFood } from "@/services/dogFoodService";
 // Legacy catalogue rows have more than one product code for the same recipe.
 // Only map verified dry recipes to their manufacturer's current feeding table.
 const brit = { id: "brit-care-hypoallergenic-puppy", brand: "Brit", names: ["Brit Care Dog Hypoallergenic Puppy Lamb & Rice"] };
+const hauHau = { id: "hau-hau-puppy", brand: "Hau-Hau Champion", names: ["Hau-Hau Champion Pentu & Emo"] };
 const mini = { id: "royal-canin-mini-puppy-fi", brand: "Royal Canin", names: ["Royal Canin Mini Puppy"] };
 const verifiedRecipes: Partial<Record<string, { id: string; brand: string; names: string[] }>> = {
+  HHC_PUPPY_DRY: hauHau, HHC_PUPPY: hauHau,
   BC_PUPPY_DRY_LAMB: brit, BC_PUPPY_LAMB: brit,
   RC_MINI_PUPPY_DRY: mini, RC_MINI_PUPPY: mini,
   "RC-MAXI": { id: "royal-canin-maxi-puppy-fi", brand: "Royal Canin", names: ["Royal Canin Maxi Puppy", "Maxi Puppy"] },
