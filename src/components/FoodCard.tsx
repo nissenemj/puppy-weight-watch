@@ -1,3 +1,7 @@
+import { CatalogPackageLink } from "@/features/affiliate/AffiliateLinks";
+import { getCatalogFeedProduct } from "@/features/affiliate/catalogProducts";
+import { foodRecalls } from "@/data/foodRecalls";
+import { catalogDiet, supportsDietClaimsIn } from "@/data/catalogDiet";
 import { Link } from "react-router-dom";
 import { catalogCalculatorFood } from "@/data/catalogCalculatorFood";
 import { FoodRecallNotice } from "@/components/FoodRecallNotice";
@@ -144,9 +148,10 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
     else if (food.country_of_origin) features.push(`${food.country_of_origin}`)
     
     // Add nutrition-based features
-    if (food.nutrition?.grain_free || allFeatures.includes('Viljaton')) features.push("Viljaton")
-    if (food.nutrition?.wheat_free || allFeatures.includes('Vehnätön')) features.push("Vehnätön") 
-    if (food.nutrition?.gluten_free || allFeatures.includes('Gluteeniton')) features.push("Gluteeniton")
+    const diet = catalogDiet(food)
+    if (diet.grainFree) features.push("Viljaton")
+    if (diet.wheatFree) features.push("Vehnätön")
+    if (diet.glutenFree) features.push("Gluteeniton")
     if (allFeatures.some(f => f.includes('Hypoallergeeninen'))) features.push("Hypoallergeeninen")
     if (allFeatures.some(f => f.includes('B.A.R.F') || f.includes('Raaka'))) features.push("B.A.R.F.")
     if (allFeatures.some(f => f.includes('DHA') || f.includes('Omega'))) features.push("Omega-3")
@@ -193,6 +198,10 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
   }
 
   const calculatorFood = catalogCalculatorFood(food)
+  const packageProduct = getCatalogFeedProduct(food)
+  const safetyWarning = food.nutrition?.special_features?.includes('VAROITUS: Turvallisuusongelmat 2023')
+  const recallId = calculatorFood?.id ?? food.product_code
+  const recalled = foodRecalls[recallId] || (packageProduct && foodRecalls[packageProduct.url])
   const warning = calculatorFood ? null : getDosageWarning()
   const isEditing = editingFood?.id === food.id
   const isEnhancedEditing = enhancedEditingFood?.id === food.id
@@ -348,7 +357,7 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
               <span className="font-medium">Annostelumenetelmä:</span> {calculatorFood ? "Arvioitu aikuispaino ja ikä" : getDosageMethodLabel(food.dosage_method)}
             </div>
 
-            {food.nutrition?.special_features?.includes('VAROITUS: Turvallisuusongelmat 2023') && (
+            {safetyWarning && (
               <Alert variant="destructive" className="mb-3">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertDescription className="text-sm">
@@ -381,7 +390,7 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
               )}
             </div>
 
-            {food.notes && !(calculatorFood && food.notes.startsWith("Annostelutaulukkoa ei saatavilla")) && (
+            {food.notes && supportsDietClaimsIn(food, food.notes) && !(calculatorFood && food.notes.startsWith("Annostelutaulukkoa ei saatavilla")) && (
               <p className="text-sm text-muted-foreground">{food.notes}</p>
             )}
 
@@ -486,12 +495,15 @@ export function FoodCard({ food, onSelect, isSelected = false, showDetails = fal
             )}
           </div>
         </div>
+        <FoodRecallNotice foodId={recallId} productUrl={packageProduct?.url} />
         {calculatorFood && (
           <div className="space-y-2">
-            <FoodRecallNotice foodId={calculatorFood.id} />
             <Link className="site-link" to={`/calculator?ruoka=${calculatorFood.id}`}>Tarkista tämän ruoan päiväannos</Link>
             <p><a className="site-link" href={calculatorFood.sourceUrl}>Valmistajan annosteluohje</a></p>
           </div>
+        )}
+        {packageProduct && !recalled && !safetyWarning && !isEditing && !isEnhancedEditing && (
+          <CatalogPackageLink product={packageProduct} />
         )}
       </CardHeader>
 

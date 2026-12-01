@@ -8,6 +8,7 @@ import {
   getShopDestination,
   foodOfferAvailable,
   type ShopDestination,
+  type ShopPlacement,
 } from "./links";
 import { trackGa4ShopClick } from "@/utils/ga4";
 
@@ -77,19 +78,56 @@ export function PartnerShopLink({
   label?: string;
   children?: ReactNode;
 }) {
-  const choice = useAdtractionChoice();
   const shop = getShopDestination(destination);
-  const tracking = choice === "allowed" ? ADTRACTION_LINKS[destination] : undefined;
-  let affiliateHref = tracking;
-  if (tracking && (shop.placement === "food_result" || destination === "puppy_bowl")) {
-    const url = new URL(tracking);
+  return (
+    <ShopProductAnchor
+      shop={shop}
+      trackingUrl={ADTRACTION_LINKS[destination]}
+      product={getFeedProduct(destination)}
+      label={label}
+      reportPlacement={shop.placement === "food_result" || destination === "puppy_bowl"}
+    >
+      {children}
+    </ShopProductAnchor>
+  );
+}
+
+type FeedProduct = NonNullable<ReturnType<typeof getFeedProduct>>;
+
+export function CatalogPackageLink({ product }: { product: FeedProduct }) {
+  return (
+    <div className="affiliate-food-store catalog-food-package">
+      <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
+      <ShopProductAnchor
+        shop={{ name: "Peten Koiratarvike", url: product.url, placement: "food_catalog" }}
+        trackingUrl={product.affiliateUrl}
+        product={product}
+        label="Katso pakkaus ja hinta Peten Koiratarvikkeessa"
+        reportPlacement
+      />
+    </div>
+  );
+}
+
+function ShopProductAnchor({ shop, trackingUrl, product, label, children, reportPlacement }: {
+  shop: { name: string; url: string; placement: ShopPlacement };
+  trackingUrl?: string;
+  product?: FeedProduct;
+  label?: string;
+  children?: ReactNode;
+  reportPlacement?: boolean;
+}) {
+  const choice = useAdtractionChoice();
+  let affiliateHref = choice === "allowed" ? trackingUrl : undefined;
+  if (affiliateHref && reportPlacement) {
+    const url = new URL(affiliateHref);
     url.searchParams.set("epi", shop.placement);
     affiliateHref = url.href;
   }
-  const product = getFeedProduct(destination);
   return (
     <a
       className={product ? "affiliate-store-link affiliate-product-link" : "affiliate-store-link"}
+      data-catalog-package={shop.placement === "food_catalog" ? true : undefined}
       href={affiliateHref ?? shop.url}
       target="_blank"
       rel={

@@ -1,3 +1,5 @@
+import { visibleFreeFrom, visibleNutritionFeatures } from "@/data/catalogDiet";
+import { CatalogDietSummary } from "@/components/CatalogDietSummary";
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -18,11 +20,12 @@ export function IngredientInfo({ food }: IngredientInfoProps) {
   const fatSources = food.food_ingredients?.filter(i => i.ingredient_type === 'fat') || []
   
   const containsAllergens = food.allergens?.filter(a => a.allergen_type === 'contains') || []
-  const freeFromAllergens = food.allergens?.filter(a => a.allergen_type === 'free_from') || []
+  const features = visibleNutritionFeatures(food)
+  const freeFromAllergens = visibleFreeFrom(food)
 
   // Check if we have any data to display
   const hasIngredients = Boolean(food.food_ingredients?.length) || Boolean(food.ingredients)
-  const hasAllergens = Boolean(food.allergens?.length) || food.nutrition
+  const hasAllergens = Boolean(food.allergens?.length || food.special_features?.length || food.nutrition)
   const hasNutrition = food.nutrition
 
   // Don't render if no data available at all
@@ -148,30 +151,7 @@ export function IngredientInfo({ food }: IngredientInfoProps) {
               )}
             </div>
             
-            {food.nutrition && (
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t">
-                <div className="text-center">
-                  <div className={`text-2xl ${food.nutrition.grain_free ? 'text-green-600' : 'text-gray-400'}`}>
-                    {food.nutrition.grain_free ? '✓' : '✗'}
-                  </div>
-                  <div className="text-sm font-medium">Viljaton</div>
-                </div>
-                
-                <div className="text-center">
-                  <div className={`text-2xl ${food.nutrition.wheat_free ? 'text-green-600' : 'text-gray-400'}`}>
-                    {food.nutrition.wheat_free ? '✓' : '✗'}
-                  </div>
-                  <div className="text-sm font-medium">Vehnätön</div>
-                </div>
-                
-                <div className="text-center">
-                  <div className={`text-2xl ${food.nutrition.gluten_free ? 'text-green-600' : 'text-gray-400'}`}>
-                    {food.nutrition.gluten_free ? '✓' : '✗'}
-                  </div>
-                  <div className="text-sm font-medium">Gluteeniton</div>
-                </div>
-              </div>
-            )}
+            <CatalogDietSummary food={food} />
 
             {!hasAllergens && (
               <div className="text-center py-8 text-muted-foreground">
@@ -225,11 +205,11 @@ export function IngredientInfo({ food }: IngredientInfoProps) {
                   )}
                 </div>
                 
-                {food.nutrition.special_features && food.nutrition.special_features.length > 0 && (
+                {features.length > 0 && (
                   <div>
                     <h4 className="font-semibold mb-2">Erityisominaisuudet:</h4>
                     <div className="flex flex-wrap gap-2">
-                      {food.nutrition.special_features.map((feature, index) => (
+                      {features.map((feature, index) => (
                         <Badge key={index} variant="outline" className="bg-blue-50">
                           {feature}
                         </Badge>

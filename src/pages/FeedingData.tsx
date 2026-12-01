@@ -1,3 +1,6 @@
+import { AdtractionPreferences } from "@/features/affiliate/AffiliateLinks";
+import { getCatalogFeedProduct } from "@/features/affiliate/catalogProducts";
+import { catalogDiet } from "@/data/catalogDiet";
 import { IllustratedGuideIntro } from "@/components/GuideIllustration";
 import React, { useState, useEffect, useMemo } from 'react'
 import { MobileOptimizedLayout } from '@/components/MobileOptimizedLayout'
@@ -176,17 +179,13 @@ export default function FeedingData() {
       filtered = filtered.filter(food => food.dosage_method === filters.dosageMethod)
     }
 
-    // Allergen filters
-    if (filters.grainFree) {
-      filtered = filtered.filter(food => food.nutrition?.grain_free === true)
-    }
-
-    if (filters.wheatFree) {
-      filtered = filtered.filter(food => food.nutrition?.wheat_free === true)
-    }
-
-    if (filters.glutenFree) {
-      filtered = filtered.filter(food => food.nutrition?.gluten_free === true)
+    if (filters.wheatFree || filters.grainFree || filters.glutenFree) {
+      filtered = filtered.filter(food => {
+        const diet = catalogDiet(food)
+        return (!filters.wheatFree || diet.wheatFree) &&
+          (!filters.grainFree || diet.grainFree) &&
+          (!filters.glutenFree || diet.glutenFree)
+      })
     }
 
     // Protein source filter
@@ -216,6 +215,8 @@ export default function FeedingData() {
 
     return filtered
   }, [dogFoods, filters])
+
+  const hasPackages = dogFoods.some(food => getCatalogFeedProduct(food))
 
   const toggleDetails = (foodId: string) => {
     setShowDetails(prev =>
@@ -362,6 +363,13 @@ export default function FeedingData() {
             description="Tutustu koiranruokien tuotetietoihin ja valmistajien annosteluohjeisiin. Rajaa listaa pennullesi sopivien vaihtoehtojen löytämiseksi."
             artwork="feeding"
           />
+
+          {hasPackages && (
+            <aside className="my-4" aria-label="Ruokapakkausten mainoslinkit">
+              <p className="affiliate-product-disclosure">Sisältää Peten Koiratarvikkeen mainoslinkkejä.</p>
+              <AdtractionPreferences compact />
+            </aside>
+          )}
 
           {dogFoods.length === 0 && (
             <Card className="mb-8 bg-yellow-50 border-yellow-200">
@@ -574,19 +582,6 @@ export default function FeedingData() {
               </div>
 
 
-              {filteredFoods.length === 0 && dogFoods.length > 0 && (
-                <Card className="bg-white/80 backdrop-blur-sm">
-                  <CardContent className="text-center py-8">
-                    <Filter className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      Ei tuloksia
-                    </h3>
-                    <p className="text-gray-600">
-                      Muokkaa hakuehtoja löytääksesi tuotteita
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
             </TabsContent>
 
             <TabsContent value="analysis" className="space-y-6">

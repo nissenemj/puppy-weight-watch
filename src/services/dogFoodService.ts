@@ -82,6 +82,11 @@ export interface FeedingGuideline {
   created_at: string
 }
 
+// PostgREST embeds one-to-one relations as objects. Older responses used arrays.
+export function singleFoodRelation<T>(value: T | T[] | null | undefined): T | undefined {
+  return Array.isArray(value) ? value[0] : value ?? undefined;
+}
+
 export class DogFoodService {
   static async getAllDogFoods(): Promise<DogFood[]> {
     const { data, error } = await supabase
@@ -117,8 +122,8 @@ export class DogFoodService {
         ...all,
         allergen_type: all.allergen_type as FoodAllergen['allergen_type']
       })),
-      nutrition: item.food_nutrition ? (item.food_nutrition as any)[0] : undefined,
-      manufacturer_info: item.food_manufacturers ? (item.food_manufacturers as any)[0] : undefined
+      nutrition: singleFoodRelation<FoodNutrition>(item.food_nutrition),
+      manufacturer_info: singleFoodRelation<FoodManufacturer>(item.food_manufacturers)
     }))
   }
 

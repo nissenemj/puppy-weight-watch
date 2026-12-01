@@ -5,6 +5,15 @@ export const PETEN_NAME = "Peten Koiratarvike";
 export const PARTIOAITTA_NAME = "Partioaitta";
 
 export const PETEN_DESTINATIONS = {
+  "hau-hau-puppy": FEED_PRODUCTS["hau-hau-puppy"].url,
+  "royal-canin-labrador-puppy": FEED_PRODUCTS["royal-canin-labrador-puppy"].url,
+  "royal-canin-giant-puppy-fi": FEED_PRODUCTS["royal-canin-giant-puppy-fi"].url,
+  "brit-care-hypoallergenic-junior-large": FEED_PRODUCTS["brit-care-hypoallergenic-junior-large"].url,
+  "brit-care-hypoallergenic-adult-large-en": FEED_PRODUCTS["brit-care-hypoallergenic-adult-large-en"].url,
+  "hauhau-kana-riisi-kaura-adult-fi": FEED_PRODUCTS["hauhau-kana-riisi-kaura-adult-fi"].url,
+  "hauhau-lammas-riisi-kaura-adult-fi": FEED_PRODUCTS["hauhau-lammas-riisi-kaura-adult-fi"].url,
+  "hauhau-kana-riisi-kaura-small-fi": FEED_PRODUCTS["hauhau-kana-riisi-kaura-small-fi"].url,
+  "primadog-adult-fi": FEED_PRODUCTS["primadog-adult-fi"].url,
   kong_ultimate:
     "https://www.petenkoiratarvike.com/tuote/koiran-turvavyo-kong-ultimate-P203487?pid=203487",
   preparation:
@@ -37,6 +46,7 @@ export type ShopDestination = keyof typeof shopDestinations;
 
 export const SHOP_PLACEMENTS = {
   car_travel: { path: "/guides/retki", retailer: "peten" },
+  food_catalog: { path: "/guides/feeding", retailer: "peten" },
   food_result: { path: "/calculator", retailer: "peten" },
   preparation_guide: { path: "/guides/pennun-hankinnat", retailer: "peten" },
   winter_walk: { path: "/guides/retki", retailer: "partioaitta" },
@@ -144,5 +154,5 @@ export function isFoodShopDestination(key: string): key is PetenDestination {
 
 
 export function foodOfferAvailable(foodId: string): foodId is PetenDestination {
-  return isFoodShopDestination(foodId) && !foodRecalls[foodId];
+  return isFoodShopDestination(foodId) && !foodRecalls[foodId] && !foodRecalls[PETEN_DESTINATIONS[foodId]];
 }
