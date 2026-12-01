@@ -1,5 +1,6 @@
 import { PhotoCredit } from "@/components/PhotoCredit";
-import { useEffect } from "react";
+import { GuestMemory } from "@/components/GuestMemory";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ShoppingBag, Shield, HeartHandshake, MessageCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ const guides = [
 ];
 
 export default function LandingPage() {
+  const [hasMemory, setHasMemory] = useState(false);
   const { isGuest, guestWeightEntries } = useGuestAuth();
   const lastWeight = isGuest
     ? guestWeightEntries.reduce<WeightMeasurement | undefined>((latest, entry) => {
@@ -122,6 +124,7 @@ export default function LandingPage() {
               </Button>
             )}
           </div>
+          <GuestMemory onHasMemory={setHasMemory} />
           <div className="mt-4 flex flex-wrap gap-x-6">
             <Link to="/guides/pennun-hankinnat" className="site-link">
               Valmistaudu pennun tuloon <ArrowRight size={16} aria-hidden="true" />
@@ -148,10 +151,10 @@ export default function LandingPage() {
           <h2 id="home-book-title">Pienet hetket kirjaksi.</h2>
           <p>
             Hiekkaa kuonossa. Pallo tassujen välissä. Kokoa pennun ensimmäisen
-            vuoden kuvat ja muistot omaksi kirjaksi. Ensimmäistä sivua voi kokeilla ilman tiliä.
+            vuoden kuvat ja muistot omaksi kirjaksi. {!hasMemory && "Ensimmäistä sivua voi kokeilla ilman tiliä."}
           </p>
           <Button asChild className="editorial-primary">
-            <Link to="/puppy-book-landing#kokeile-kantta">Tee ensimmäinen kirjasivu</Link>
+            <Link to="/puppy-book-landing#kokeile-kantta">{hasMemory ? "Avaa pentukirjani" : "Tee ensimmäinen kirjasivu"}</Link>
           </Button>
         </div>
         <BookPhotoSpread />

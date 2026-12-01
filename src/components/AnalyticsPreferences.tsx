@@ -14,7 +14,7 @@ export function AnalyticsPreferences({ compact = false }: { compact?: boolean })
     <section className="analytics-preferences" aria-label="Analytiikka-asetukset">
       <p>
         Voit sallia Google-analytiikan, jotta tiedämme, kuinka moni saa
-        ruoka-annoksen laskettua tai tallentaa ensimmäisen punnituksen.
+        ruoka-annoksen laskettua, kirjaa painon tai tallentaa uuden muiston.
         {compact && <> <Link to="/cookies">Evästeasetukset</Link></>}
       </p>
       <div className="analytics-preferences-actions">

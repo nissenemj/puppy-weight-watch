@@ -1,3 +1,4 @@
+import { useRememberedFood } from "@/components/useRememberedFood";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,8 @@ const checkedDate = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC" });
 export default function AdvancedFoodCalculator() {
   const id = useId();
   const resultRegion = useRef<HTMLDivElement>(null);
-  const [foodId, setFoodId] = useState("");
+  const { remembered, remember, notice } = useRememberedFood("puppy", PUPPY_DOG_FOODS);
+  const [foodId, setFoodId] = useState(remembered);
   const [weightKg, setWeightKg] = useState("");
   const [age, setAge] = useState("");
   const [meals, setMeals] = useState("");
@@ -71,6 +73,7 @@ export default function AdvancedFoodCalculator() {
           <form
             className="space-y-4"
             onChange={() => {
+              if (foodId && remembered === foodId) trackGa4FoodStart("puppy");
               if (submitted) setStale(true);
               setSubmitted(false);
             }}
@@ -99,6 +102,12 @@ export default function AdvancedFoodCalculator() {
                 setWeightKg("");
               }}
             />
+            {remembered && <div className="space-y-1">
+              <p>{remembered === foodId ? "Selain muisti tämän ruoan. Tarkista pennun ikä ja arvioitu aikuispaino ennen laskemista." : "Selaimen muistissa on aiemmin valittu ruoka."}</p>
+              <button type="button" className="site-link" onClick={() => remember("")}>Unohda tallennettu ruoka</button>
+            </div>}
+            <span className="sr-only" aria-live="polite">{notice}</span>
+            {notice.startsWith("Ruokavalintaa ei") && <p role="alert">{notice}</p>}
             {food && (
               <>
                 <label className="puppy-food-field">
@@ -290,6 +299,9 @@ export default function AdvancedFoodCalculator() {
               <Link to="/weight-tracker#uusi-punnitus" className="site-link">
                 Tallenna pennun paino
               </Link>
+            )}
+            {amount !== null && remembered !== food.id && (
+              <button type="button" className="site-link" onClick={() => remember(food.id)}>Muista tämä ruoka tässä selaimessa</button>
             )}
             {amount !== null && <FoodShopLink foodId={food.id} />}
           </CardContent>

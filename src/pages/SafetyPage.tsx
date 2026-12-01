@@ -140,11 +140,9 @@ export default function SafetyPage() {
                 Edellinen: Annostelutiedot
               </Button>
             </Link>
-            <Link to="/guides">
-              <Button className="w-full sm:w-auto">
-                Takaisin tietopankkiin
-              </Button>
-            </Link>
+            <Button className="w-full sm:w-auto" asChild>
+              <Link to="/guides">Takaisin oppaisiin</Link>
+            </Button>
           </div>
 
           <BackToTopButton />

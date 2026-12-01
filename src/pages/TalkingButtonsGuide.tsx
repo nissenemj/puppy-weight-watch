@@ -2,7 +2,6 @@ import stellaPhoto from "@/assets/guide-photos/stella-kirja.webp";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import Footer from "@/components/Footer";
 import { PageIntro } from "@/components/PageIntro";
 import SEO from "@/components/SEO";
 
@@ -20,7 +19,7 @@ export default function TalkingButtonsGuide() {
         type="article"
       />
       <Link to="/guides" className="site-link">
-        <ArrowLeft size={16} aria-hidden="true" /> Takaisin tietopankkiin
+        <ArrowLeft size={16} aria-hidden="true" /> Takaisin oppaisiin
       </Link>
       <div className="talking-buttons-hero">
         <div>
@@ -190,7 +189,6 @@ export default function TalkingButtonsGuide() {
           </a>
         </section>
       </div>
-      <Footer />
     </article>
   );
 }

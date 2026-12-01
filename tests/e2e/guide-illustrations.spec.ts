@@ -160,7 +160,7 @@ for (const path of [
   test(`legacy guide illustration works ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await openPage(page, path);
-    const image = page.locator(".guide-illustration-intro img");
+    const image = page.locator(path === "/info/socialization-guide" ? ".socialization-intro img" : ".guide-illustration-intro img");
     await expect
       .poll(() =>
         image.evaluate(
@@ -305,7 +305,7 @@ test.describe("mobile image resolution", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await openPage(page, "/guides/socialization");
+    await openPage(page, "/guides/relaxation-protocol");
     const image = page.locator(".guide-illustration-intro img");
     await expect
       .poll(() =>

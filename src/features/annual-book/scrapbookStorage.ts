@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { scrapbookDraftSchema, type ScrapbookDraft } from "./scrapbook";
+import { trackGa4MemorySaved } from "@/utils/ga4";
+import { isPersonalMemory, scrapbookDraftSchema, type ScrapbookDraft } from "./scrapbook";
 
 export const SCRAPBOOK_DATABASE = "pentulaskuri-local-scrapbook";
 const STORE = "drafts";
@@ -95,12 +96,17 @@ async function writeRecord(
     const request = store.get(KEY);
     let failure: Error | undefined;
     let nextRevision = 0;
+    let addedMemory = false;
     request.onsuccess = () => {
       try {
         const current = parseRecord(request.result);
         if ((current?.revision ?? 0) !== expectedRevision)
           throw new ScrapbookConflict();
         nextRevision = expectedRevision + 1;
+        if (!preservePrevious) {
+          const previous = new Set(current?.draft.pages.filter(isPersonalMemory).map((page) => page.id));
+          addedMemory = checked.data.pages.some((page) => isPersonalMemory(page) && !previous.has(page.id));
+        }
         // Both records commit together. A quota error leaves the old book intact.
         if (preservePrevious && current) store.put(current, PREVIOUS_KEY);
         store.put({ revision: nextRevision, draft: checked.data }, KEY);
@@ -119,6 +125,7 @@ async function writeRecord(
     transaction.oncomplete = () => {
       db.close();
       resolve(nextRevision);
+      if (addedMemory) trackGa4MemorySaved();
     };
     transaction.onabort = transaction.onerror = () => {
       db.close();

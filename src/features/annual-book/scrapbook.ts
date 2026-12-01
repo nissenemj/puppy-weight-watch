@@ -151,3 +151,7 @@ export function newScrapbookDraft(): ScrapbookDraft {
 export function hasScrapbookContent(page: ScrapbookPage) {
   return Boolean(page.image || page.caption.trim());
 }
+
+export function isPersonalMemory(page: ScrapbookPage) {
+  return Boolean(page.caption.trim() || page.quote.trim() || (page.image && page.imageSource === "own"));
+}

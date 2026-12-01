@@ -1,3 +1,4 @@
+import { useRememberedFood } from "@/components/useRememberedFood";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ADULT_DOG_FOODS } from "@/data/adultDogFoods";
@@ -28,7 +29,8 @@ export default function AdultFoodCalculator({
 }) {
   const id = useId();
   const [weight, setWeight] = useState(currentWeight?.toString() ?? "");
-  const [foodId, setFoodId] = useState("");
+  const { remembered, remember, notice } = useRememberedFood("adult", ADULT_DOG_FOODS);
+  const [foodId, setFoodId] = useState(remembered);
   const [method, setMethod] = useState<"manufacturer" | "energy">(
     "manufacturer",
   );
@@ -73,6 +75,9 @@ export default function AdultFoodCalculator({
       <MissingFoodFeedback stage="adult" />
       <form
         noValidate
+        onChange={() => {
+          if (foodId && remembered === foodId) trackGa4FoodStart("adult");
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           const kg = parseAdultWeight(weight);
@@ -156,6 +161,12 @@ export default function AdultFoodCalculator({
                 setFoodId(nextFoodId);
               }}
             />
+            {remembered && <div className="space-y-1">
+              <p>{remembered === foodId ? "Selain muisti tämän ruoan. Tarkista koiran nykyinen paino ennen laskemista." : "Selaimen muistissa on aiemmin valittu ruoka."}</p>
+              <button type="button" className="site-link" onClick={() => remember("")}>Unohda tallennettu ruoka</button>
+            </div>}
+            <span className="sr-only" aria-live="polite">{notice}</span>
+            {notice.startsWith("Ruokavalintaa ei") && <p role="alert">{notice}</p>}
             <p>Tarkista, että tuotteen nimi vastaa omaa pakkaustasi.</p>
           </div>
         </div>
@@ -314,7 +325,10 @@ export default function AdultFoodCalculator({
               Seuraa aikuisen koiran painoa
             </Link>
           )}
-          {result && <FoodShopLink foodId={food.id} />}
+          {result && remembered !== food.id && (
+              <button type="button" className="site-link" onClick={() => remember(food.id)}>Muista tämä ruoka tässä selaimessa</button>
+            )}
+            {result && <FoodShopLink foodId={food.id} />}
         </div>
       )}
       {food && (

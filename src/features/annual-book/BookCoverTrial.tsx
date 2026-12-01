@@ -14,7 +14,7 @@ import { BookCoverPreview } from "./BookCoverPreview";
 import { BookPalettePicker } from "./BookPalettePicker";
 import { ScrapbookEditor } from "./ScrapbookEditor";
 import { ScrapbookBackup } from "./ScrapbookBackup";
-import { hasScrapbookContent } from "./scrapbook";
+import { hasScrapbookContent, isPersonalMemory } from "./scrapbook";
 import { useScrapbookDraft } from "./useScrapbookDraft";
 import { buildBookPages, type AnnualBook, type BookDesign } from "./model";
 import "@/styles/scrapbook-editor.css";
@@ -67,6 +67,7 @@ export function BookCoverTrial() {
     () => scrapbook.document.pages.filter(hasScrapbookContent),
     [scrapbook.document.pages],
   );
+  const hasMemories = scrapbook.document.pages.some(isPersonalMemory);
   const name = puppyName.trim() || "Oma pentu";
   const design: BookDesign = useMemo(
     () => ({
@@ -105,10 +106,11 @@ export function BookCoverTrial() {
       tabIndex={-1}
     >
       <div className="book-cover-trial-heading">
-        <h2 id={`${id}-title`}>Aloita yhdestä kuvasta.</h2>
+        <h2 id={`${id}-title`}>{hasMemories ? "Oma pentukirjasi" : "Aloita yhdestä kuvasta."}</h2>
         <p className="book-cover-trial-lead">
-          Ota kuva tai valitse suosikki puhelimesta. Saat heti oman kirjasivun.
-          Voit lisätä sanoja, vaihtaa pohjaa ja jatkaa myöhemmin.
+          {hasMemories
+            ? "Valitse muisto muokattavaksi tai lisää uusi sivu. Kirjasi on tallessa tässä selaimessa."
+            : "Ota kuva tai valitse suosikki puhelimesta. Saat heti oman kirjasivun. Voit lisätä sanoja, vaihtaa pohjaa ja jatkaa myöhemmin."}
         </p>
       </div>
       <ScrapbookEditor
