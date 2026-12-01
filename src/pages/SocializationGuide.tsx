@@ -1,5 +1,6 @@
+import SocializationPhotos from "@/components/SocializationPhotos";
 import { IllustratedGuideIntro } from "@/components/GuideIllustration";
-import React from 'react';
+import { useEffect } from 'react';
 import { MobileOptimizedLayout } from '@/components/MobileOptimizedLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,10 +12,15 @@ import InfoCard from '@/components/InfoCard';
 import InfoSection from '@/components/InfoSection';
 import InfoBadge from '@/components/InfoBadge';
 import BackToTopButton from '@/components/BackToTopButton';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 
 const SocializationGuide = () => {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
+
   const faqs = [
     {
       question: "Milloin sosiaalistaminen pitäisi aloittaa?",
@@ -51,6 +57,11 @@ const SocializationGuide = () => {
             className="mb-8"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <a href="#kohtaamisia-arjessa" className="p-3 rounded-lg border hover:bg-accent/10 transition-colors">
+                <MapPin className="h-5 w-5 text-primary mb-2" />
+                <h3 className="font-semibold">Kohtaamisia pennun arjessa</h3>
+                <p className="text-sm text-muted-foreground">Neljä tilannetta kuvina</p>
+              </a>
               <a href="#superpennun-mielen-rakennuspalikat" className="p-3 rounded-lg border hover:bg-accent/10 transition-colors">
                 <Zap className="h-5 w-5 text-primary mb-2" />
                 <h3 className="font-semibold">Superpennun mielen rakennuspalikat</h3>
@@ -83,11 +94,13 @@ const SocializationGuide = () => {
               </a>
               <a href="#paikalliset-resurssit" className="p-3 rounded-lg border hover:bg-accent/10 transition-colors">
                 <MapPin className="h-5 w-5 text-primary mb-2" />
-                <h3 className="font-semibold">Paikalliset resurssit Kuopiossa</h3>
-                <p className="text-sm text-muted-foreground">Koirakoulut ja turvalleset paikat</p>
+                <h3 className="font-semibold">Pentukurssi ja harjoittelupaikka läheltäsi</h3>
+                <p className="text-sm text-muted-foreground">Kouluttajat, koirakerhot ja harjoittelupaikat</p>
               </a>
             </div>
           </InfoCard>
+
+          <SocializationPhotos />
 
           <InfoCard
             title="Pennun tasapainoisen tulevaisuuden perusta"
@@ -451,241 +464,31 @@ const SocializationGuide = () => {
             </div>
           </InfoSection>
 
-          {/* Osa 7: Paikalliset resurssit Kuopiossa */}
           <InfoSection
             id="paikalliset-resurssit"
+            className="scroll-mt-24"
             sectionNumber="Osa 7"
-            title="Paikalliset resurssit Kuopiossa"
-            description="Ammattilaisen apu ja turvalliset ympäristöt"
+            title="Löydä pentukurssi ja harjoittelupaikka läheltäsi"
+            description="Näin löydät apua ja sopivan paikan harjoitella omalla paikkakunnallasi."
           >
-            <div className="space-y-6">
-              <InfoCard title="7.1 Ammattilaisen apu: Kuopion koirakoulutu" variant="warm">
-                <div className="space-y-4">
-                  <p className="text-sm mb-4">
-                    Ammattilaisen ohjaama pentukurssi on erinomainen tapa tarjota pennulle turvallisia sosiaalisia kokemuksia.
-                  </p>
-
-                  <div className="bg-primary/5 p-4 rounded-lg mb-4">
-                    <div className="flex items-start gap-2">
-                      <Info className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <div>
-                        <h4 className="font-semibold text-primary text-sm mb-1">Vinkki</h4>
-                        <p className="text-sm">
-                          Pentukurssien paikat täyttyvät nopeasti! Kannattaa olla ajoissa liikkeellä ja tutustua
-                          useampaan vaihtoehtoon ennen valintaa.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm border-collapse border border-border">
-                      <thead>
-                        <tr className="bg-muted">
-                          <th className="border border-border p-2 text-left">Palveluntarjoaja</th>
-                          <th className="border border-border p-2 text-left">Kurssit ja hinta</th>
-                          <th className="border border-border p-2 text-left">Huomioita</th>
-                          <th className="border border-border p-2 text-left">Linkki</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td className="border border-border p-2 font-medium">Musti ja Mirri</td>
-                          <td className="border border-border p-2">
-                            <div>
-                              <div className="font-medium">Pentukurssi (3-10 kk)</div>
-                              <div className="text-xs text-muted-foreground">4 x 60 min, 89€</div>
-                            </div>
-                          </td>
-                          <td className="border border-border p-2">Arjen taitoja rennossa ja turvallisessa ympäristössä</td>
-                          <td className="border border-border p-2">
-                            <a href="https://www.varaaheti.fi/trimmisfi/fi/kuopio_kolmisoppi/courses"
-                              target="_blank" rel="noopener noreferrer"
-                              className="text-primary hover:text-primary/80 text-xs underline">
-                              Ajanvaraus
-                            </a>
-                          </td>
-                        </tr>
-                        <tr className="bg-muted/50">
-                          <td className="border border-border p-2 font-medium">Pondera</td>
-                          <td className="border border-border p-2">
-                            <div>
-                              <div className="font-medium">Pentukurssi & arkitottelevaisuus</div>
-                              <div className="text-xs text-muted-foreground">Useita ikävaiheille</div>
-                            </div>
-                          </td>
-                          <td className="border border-border p-2">Tutkinnon suorittaneet eläintenkouluttajat, Kaivotie 23</td>
-                          <td className="border border-border p-2">
-                            <a href="https://www.pondera.fi/tuote-osasto/pentukurssit/"
-                              target="_blank" rel="noopener noreferrer"
-                              className="text-primary hover:text-primary/80 text-xs underline">
-                              Kotisivut
-                            </a>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="border border-border p-2 font-medium">Properro</td>
-                          <td className="border border-border p-2">
-                            <div>
-                              <div className="font-medium">ESKARI (yli 3 kk)</div>
-                              <div className="text-xs text-muted-foreground">4 viikkoa, 129€</div>
-                            </div>
-                          </td>
-                          <td className="border border-border p-2">Ryhmässä olemista, arkitaitoja ja hauskoja tehtäviä</td>
-                          <td className="border border-border p-2">
-                            <a href="https://www.properro.net/proeskari"
-                              target="_blank" rel="noopener noreferrer"
-                              className="text-primary hover:text-primary/80 text-xs underline">
-                              Ilmoittautuminen
-                            </a>
-                          </td>
-                        </tr>
-                        <tr className="bg-muted/50">
-                          <td className="border border-border p-2 font-medium">KPSH ry</td>
-                          <td className="border border-border p-2">
-                            <div>
-                              <div className="font-medium">Pentukurssi</div>
-                              <div className="text-xs text-muted-foreground">Arki- ja harrastuskoirille</div>
-                            </div>
-                          </td>
-                          <td className="border border-border p-2">Motivaatio, kontakti, hihnakäytös ja arjen haasteet</td>
-                          <td className="border border-border p-2">
-                            <a href="https://www.kpsh.net/harrastuslajit/muu-toiminta/pentukurssit/"
-                              target="_blank" rel="noopener noreferrer"
-                              className="text-primary hover:text-primary/80 text-xs underline">
-                              Kurssisivu
-                            </a>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="border border-border p-2 font-medium">Tassujen tahtiin</td>
-                          <td className="border border-border p-2">
-                            <div>
-                              <div className="font-medium">Pentukoulu (2-6 kk)</div>
-                              <div className="text-xs text-muted-foreground">Pienryhmät (2 koirakkoa)</div>
-                            </div>
-                          </td>
-                          <td className="border border-border p-2">Yksilöllinen ohjaus, Volttikatu 6 Savilahdessa</td>
-                          <td className="border border-border p-2">
-                            <a href="https://www.tassujentahtiin.fi/kurssit/"
-                              target="_blank" rel="noopener noreferrer"
-                              className="text-primary hover:text-primary/80 text-xs underline">
-                              Kurssit
-                            </a>
-                          </td>
-                        </tr>
-                        <tr className="bg-muted/50">
-                          <td className="border border-border p-2 font-medium">Tottis Studio HuiKee</td>
-                          <td className="border border-border p-2">
-                            <div>
-                              <div className="font-medium">Pentutreffit & kurssit</div>
-                              <div className="text-xs text-muted-foreground">12 vk-8 kk</div>
-                            </div>
-                          </td>
-                          <td className="border border-border p-2">Valvotut pentuleikit, Telkkistentie 6 Kelloniemessä</td>
-                          <td className="border border-border p-2">
-                            <a href="https://www.tottisstudiohuikee.fi/pennut-ja-arkitaidot"
-                              target="_blank" rel="noopener noreferrer"
-                              className="text-primary hover:text-primary/80 text-xs underline">
-                              Arkitaidot
-                            </a>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="border border-border p-2 font-medium">Koiraurheilukeskus SAVO</td>
-                          <td className="border border-border p-2">
-                            <div>
-                              <div className="font-medium">Pentujen tehokurssi</div>
-                              <div className="text-xs text-muted-foreground">Arkielämä & harrastusten pohjat</div>
-                            </div>
-                          </td>
-                          <td className="border border-border p-2">Suuri keskus Siilinjärvellä, noin 10 min Kuopiosta</td>
-                          <td className="border border-border p-2">
-                            <a href="https://www.koiraurheilukeskussavo.fi/kurssit-ja-valmennus/"
-                              target="_blank" rel="noopener noreferrer"
-                              className="text-primary hover:text-primary/80 text-xs underline">
-                              Kurssit
-                            </a>
-                          </td>
-                        </tr>
-                        <tr className="bg-muted/50">
-                          <td className="border border-border p-2 font-medium">Koirakoulu Kannustava</td>
-                          <td className="border border-border p-2">
-                            <div>
-                              <div className="font-medium">Yksityis- & ryhmätunnit</div>
-                              <div className="text-xs text-muted-foreground">Koko P-Savo</div>
-                            </div>
-                          </td>
-                          <td className="border border-border p-2">Erikoisosaaminen vireenhallinnassa ja metsästyskoirissa</td>
-                          <td className="border border-border p-2">
-                            <a href="https://www.koirakoulukannustava.fi"
-                              target="_blank" rel="noopener noreferrer"
-                              className="text-primary hover:text-primary/80 text-xs underline">
-                              Kotisivut
-                            </a>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </InfoCard>
-
-              <InfoCard title="7.2 Turvalliset leikkipaikat: Kuopion koirapuistot (vanhemmille koirille)" variant="cool">
-                <div className="space-y-4">
-                  <div className="bg-accent/10 p-4 rounded-lg border border-accent/20">
-                    <div className="flex items-start gap-2">
-                      <AlertTriangle className="h-5 w-5 text-accent mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-sm">
-                          Koirapuistot soveltuvat vasta vanhemmille, täysin rokotetuille ja sosiaalisesti taitaville koirille.
-                          Tarkasta puiston kunto aina etukäteen.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm border-collapse border border-border">
-                      <thead>
-                        <tr className="bg-muted">
-                          <th className="border border-border p-2 text-left">Puiston nimi</th>
-                          <th className="border border-border p-2 text-left">Sijainti</th>
-                          <th className="border border-border p-2 text-left">Aitaukset</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td className="border border-border p-2 font-medium">Maljapuron koirapuisto</td>
-                          <td className="border border-border p-2">Maljapuronpolku</td>
-                          <td className="border border-border p-2">Kaksi aitausta (isot/pienet)</td>
-                        </tr>
-                        <tr className="bg-muted/50">
-                          <td className="border border-border p-2 font-medium">Saarijärven koirapuisto</td>
-                          <td className="border border-border p-2">Rimpitie 1</td>
-                          <td className="border border-border p-2">Kaksi aitausta (isot/pienet)</td>
-                        </tr>
-                        <tr>
-                          <td className="border border-border p-2 font-medium">Inkilänmäen koirapuisto</td>
-                          <td className="border border-border p-2">Inkilänmäenkatu</td>
-                          <td className="border border-border p-2">Yksi yhteinen aitaus</td>
-                        </tr>
-                        <tr className="bg-muted/50">
-                          <td className="border border-border p-2 font-medium">Neulamäen koirapuisto</td>
-                          <td className="border border-border p-2">Neulamäentie</td>
-                          <td className="border border-border p-2">Yksi yhteinen aitaus</td>
-                        </tr>
-                        <tr>
-                          <td className="border border-border p-2 font-medium">Puijonlaakson koirapuisto</td>
-                          <td className="border border-border p-2">Sammakkolammentien läheisyydessä</td>
-                          <td className="border border-border p-2">Yksi yhteinen aitaus</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </InfoCard>
-            </div>
+            <InfoCard title="7.1 Näin löydät sopivan kouluttajan" variant="warm">
+              <div className="space-y-3">
+                <p>Suomen eläintenkouluttajat ry:n kouluttajalistaa voi selata alueittain. Jos lähistöllä ei järjestetä pentukurssia, kysy kouluttajalta etäohjausta. Myös oman alueesi kennelpiiristä voit tiedustella paikallisia koirakerhoja.</p>
+                <p>Ennen ilmoittautumista kysy, miten pentuja palkitaan, montako koiraa on samassa ryhmässä ja saako oma pentu katsella muita sivusta. Hyvä ohjaaja osaa kertoa, miten harjoitusta muutetaan, jos pentua jännittää.</p>
+                <ul className="list-disc space-y-2 pl-5">
+                  <li><a className="site-link" href="https://www.elaintenkouluttajat.com/kouluttajat/">Etsi kouluttaja omalta alueeltasi</a></li>
+                  <li><a className="site-link" href="https://www.kennelliitto.fi/yhteystiedot/kennelpiirit">Löydä oma kennelpiirisi</a></li>
+                </ul>
+              </div>
+            </InfoCard>
+            <InfoCard title="7.2 Valitse paikka harjoituksen mukaan" variant="cool">
+              <div className="space-y-3">
+                <p><strong>Katselua ja kuuntelua.</strong> Kotipihan reuna tai penkki kävelyreitin varrella riittää. Valitse paikka, josta näette kulkijat ja josta pääsette helposti lähtemään.</p>
+                <p><strong>Leikki tutun koiran kanssa.</strong> Sopikaa tapaaminen rauhalliseen paikkaan. Jos haluatte aidatun alueen omaan käyttöön, tarkista koirametsän varauskäytäntö ja aidan kunto ennen leikkiä.</p>
+                <p><strong>Kunnan koira-aitaukset.</strong> Hae oman kuntasi verkkosivulta sanoilla ”koirapuisto” tai ”koira-aitaus”. Tarkista paikan säännöt ja käy ensin katsomassa ympäristöä aidan ulkopuolelta.</p>
+                <Link className="site-link" to="/guides/retki#koirametsat">Etsi koirametsä kartalta</Link>
+              </div>
+            </InfoCard>
           </InfoSection>
 
           {/* Asiantuntijan suositukset */}

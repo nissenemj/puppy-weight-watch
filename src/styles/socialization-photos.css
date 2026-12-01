@@ -1,0 +1,53 @@
+.socialization-photos {
+  max-width: 62rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  scroll-margin-top: 6rem;
+  background: #f3f0e7;
+  color: #233f35;
+}
+
+.site-frame .socialization-photos h2 {
+  margin: 0;
+  font: 400 clamp(1.8rem, 4vw, 2.75rem)/1.12 Georgia, serif;
+  letter-spacing: -0.035em;
+}
+
+.socialization-photos > p {
+  margin: 0.75rem 0 1.5rem;
+  line-height: 1.6;
+}
+
+.socialization-photo-grid {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.socialization-photo-grid figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.socialization-photo-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.15;
+  object-fit: cover;
+}
+
+.site-frame .socialization-photo-grid h3 {
+  margin: 0.85rem 0 0.3rem;
+  font: 400 1.35rem/1.2 Georgia, serif;
+}
+
+.socialization-photo-grid p {
+  margin: 0;
+  color: #42534a;
+  line-height: 1.6;
+}
+
+@media (min-width: 640px) {
+  .socialization-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

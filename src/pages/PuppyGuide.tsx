@@ -1,3 +1,4 @@
+import { MealPhoto } from "@/components/MealPhoto";
 import { IllustratedGuideIntro } from "@/components/GuideIllustration";
 import React from 'react';
 import { MobileOptimizedLayout } from '@/components/MobileOptimizedLayout';
@@ -327,6 +328,7 @@ const PuppyGuide = () => {
                           Koira on luotu käyttämään nenäänsä. Kupista syömisen sijaan voit tarjoa osan päivän ruoasta virikkeellistämällä.
                         </p>
 
+                        <MealPhoto />
                         <div className="grid md:grid-cols-3 gap-4">
                           <div className="p-3 border rounded-lg">
                             <h4 className="font-semibold text-sm mb-2">Piilottelu</h4>

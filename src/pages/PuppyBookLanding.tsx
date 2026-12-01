@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { Link } from "react-router-dom";
 import { ArrowRight, Camera, ChartNoAxesCombined, PenLine } from "lucide-react";
 import SEO from "@/components/SEO";
@@ -88,6 +89,7 @@ export default function PuppyBookLanding() {
               fetchPriority="high"
               decoding="async"
             />
+            <figcaption><PhotoCredit /></figcaption>
           </figure>
         </section>
 

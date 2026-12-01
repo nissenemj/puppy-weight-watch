@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -8,8 +9,8 @@ import {
 import SEO from "@/components/SEO";
 import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/AffiliateLinks";
 import { ADTRACTION_LINKS } from "@/features/affiliate/links";
-import puppyHome from "@/assets/puppy-home-1200.webp";
-import puppyHomeSmall from "@/assets/puppy-home-640.webp";
+import puppyHome from "@/assets/guide-photos/pentu-pedissa-1200.webp";
+import puppyHomeSmall from "@/assets/guide-photos/pentu-pedissa-640.webp";
 import {
   usePreparation,
   preparationReady,
@@ -128,11 +129,11 @@ export default function PuppyStarterGuide() {
             srcSet={`${puppyHomeSmall} 640w, ${puppyHome} 1200w`}
             sizes="(min-width: 1024px) 520px, (min-width: 768px) 45vw, 100vw"
             width={1200}
-            height={800}
-            alt="Kuvituskuva pennusta peitolla kotona, vierellään valjaat ja vesikuppi"
+            height={675}
+            alt="Ruskea pentu lepää vaalealla pedillä sinisen peiton vieressä."
             fetchPriority="high"
           />
-          <figcaption>Tekoälyllä luotu kuvituskuva.</figcaption>
+          <figcaption>Oma peti, jossa saa levätä rauhassa. <PhotoCredit /></figcaption>
         </figure>
       </section>
 

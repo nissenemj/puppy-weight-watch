@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { sandMemory, type BookPhotoMemory } from "@/features/annual-book/exampleSpreads";
 
 export function BookPhotoSpread({
@@ -26,6 +27,7 @@ export function BookPhotoSpread({
         <span>{memory.category}</span>
         <strong>{memory.title}</strong>
         <p>{memory.caption}</p>
+        <PhotoCredit />
       </figcaption>
     </figure>
   );

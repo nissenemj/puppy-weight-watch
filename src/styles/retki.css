@@ -330,6 +330,10 @@
 .retki-scene-copy li + li { margin-top: 0.85rem; }
 .retki-scene-copy strong { color: var(--retki-ink); }
 
+.retki-evening-photo { margin: 2rem 0; scroll-margin-top: 6rem; }
+.retki-evening-photo img { display: block; width: 100%; aspect-ratio: 6 / 5; object-fit: cover; object-position: center 46%; }
+.retki-evening-photo figcaption { margin-top: 0.5rem; color: var(--retki-muted); font-size: 0.875rem; line-height: 1.5; }
+
 .retki-inline-links { display: grid; gap: 0.15rem; margin-top: 1.5rem; }
 .retki-inline-links .site-link { width: fit-content; min-height: 38px; color: var(--retki-muted); font-size: 0.83rem; }
 .retki-partner-link { margin-top: 0.35rem; }

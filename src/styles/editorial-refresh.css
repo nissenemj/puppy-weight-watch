@@ -410,3 +410,25 @@
     font-size: clamp(2rem, 9.3vw, 2.65rem);
   }
 }
+
+.owner-photo-credit {
+  display: inline-block;
+  margin-block-start: 0.25rem;
+  font: normal 0.8rem/1.5 system-ui, sans-serif;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.site-frame .book-landing-product figcaption { color: inherit; }
+
+.meal-photo { display: grid; align-items: center; gap: 1.25rem; max-width: 46rem; margin: 1.5rem 0; background: #f3f0e7; color: #233f35; }
+.meal-photo img { width: 100%; aspect-ratio: 1.2; object-fit: cover; object-position: center 78%; }
+.meal-photo figcaption { padding: 0 1.25rem 1rem; }
+.meal-photo strong { font: 400 1.5rem/1.2 Georgia, serif; }
+.meal-photo figcaption p { margin: 0.5rem 0; }
+.stella-book-photo { max-width: 22rem; margin: 1rem 0; }
+.stella-book-photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 47%; }
+.stella-book-photo figcaption { margin-top: 0.45rem; line-height: 1.5; }
+@media (min-width: 640px) {
+  .meal-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .meal-photo figcaption { padding: 1rem 1.25rem 1rem 0; }
+}
