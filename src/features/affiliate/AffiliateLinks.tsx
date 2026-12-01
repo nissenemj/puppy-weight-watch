@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PetenOfferPrice } from "./PetenOfferPrice";
 import { getFeedProduct } from "./feedProducts";
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
@@ -117,6 +118,8 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
   children?: ReactNode;
   reportPlacement?: boolean;
 }) {
+  const foodSku = product && (shop.placement === "food_result" || shop.placement === "food_catalog")
+    ? new URL(product.url).searchParams.get("pid") : null;
   const choice = useAdtractionChoice();
   let affiliateHref = choice === "allowed" ? trackingUrl : undefined;
   if (affiliateHref && reportPlacement) {
@@ -143,6 +146,7 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
           <img src={product.image} width={160} height={160} loading="lazy" decoding="async" alt="" />
           <span className="affiliate-product-copy">
             <strong>{product.name}</strong>
+            {foodSku && <PetenOfferPrice sku={foodSku} />}
             <span>{label}</span>
             {shop.name === "Partioaitta" && <small>Mainos · {shop.name}</small>}
           </span>

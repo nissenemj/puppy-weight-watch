@@ -5,7 +5,7 @@ import essentialLarge from "@/assets/peten/essential-beginning-large.webp";
 import essentialSmall from "@/assets/peten/essential-beginning-small.webp";
 import royalCaninMiniWet from "@/assets/peten/royal-canin-mini-puppy-wet.webp";
 import werratonEmoPentu from "@/assets/peten/werraton-emo-pentu.webp";
-import { getFeedProduct, petenFoodPackage } from "./feedProducts";
+import { getFeedProduct, petenFoodPackage, type PetenFoodSku } from "./feedProducts";
 
 type CatalogFood = Pick<
   DogFood,
@@ -19,8 +19,7 @@ type CatalogMatch = {
   foodType: CatalogFood["food_type"];
   name: string;
   image: string;
-  sku: string;
-  productPath: string;
+  sku: PetenFoodSku;
 };
 
 // Exact catalogue rows and in-stock Peten feed 2969 variants, checked 2026-12-01.
@@ -34,7 +33,6 @@ const matches: CatalogMatch[] = [
     name: "Acana Dog Puppy Junior, 2 kg",
     image: acanaPuppyJunior,
     sku: "113508",
-    productPath: "acana-dog-puppy-junior-P113505",
   },
   {
     codes: ["RC_MINI_PUPPY_WET"],
@@ -44,7 +42,6 @@ const matches: CatalogMatch[] = [
     name: "Royal Canin Mini Puppy Wet, 12 × 85 g",
     image: royalCaninMiniWet,
     sku: "139342",
-    productPath: "royal-canin-mini-puppy-wet-12-x-85-g-P139342",
   },
   {
     codes: ["WER-EP"],
@@ -54,7 +51,6 @@ const matches: CatalogMatch[] = [
     name: "Werraton Emo ja pentu, 4 kg",
     image: werratonEmoPentu,
     sku: "155927",
-    productPath: "werraton-emo-ja-pentu-P155927",
   },
   {
     codes: ["ESS_BEGIN_SMALL"],
@@ -64,7 +60,6 @@ const matches: CatalogMatch[] = [
     name: "Essential the Beginning Small Breed, 2,5 kg",
     image: essentialSmall,
     sku: "214106",
-    productPath: "essential-the-beginning-small-breed-P214093",
   },
   {
     codes: ["ESS_BEGIN_LARGE"],
@@ -74,7 +69,6 @@ const matches: CatalogMatch[] = [
     name: "Essential the Beginning Large Breed, 10 kg",
     image: essentialLarge,
     sku: "214094",
-    productPath: "essential-the-beginning-large-breed-10-kg-P214094",
   },
 ];
 
@@ -91,5 +85,5 @@ export function getCatalogFeedProduct(food: CatalogFood) {
       item.foodType === food.food_type,
   );
   if (!product) return undefined;
-  return petenFoodPackage(product.name, product.image, product.sku, product.productPath);
+  return petenFoodPackage(product.name, product.image, product.sku);
 }

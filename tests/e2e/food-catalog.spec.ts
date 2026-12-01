@@ -11,6 +11,10 @@ test("vehnättömät tuotetiedot, pakkauskuva ja suostumus toimivat mobiilissa",
     { ...base, id: "unknown", name: "Puuttuvat tiedot", product_code:"TEST-2", food_nutrition: null },
   ];
   await page.route(/\/rest\/v1\/dog_foods\?/, route=>route.fulfill({ json:rows }));
+  const now = Math.floor(Date.now() / 1000);
+  await page.route("**/api/peten-food-offers", route => route.fulfill({ json: {
+    checkedAt: now, offers: { "113508": { price: 1800, lowest30: 2000, perKg: 900, validUntil: now + 3600 } }
+  } }));
   await page.setViewportSize({width:390,height:844});
   await page.goto("/guides/feeding");
   await expect(page.getByText("Näytetään 3 / 3 tuotetta")).toBeVisible();
@@ -18,6 +22,8 @@ test("vehnättömät tuotetiedot, pakkauskuva ja suostumus toimivat mobiilissa",
   await expect(page.getByText("Näytetään 2 / 3 tuotetta")).toBeVisible();
   await expect(page.getByText("Puuttuvat tiedot",{exact:true})).toHaveCount(0);
   const pkg=page.getByRole("link",{name:/Acana Dog Puppy Junior.*Katso pakkaus/});
+  await expect(pkg).toContainText(/Tarjous 18,00\s*€/);
+  await expect(pkg).toContainText(/Alin hinta 30 päivän aikana 20,00\s*€/);
   await expect(pkg).toHaveAttribute("rel",/sponsored/);
   const direct=new URL((await pkg.getAttribute("href"))!);
   expect(direct.hostname).toBe("www.petenkoiratarvike.com");

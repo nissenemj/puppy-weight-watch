@@ -303,3 +303,6 @@ p.affiliate-product-disclosure { margin: 0 0 0.6rem; font-size: 0.875rem; font-w
  .weight-summary dd {font-size:1.15rem;}
  .site-footer-newsletter form > button {width:100%;}
 }
+
+.peten-offer-price { display: grid; gap: .15rem; color: #233f35; }
+.peten-offer-price small { font-size: .8125rem; }

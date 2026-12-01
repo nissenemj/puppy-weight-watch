@@ -1,3 +1,4 @@
+import foodPaths from "./petenFoodPaths.json";
 import savottaNiukka from "@/assets/partioaitta/savotta-niukka.webp";
 import petzlTikkina from "@/assets/partioaitta/petzl-tikkina.webp";
 import thermosFbb500 from "@/assets/partioaitta/thermos-fbb-500.webp";
@@ -22,8 +23,10 @@ function feedProduct(name: string, image: string, url: string, tracking: string)
   return { name, image, url, affiliateUrl: tracking + "&url=" + url };
 }
 
-export function petenFoodPackage(name: string, image: string, sku: string, productPath: string) {
-  const url = `https://www.petenkoiratarvike.com/tuote/${productPath}?pid=${sku}`;
+export type PetenFoodSku = keyof typeof foodPaths;
+
+export function petenFoodPackage(name: string, image: string, sku: PetenFoodSku) {
+  const url = `https://www.petenkoiratarvike.com/tuote/${foodPaths[sku]}?pid=${sku}`;
   return feedProduct(name, image, url,
     `https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=${sku}&fid=2969`);
 }
@@ -31,39 +34,30 @@ export function petenFoodPackage(name: string, image: string, sku: string, produ
 export const FEED_PRODUCTS = {
   "hau-hau-puppy": petenFoodPackage(
     "Hau-Hau Champion Pennuille ja emoille", hauHauPentuEmo, "216687",
-    "hau-hau-champion-kana-riisi-ja-kaura-pennuille-P205338",
   ),
   "royal-canin-labrador-puppy": petenFoodPackage(
     "Royal Canin Labrador Retriever Puppy", royalCaninLabradorPuppy, "005991",
-    "royal-canin-labrador-retriever-puppy-12-kg-P005991",
   ),
   "royal-canin-giant-puppy-fi": petenFoodPackage(
     "Royal Canin Giant Puppy", royalCaninGiantPuppy, "001450",
-    "royal-canin-giant-puppy-P001414",
   ),
   "brit-care-hypoallergenic-junior-large": petenFoodPackage(
     "Brit Care Hypoallergenic Junior Large Breed", britCareJuniorLarge, "201836",
-    "brit-care-dog-junior-large-breed-hypoallergenic-P201837",
   ),
   "brit-care-hypoallergenic-adult-large-en": petenFoodPackage(
     "Brit Care Hypoallergenic Adult Large Breed", britCareAdultLarge, "201839",
-    "brit-care-dog-adult-large-breed-hypoallergenic-P201838",
   ),
   "hauhau-kana-riisi-kaura-adult-fi": petenFoodPackage(
     "Hau-Hau Champion Kanaa, riisiä ja kauraa", hauHauKanaRiisiKaura, "216690",
-    "hau-hau-champion-kanaa-riisia-ja-kauraa-P205334",
   ),
   "hauhau-lammas-riisi-kaura-adult-fi": petenFoodPackage(
     "Hau-Hau Champion Lammasta, riisiä ja kauraa", hauHauLammasRiisiKaura, "216689",
-    "hau-hau-champion-lammas-riisi-ja-kaura-P205335",
   ),
   "hauhau-kana-riisi-kaura-small-fi": petenFoodPackage(
     "Hau-Hau Champion Kanaa, riisiä ja kauraa pienille koirille", hauHauPienille, "216688",
-    "hau-hau-champion-pienille-koirille-P208688",
   ),
   "primadog-adult-fi": petenFoodPackage(
     "PrimaDog Chicken & Potato", primadogChickenPotato, "154031",
-    "primadog-chicken-potato-P139586",
   ),
   "partioaitta_pack": feedProduct(
     "Savotta Niukka 20 l", savottaNiukka,
@@ -85,30 +79,20 @@ export const FEED_PRODUCTS = {
     "https://www.petenkoiratarvike.com/tuote/koiran-teraskuppi-liukuesteella-trixie-P105504?pid=105504",
     "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=105504&fid=2969",
   ),
-  "brit-care-hypoallergenic-puppy": feedProduct(
-    "Brit Care Hypoallergenic Puppy", britCarePuppy,
-    "https://www.petenkoiratarvike.com/tuote/brit-care-dog-puppy-hypoallergenic-P201829?pid=201829",
-    "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=201829&fid=2969",
+  "brit-care-hypoallergenic-puppy": petenFoodPackage(
+    "Brit Care Hypoallergenic Puppy", britCarePuppy, "201829",
   ),
-  "royal-canin-mini-puppy-fi": feedProduct(
-    "Royal Canin Mini Puppy", royalCaninMiniPuppy,
-    "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-puppy-P026604?pid=026605",
-    "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=026605&fid=2969",
+  "royal-canin-mini-puppy-fi": petenFoodPackage(
+    "Royal Canin Mini Puppy", royalCaninMiniPuppy, "026605",
   ),
-  "royal-canin-maxi-puppy-fi": feedProduct(
-    "Royal Canin Maxi Puppy", royalCaninMaxiPuppy,
-    "https://www.petenkoiratarvike.com/tuote/royal-canin-maxi-puppy-P001404?pid=001404",
-    "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=001404&fid=2969",
+  "royal-canin-maxi-puppy-fi": petenFoodPackage(
+    "Royal Canin Maxi Puppy", royalCaninMaxiPuppy, "001404",
   ),
-  "royal-canin-medium-puppy-fi": feedProduct(
-    "Royal Canin Medium Puppy, kuivaruoka", royalCaninMediumPuppy,
-    "https://www.petenkoiratarvike.com/tuote/royal-canin-medium-puppy-P001397?pid=001397",
-    "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=001397&fid=2969",
+  "royal-canin-medium-puppy-fi": petenFoodPackage(
+    "Royal Canin Medium Puppy, kuivaruoka", royalCaninMediumPuppy, "001397",
   ),
-  "royal-canin-mini-adult-fi": feedProduct(
-    "Royal Canin Mini Adult", royalCaninMiniAdult,
-    "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-adult-P026608?pid=207783",
-    "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=207783&fid=2969",
+  "royal-canin-mini-adult-fi": petenFoodPackage(
+    "Royal Canin Mini Adult", royalCaninMiniAdult, "207783",
   ),
 } as const;
 

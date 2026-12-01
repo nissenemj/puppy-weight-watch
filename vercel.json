@@ -1,5 +1,14 @@
 {
   "cleanUrls": true,
+  "functions": {
+    "api/peten-food-offers.py": {
+      "includeFiles": "src/features/affiliate/petenFoodPaths.json",
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    { "path": "/api/peten-food-offers", "schedule": "17 4 * * *" }
+  ],
   "trailingSlash": false,
   "redirects": [
     { "source": "/info/feeding-data", "destination": "/guides/feeding", "permanent": true },

@@ -24,6 +24,9 @@ Icebug FI sopii nastakävelykenkiin liukkaalla lenkkitiellä. Tarkista Suomen na
 
 `/guides/feeding` näyttää paikallisen pakkauskuvan ja mainostajan nimen vain tunnistetulle tuotteelle. Tarkista resepti, elämänvaihe, kuiva- tai märkäruoka sekä myytävän pakkauksen tuotetunnus Peten syötteestä. Luettelon EPI on `food_catalog` ja laskurin EPI on `food_result`. Suoran kauppalinkin saa auki myös ilman seurantasuostumusta.
 
+Pakkausten hinnat tarkistaa palvelin osoitteessa `/api/peten-food-offers`. Tuotannon `PETEN_PRODUCT_FEED_URL` on Peten Adtraction-syöte. Suora pakkausosoite ja tuotetunnus tulevat samasta tiedostosta `src/features/affiliate/petenFoodPaths.json`. Palvelin vertaa syötteen tarjoushintaa saman varastossa olevan pakkauskoon tuotesivulla näkyvään myyntihintaan ja lukee kaupan ilmoittaman 30 päivän alimman hinnan. Tarjousmerkki edellyttää sitä alempaa hintaa. Muuten kortti voi näyttää pelkän vahvistetun hinnan. Hinta vanhenee tunnissa tai syötteen aiemmin ilmoittamana päättymishetkenä. Vercel tarkistaa hinnat päivittäin ja ensimmäinen sivukäynti välimuistin vanhennuttua päivittää tiedot.
+
+
 ## Ensimmäisen kuukauden mittaus
 
 GA4:n tapahtuman `feeding_calculation_complete` parametri `partner_offer=shown` erottaa tulokset, joissa täsmälleen valitulle tuotteelle on tarjolla kauppalinkki. Edellytyksenä on analytiikkasuostumus. Seuraa rinnalla aloitettujen laskentojen valmistumista. `partner_shop_click` erottaa sijoittelun, kaupan ja suoran tai seurattavan linkin. Adtractionissa hyväksytyt tilaukset voi rajata EPI-arvoilla `food_result` ja `preparation_guide`. Käytä vain sijoittelutunnistetta. Laske hyväksytyt tilaukset EPI-arvolla `food_result` tuhatta GA4:n mittaamaa `partner_offer=shown`-tulosta kohden. Käytä samaa tarkastelujaksoa ja anna tilauksille aikaa vahvistua. Adtraction ja GA4 edellyttävät erillisiä suostumuksia, joten suhdeluku on suuntaa antava.
