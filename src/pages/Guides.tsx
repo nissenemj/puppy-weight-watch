@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import outdoorPhoto from "@/assets/editorial-snow.webp";
@@ -81,13 +82,16 @@ export default function Guides() {
         description="Valmistaudu pennun tuloon, löydä apua ensimmäisiin viikkoihin tai lähde yhteiselle retkelle."
       />
       <section className="editorial-featured-guide" aria-labelledby="outdoor-guide">
-        <img
-          src={outdoorPhoto}
-          width={768}
-          height={1024}
-          alt="Kaksi koiraa lumisella retkipolulla."
-          decoding="async"
-        />
+        <figure>
+          <img
+            src={outdoorPhoto}
+            width={768}
+            height={1024}
+            alt="Kaksi koiraa lumisella retkipolulla."
+            decoding="async"
+          />
+          <figcaption><PhotoCredit /></figcaption>
+        </figure>
         <div>
           <h2 id="outdoor-guide">Retki koiran kanssa</h2>
           <p>Suunnittele reitti, pakkaa tarpeellinen ja etsi lähin koirametsä.</p>

@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
@@ -26,6 +27,7 @@ import {
 import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/AffiliateLinks";
 import { ADTRACTION_LINKS } from "@/features/affiliate/links";
 import { PartioaittaBanner } from "@/features/affiliate/PartioaittaBanner";
+import sunsetPhoto from "@/assets/guide-photos/ilta-kalliolla.webp";
 import snowPhoto from "@/assets/editorial-snow.webp";
 import carPhoto from "@/assets/retki-automatka.webp";
 import kongProductPhoto from "@/assets/kong-ultimate-peten.webp";
@@ -345,7 +347,7 @@ export default function OutdoorDogGuide() {
             height={1024}
             fetchPriority="high"
           />
-          <figcaption>Kun reitti on sopiva, pienikin matka riittää.</figcaption>
+          <figcaption>Kun reitti on sopiva, pienikin matka riittää. <PhotoCredit /></figcaption>
         </motion.figure>
       </header>
 
@@ -412,7 +414,7 @@ export default function OutdoorDogGuide() {
               <figure>
                 <img src={carPhoto} width={1153} height={2048} loading="lazy" decoding="async"
                   alt="Frodo lepuuttaa päätään Ludon päällä auton takapenkillä. Koirien takana selkänojassa näkyvät turvavyön hihnat." />
-                <figcaption>Automatkalla Frodo käyttää Ludoa tyynynä.</figcaption>
+                <figcaption>Automatkalla Frodo käyttää Ludoa tyynynä. <PhotoCredit /></figcaption>
               </figure>
               <p>
                 Ludolla ja Frodolla on kummallakin oma KONG Ultimate -turvavyö.
@@ -530,6 +532,11 @@ export default function OutdoorDogGuide() {
                 saapumisohjeet omilta sivuilta.
               </li>
             </ul>
+            <figure className="retki-evening-photo" id="ilta-kalliolla">
+              <img src={sunsetPhoto} width={800} height={1067} loading="lazy" decoding="async"
+                alt="Kaksi ruskeaa koiraa seisoo ilta-auringon valaisemalla kalliolla metsän reunassa." />
+              <figcaption>Ludo ja Frodo ilta-auringossa. <PhotoCredit /></figcaption>
+            </figure>
             <section id="koirametsat" className="retki-map-card" aria-labelledby="koirametsat-title">
               <div className="retki-map-card-icon" aria-hidden="true"><Map size={24} /></div>
               <div>

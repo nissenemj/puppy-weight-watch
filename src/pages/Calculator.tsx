@@ -1,3 +1,4 @@
+import { MealPhoto } from "@/components/MealPhoto";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
@@ -95,6 +96,7 @@ export default function Calculator() {
             ))}
         </div>
       </section>
+      <MealPhoto />
       <VeterinaryDisclaimer variant="compact" />
       <Footer />
     </div>

@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ShoppingBag, Shield, HeartHandshake, MessageCircle, Plus } from "lucide-react";
@@ -138,6 +139,7 @@ export default function LandingPage() {
             fetchPriority="high"
             decoding="async"
           />
+          <figcaption><PhotoCredit /></figcaption>
         </figure>
       </section>
       <section className="site-book-feature" aria-labelledby="home-book-title">

@@ -1,3 +1,5 @@
+import stellaPhoto from "@/assets/guide-photos/stella-kirja.webp";
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/Footer";
@@ -38,6 +40,7 @@ export default function TalkingButtonsGuide() {
             height={1200}
             fetchPriority="high"
           />
+          <figcaption><PhotoCredit /></figcaption>
         </figure>
       </div>
       <div className="talking-buttons-content">
@@ -122,6 +125,11 @@ export default function TalkingButtonsGuide() {
         </section>
         <section aria-labelledby="button-books">
           <h2 id="button-books">Mistä meidän innostuksemme alkoi</h2>
+          <figure className="stella-book-photo">
+            <img src={stellaPhoto} width={560} height={996} loading="lazy" decoding="async"
+              alt="Ruskea koira kurkistaa Kuinka Stella oppi puhumaan -kirjan vierestä. Kannen kulmasta puuttuu pala." />
+            <figcaption>Meidän kappaleemme kirjasta <em>Kuinka Stella oppi puhumaan</em>. <PhotoCredit /></figcaption>
+          </figure>
           <ul className="talking-buttons-resources">
             <li>
               <h3>Kuinka Stella oppi puhumaan</h3>
