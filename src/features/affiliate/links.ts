@@ -2,6 +2,8 @@ export const PETEN_NAME = "Peten Koiratarvike";
 export const PARTIOAITTA_NAME = "Partioaitta";
 
 export const PETEN_DESTINATIONS = {
+  kong_ultimate:
+    "https://www.petenkoiratarvike.com/tuote/koiran-turvavyo-kong-ultimate-P203487?pid=203487",
   preparation:
     "https://www.petenkoiratarvike.com/kategoria/koirat/koiranpennut-10",
   "brit-care-hypoallergenic-puppy":
@@ -26,6 +28,7 @@ export type PetenDestination = keyof typeof PETEN_DESTINATIONS;
 export type ShopDestination = keyof typeof shopDestinations;
 
 export const SHOP_PLACEMENTS = {
+  car_travel: { path: "/guides/retki", retailer: "peten" },
   food_result: { path: "/calculator", retailer: "peten" },
   preparation_guide: { path: "/guides/pennun-hankinnat", retailer: "peten" },
   winter_walk: { path: "/guides/retki", retailer: "partioaitta" },
@@ -39,6 +42,14 @@ export function isPetenDestination(value: string): value is PetenDestination {
 }
 
 export function getShopDestination(destination: ShopDestination) {
+  if (destination === "kong_ultimate") {
+    return {
+      url: PETEN_DESTINATIONS.kong_ultimate,
+      name: PETEN_NAME,
+      trackingOrigin: "https://pin.petenkoiratarvike.com",
+      placement: "car_travel",
+    } as const;
+  }
   if (isPetenDestination(destination)) {
     return {
       url: PETEN_DESTINATIONS[destination],
@@ -104,9 +115,17 @@ export function readAdtractionLinks(raw: string | undefined) {
   return links;
 }
 
-export const ADTRACTION_LINKS = readAdtractionLinks(
-  import.meta.env.VITE_ADTRACTION_LINKS,
-);
+export const ADTRACTION_LINKS = {
+  kong_ultimate:
+    "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=203487&fid=2969&url=" +
+    PETEN_DESTINATIONS.kong_ultimate,
+  ...readAdtractionLinks(import.meta.env.VITE_ADTRACTION_LINKS),
+};
+
+export function isFoodShopDestination(key: string): key is PetenDestination {
+  return isPetenDestination(key) && getShopDestination(key).placement === "food_result";
+}
+
 export const HAS_CALCULATOR_ADTRACTION_LINKS = Object.keys(
   ADTRACTION_LINKS,
-).some((key) => isPetenDestination(key) && key !== "preparation");
+).some(isFoodShopDestination);

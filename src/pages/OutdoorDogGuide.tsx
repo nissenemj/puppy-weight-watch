@@ -27,6 +27,7 @@ import { AdtractionPreferences, PartnerShopLink } from "@/features/affiliate/Aff
 import { ADTRACTION_LINKS } from "@/features/affiliate/links";
 import { PartioaittaBanner } from "@/features/affiliate/PartioaittaBanner";
 import snowPhoto from "@/assets/editorial-snow.webp";
+import carPhoto from "@/assets/retki-automatka.webp";
 import retkiLandscape from "@/assets/retki-map-landscape.webp";
 import "@/styles/retki.css";
 
@@ -404,6 +405,29 @@ export default function OutdoorDogGuide() {
                 Luontoon · Koiran kanssa retkelle <ArrowUpRight size={15} aria-hidden="true" />
               </a>
             </div>
+            <aside id="automatka" className="retki-car-story" aria-labelledby="automatka-title">
+              <p className="retki-eyebrow">Mainos · Peten Koiratarvike</p>
+              <h3 id="automatka-title">Ludon ja Frodon paikat takapenkillä</h3>
+              <figure>
+                <img src={carPhoto} width={1080} height={720} loading="lazy" decoding="async"
+                  alt="Kaksi kiharakarvaista koiraa takapenkillä. Toinen istuu ja toinen lepää leuka tassuilla." />
+                <figcaption>Lavastettu kuva. Valjaat on vaihdettu kuvaan tekoälyllä. Katso turvavyön kiinnitys valmistajan ohjeesta.</figcaption>
+              </figure>
+              <p>
+                Ludolla ja Frodolla on kummallakin oma KONG Ultimate -turvavyö.
+                Molemmat löytävät mukavan asennon ja voivat vaihtaa sitä matkan
+                aikana. Meillä vyöt ovat pysyneet sotkeutumatta. Se tuo meille
+                mielenrauhaa automatkoilla.
+              </p>
+              <p>
+                Vyö kiinnitetään koiran autovaljaisiin. Tarkista auton ja valjaiden
+                yhteensopivuus sekä kiinnitysohje ennen käyttöä.{" "}
+                <a className="site-link" href="https://www.kongcompany.com/kong-ultimate-safety-tether/">
+                  KONGin tuote- ja käyttöohje
+                </a>
+              </p>
+              <PartnerShopLink destination="kong_ultimate" label="KONG Ultimate -turvavyö" />
+            </aside>
           </StoryScene>
 
           <StoryScene scene={retkiScenes[1]}>

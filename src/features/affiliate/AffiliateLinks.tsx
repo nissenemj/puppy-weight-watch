@@ -4,7 +4,7 @@ import { setAdtractionChoice, useAdtractionChoice } from "./choice";
 import {
   ADTRACTION_LINKS,
   getShopDestination,
-  isPetenDestination,
+  isFoodShopDestination,
   type ShopDestination,
 } from "./links";
 import { trackGa4ShopClick } from "@/utils/ga4";
@@ -83,7 +83,9 @@ export function PartnerShopLink({
       href={affiliateHref ?? shop.url}
       target="_blank"
       rel={
-        affiliateHref ? "sponsored noopener noreferrer" : "noopener noreferrer"
+        affiliateHref || shop.placement === "car_travel"
+          ? "sponsored noopener noreferrer"
+          : "noopener noreferrer"
       }
       onClick={() => trackGa4ShopClick(shop.placement, Boolean(affiliateHref))}
     >
@@ -97,7 +99,7 @@ export function PartnerShopLink({
 }
 
 export function FoodShopLink({ foodId }: { foodId: string }) {
-  if (foodId === "preparation" || !isPetenDestination(foodId)) return null;
+  if (!isFoodShopDestination(foodId)) return null;
   return (
     <div className="affiliate-food-store">
       <span>Sama tuote verkkokaupassa</span>
