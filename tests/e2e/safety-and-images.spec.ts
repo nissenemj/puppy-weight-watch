@@ -98,7 +98,7 @@ test("safety news shows source health and returns to the current guide index", a
     "href",
     "https://www.ruokavirasto.fi/elaimet/rehut/testitiedote/",
   );
-  await page.getByRole("link", { name: /Takaisin tietopankkiin/ }).click();
+  await page.getByRole("link", { name: /Takaisin oppaisiin/ }).click();
   await expect(page).toHaveURL(/\/guides$/);
   await expect(page.locator("main h1")).toBeVisible();
 });

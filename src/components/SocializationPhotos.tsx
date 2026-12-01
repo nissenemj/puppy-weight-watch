@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import catPhoto from "@/assets/guide-photos/kissa-ja-pentu.webp";
 import dogsPhoto from "@/assets/guide-photos/koirat-leikissa.webp";
@@ -40,13 +41,29 @@ const photos = [
   },
 ];
 
+export function SocializationIntro() {
+  const cat = photos[0];
+  return <section className="socialization-intro" aria-labelledby="social-title">
+    <div>
+      <Link to="/guides" className="site-link">Takaisin oppaisiin</Link>
+      <h1 id="social-title">Pennun sosiaalistaminen</h1>
+      <h2>Kokeile tänään</h2>
+      <p>Pysähtykää tutun pihan reunalle. Anna pennun katsella yhtä uutta asiaa siltä etäisyydeltä, jonka se itse valitsee. Kun pentu kääntyy pois, jatkakaa matkaa.</p>
+    </div>
+    <figure>
+      <img src={cat.src} width={672} height={cat.height} alt={cat.alt} fetchPriority="high" style={{ objectPosition: cat.focus }} />
+      <figcaption>{cat.tip} <PhotoCredit /></figcaption>
+    </figure>
+  </section>;
+}
+
 export default function SocializationPhotos() {
   return (
     <section id="kohtaamisia-arjessa" className="socialization-photos" aria-labelledby="kohtaamiset-title">
       <h2 id="kohtaamiset-title">Kohtaamisia pennun arjessa</h2>
       <p>Uuteen ääneen, eläimeen tai paikkaan saa tutustua ihan vain katselemalla.</p>
       <div className="socialization-photo-grid">
-        {photos.map((photo) => (
+        {photos.slice(1).map((photo) => (
           <figure key={photo.src}>
             <img
               src={photo.src}

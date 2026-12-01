@@ -111,7 +111,7 @@ function RetkiStage({ scene, id, onSelect }: {
   return (
     <aside id={id} className="retki-stage" aria-label="Retken eteneminen">
       <div className="retki-stage-topline">
-        <span>Retkikartta</span>
+        <span>Retken etapit</span>
         <span aria-hidden="true">{scene.number} / {retkiScenes.length}</span>
       </div>
       <div className="retki-stage-art">
@@ -245,6 +245,7 @@ export default function OutdoorDogGuide() {
   const [mapOpen, setMapOpen] = useState(false);
   const selectedStop = useRef<SceneId | null>(null);
   const mapTrigger = useRef<HTMLButtonElement>(null);
+  const mapReturnPosition = useRef(0);
   const active = retkiScenes.find((scene) => scene.id === activeScene) ?? retkiScenes[0];
 
   useEffect(() => {
@@ -292,6 +293,7 @@ export default function OutdoorDogGuide() {
     selectedStop.current = null;
     if (!id) {
       mapTrigger.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: mapReturnPosition.current, behavior: "instant" });
       return;
     }
     const target = document.getElementById(`retki-${id}`);
@@ -316,7 +318,6 @@ export default function OutdoorDogGuide() {
         </Link>
         <span className="retki-route-label">Oppaat / Ulkoilu</span>
       </div>
-      <AdtractionPreferences compact />
       <header className="retki-hero">
         <div className="retki-hero-copy">
           <p className="retki-kicker"><span /> ULKOILUOPAS · RETKI</p>
@@ -333,6 +334,7 @@ export default function OutdoorDogGuide() {
               </a>
             ))}
           </nav>
+          <a className="site-link mt-3 min-h-11" href="#koirametsat">Etsi koirametsä <Map size={16} aria-hidden="true" /></a>
         </div>
         <motion.figure
           className="retki-hero-photo"
@@ -363,7 +365,10 @@ export default function OutdoorDogGuide() {
         <RetkiStage scene={active} id="retkikartta" />
         <div className="retki-story">
           <div className="retki-mobile-map">
-            <Dialog open={mapOpen} onOpenChange={setMapOpen}>
+            <Dialog open={mapOpen} onOpenChange={(open) => {
+              if (open) mapReturnPosition.current = window.scrollY;
+              setMapOpen(open);
+            }}>
               <DialogTrigger asChild>
                 <Button ref={mapTrigger} type="button" className="editorial-primary rounded-full shadow-md">
                   <Map size={17} aria-hidden="true" />
@@ -376,7 +381,7 @@ export default function OutdoorDogGuide() {
               >
                 <DialogHeader className="pr-10 text-left">
                   <DialogTitle>Retken etapit</DialogTitle>
-                  <DialogDescription>Valitse kartalta etappi.</DialogDescription>
+                  <DialogDescription>Valitse vaihe, johon haluat siirtyä retkioppaassa.</DialogDescription>
                 </DialogHeader>
                 <RetkiStage scene={active} onSelect={selectStop} />
               </DialogContent>
@@ -410,6 +415,7 @@ export default function OutdoorDogGuide() {
             </div>
             <aside id="automatka" className="retki-car-story" aria-labelledby="automatka-title">
               <p className="retki-eyebrow">Mainos · Peten Koiratarvike</p>
+              <AdtractionPreferences compact />
               <h3 id="automatka-title">Ludon ja Frodon paikat takapenkillä</h3>
               <figure>
                 <img src={carPhoto} width={1153} height={2048} loading="lazy" decoding="async"

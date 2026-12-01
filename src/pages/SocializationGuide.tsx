@@ -1,5 +1,4 @@
-import SocializationPhotos from "@/components/SocializationPhotos";
-import { IllustratedGuideIntro } from "@/components/GuideIllustration";
+import SocializationPhotos, { SocializationIntro } from "@/components/SocializationPhotos";
 import { useEffect } from 'react';
 import { MobileOptimizedLayout } from '@/components/MobileOptimizedLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,14 +44,10 @@ const SocializationGuide = () => {
       <div className="min-h-screen bg-background page-with-navigation w-full overflow-x-hidden">
         <Navigation />
         <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-full min-w-0 space-y-8">
-          <IllustratedGuideIntro
-            title="Kattava opas pennun sosiaalistamiseen"
-            description="Ihmiset, toiset koirat ja uudet ympäristöt. Tutustu sosiaalistamisen aiheisiin pennun oma tahti huomioiden."
-            artwork="socialization"
-          />
+          <SocializationIntro />
 
           <InfoCard
-            title="Pika-navigaatio"
+            title="Oppaan aiheet"
             icon={<Calculator className="h-5 w-5" />}
             className="mb-8"
           >
@@ -60,7 +55,7 @@ const SocializationGuide = () => {
               <a href="#kohtaamisia-arjessa" className="p-3 rounded-lg border hover:bg-accent/10 transition-colors">
                 <MapPin className="h-5 w-5 text-primary mb-2" />
                 <h3 className="font-semibold">Kohtaamisia pennun arjessa</h3>
-                <p className="text-sm text-muted-foreground">Neljä tilannetta kuvina</p>
+                <p className="text-sm text-muted-foreground">Koirakaveri, aasi ja kauppareissu</p>
               </a>
               <a href="#superpennun-mielen-rakennuspalikat" className="p-3 rounded-lg border hover:bg-accent/10 transition-colors">
                 <Zap className="h-5 w-5 text-primary mb-2" />
@@ -117,7 +112,7 @@ const SocializationGuide = () => {
                 <h4 className="font-semibold text-primary mb-2">Keskeinen viesti</h4>
                 <p className="text-sm">
                   Jokainen pentu on ainutlaatuinen, ja sen tapa kohdata maailma riippuu rodusta, luonteesta ja aiemmista kokemuksista.
-                  Pitkä lista suoritettavia asioita on lähtökohta, mutta pennun kehonkieli on kompassi. Laatu korvaa aina määrän.
+                  Seuraa, haluaako pentu lähestyä, katsella vai lähteä. Valitse seuraava harjoitus sen mukaan.
                 </p>
               </div>
             </div>
@@ -134,11 +129,9 @@ const SocializationGuide = () => {
               <InfoCard title="1.1 Kriittinen ikkuna: elämän perusta" variant="warm">
                 <div className="space-y-4">
                   <div className="bg-accent/10 p-4 rounded-lg border border-accent/20">
-                    <h4 className="font-semibold text-accent mb-2">Tavoite: Mahdollisimman paljon positiivisia kokemuksia 3–16 viikon iässä</h4>
+                    <h4 className="font-semibold text-emerald-900 mb-2">Anna pennun tutustua omaan tahtiinsa</h4>
                     <p className="text-sm">
-                      Tämä ainutkertainen aikaikkuna on kuin aivojen supermuovautuva vaihe. Jopa 80% pennun aivoista
-                      kehittyy tänä aikana, ja kokemukset muovaavat pysyviä hermoratoja. Tämän kauden laiminlyöntiä
-                      on lähes mahdotonta paikata myöhemmin.
+                      Valitse rauhallinen hetki. Pentu voi katsella uutta asiaa etäältä tai palata tuttuun paikkaan.
                     </p>
                   </div>
 
@@ -152,20 +145,19 @@ const SocializationGuide = () => {
                 </div>
               </InfoCard>
 
-              <InfoCard title="1.2 Positiivisten kokemusten pankkitili: henkistä pääomaa ja resilienssiä" variant="cool">
+              <InfoCard title="1.2 Myönteinen kokemus pennun ehdoilla" variant="cool">
                 <div className="space-y-4">
                   <div className="bg-accent/10 p-4 rounded-lg border border-accent/20">
-                    <h4 className="font-semibold text-accent mb-2">Tavoite: Kerätä mahdollisimman suuri saldo positiivisia kokemuksia</h4>
+                    <h4 className="font-semibold text-emerald-900 mb-2">Kokeile yhtä asiaa kerrallaan</h4>
                     <p className="text-sm">
-                      Jokainen onnistunut, turvallinen kohtaaminen on talletus pennun "sosiaalistamisen pankkitilille".
-                      Tämä puskuri auttaa sitä selviytymään elämän yllättävistä ja pelottavista tilanteista.
+                      Esimerkiksi polkupyörää voi katsella ensin silloin, kun se seisoo paikallaan. Anna pennun itse päättää, haluaako se mennä lähemmäs.
                     </p>
                   </div>
 
                   <div className="bg-primary/5 p-3 rounded">
-                    <h4 className="font-semibold text-primary text-sm mb-1">Mielen supervoimaa</h4>
+                    <h4 className="font-semibold text-primary text-sm mb-1">Seuraavalla kerralla</h4>
                     <p className="text-sm">
-                      Suuri saldo opettaa pennulle, että uudet asiat ovat lähtökohtaisesti mielenkiintoisia, eivät pelottavia.
+                      Jos pentu jäi katselemaan uteliaana, voitte palata samaan paikkaan. Jos se pyrki pois, valitse rauhallisempi paikka tai lisätkää etäisyyttä.
                     </p>
                   </div>
                 </div>
@@ -283,7 +275,7 @@ const SocializationGuide = () => {
                   <div className="flex items-start gap-2">
                     <AlertTriangle className="h-5 w-5 text-accent mt-0.5 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold text-accent">Varoitus</h4>
+                      <h4 className="font-semibold text-emerald-900">Varoitus</h4>
                       <p className="text-sm mt-1">
                         Koirapuistot eivät ole sopivia paikkoja nuorille pennuille. Riski huonoihin kokemuksiin
                         ja tauteihin on liian suuri. Yksi pelottava tilanne voi jättää elinikäiset arvet.
@@ -322,7 +314,7 @@ const SocializationGuide = () => {
               <InfoCard title="3.4 Varo ylikuormittumista" variant="cool">
                 <div className="space-y-4">
                   <div className="bg-accent/10 p-4 rounded-lg border border-accent/20">
-                    <h4 className="font-semibold text-accent mb-2">Suurin riski: Ylikuormittuminen ja väsymys</h4>
+                    <h4 className="font-semibold text-emerald-900 mb-2">Suurin riski: Ylikuormittuminen ja väsymys</h4>
                     <p className="text-sm">
                       Väsynyt pentu ei opi, vaan stressaantuu.
                     </p>
@@ -543,16 +535,12 @@ const SocializationGuide = () => {
               Muista: jokainen päivä on arvokas sosiaalistamiselle. Aloita pienestä ja etene pennun tahdissa.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link to="/puppy-book">
-                <Button size="lg">
-                  Aloita Pentukirja
-                </Button>
-              </Link>
-              <Link to="/info">
-                <Button size="lg" variant="outline">
-                  Takaisin tietopankkiin
-                </Button>
-              </Link>
+              <Button size="lg" asChild>
+                <Link to="/puppy-book-landing#kokeile-kantta">Aloita pentukirja</Link>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <Link to="/guides">Takaisin oppaisiin</Link>
+              </Button>
             </div>
           </div>
         </div>

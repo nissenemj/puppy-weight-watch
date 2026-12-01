@@ -316,13 +316,13 @@
 .site-frame
   .site-tool
   :is(.food-result-panel, .adult-food-result)
-  :is(h2, h3, p, strong, a) {
+  :is(h2, h3, p, strong, a, button.site-link) {
   color: var(--editorial-cream);
 }
 .site-frame
   .site-tool
   :is(.food-result-panel, .adult-food-result)
-  a:focus-visible {
+  :is(a, button.site-link):focus-visible {
   outline-color: #f2b893 !important;
 }
 .food-result-panel .food-result-total {

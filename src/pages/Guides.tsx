@@ -21,7 +21,7 @@ const guideGroups = [
     title: "Ensimmäiset viikot",
     guides: [
       {
-        title: "Sosialisaatio-opas",
+        title: "Pennun sosiaalistaminen",
         description: "Auta pentua tutustumaan uusiin ihmisiin, paikkoihin ja ääniin.",
         href: "/guides/socialization",
       },
@@ -81,6 +81,10 @@ export default function Guides() {
         title="Oppaat pennun arkeen."
         description="Valmistaudu pennun tuloon, löydä apua ensimmäisiin viikkoihin tai lähde yhteiselle retkelle."
       />
+      <nav aria-label="Oppaiden oikopolut" className="mb-6 flex flex-wrap gap-x-6 gap-y-2">
+        <Link className="site-link min-h-11" to="/guides/retki#koirametsat">Etsi koirametsä <ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link className="site-link min-h-11" to="/guides/socialization#paikalliset-resurssit">Löydä pentukurssi <ArrowRight size={16} aria-hidden="true" /></Link>
+      </nav>
       <section className="editorial-featured-guide" aria-labelledby="outdoor-guide">
         <figure>
           <img

@@ -10,6 +10,7 @@ type EventName =
   | "feeding_product_missing"
   | "feeding_table_row_missing"
   | "partner_shop_click"
+  | "scrapbook_memory_saved"
   | "first_weight_saved"
   | "weight_follow_up_saved";
 type GoogleTag = (...command: unknown[]) => void;
@@ -192,6 +193,13 @@ export function trackGa4FoodResult(stage: Stage, method: "table" | "energy") {
     life_stage: stage,
     calculation_method: method,
   });
+}
+
+export function trackGa4MemorySaved() {
+  const path = window.location.pathname;
+  if (path === "/" || path === "/puppy-book-landing") {
+    sendEvent("scrapbook_memory_saved", site.origin + path);
+  }
 }
 
 export function trackGa4FirstWeight(
