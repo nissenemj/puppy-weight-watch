@@ -288,6 +288,21 @@
 .retki-stage-caption strong { display: block; color: #fff4de; font: 400 1.18rem/1.2 Georgia, serif; }
 
 .retki-story { min-width: 0; }
+.retki-gear { margin-top: 1.6rem; }
+.retki-gear-products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.6rem; }
+.retki-gear-products .affiliate-product-link {
+  position: relative; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0.8rem;
+}
+.retki-gear-products .affiliate-product-link img { height: 6rem; }
+.retki-gear-products .affiliate-product-copy { padding-right: 1.1rem; }
+.retki-gear-products .affiliate-product-link svg { position: absolute; right: 0.65rem; bottom: 0.85rem; }
+@media (max-width: 39rem) {
+  .retki-gear-products { grid-template-columns: minmax(0, 1fr); }
+  .retki-gear-products .affiliate-product-link { grid-template-columns: 3.75rem minmax(0, 1fr) auto; }
+  .retki-gear-products .affiliate-product-link img { height: 3.75rem; }
+  .retki-gear-products .affiliate-product-link svg { position: static; }
+}
+
 .retki-map-card { scroll-margin-top: 6rem; }
 .retki-scene {
   position: relative;

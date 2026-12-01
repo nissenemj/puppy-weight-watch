@@ -471,6 +471,14 @@ export default function OutdoorDogGuide() {
               <span><Check size={15} aria-hidden="true" /> talutin</span>
               <span><Check size={15} aria-hidden="true" /> näkyvyys</span>
             </div>
+            <aside className="retki-gear" aria-label="Retkivarusteet Partioaitasta">
+              <p className="affiliate-product-disclosure">Mainos · Partioaitta</p>
+              <div className="retki-gear-products">
+                <PartnerShopLink destination="partioaitta_pack" label="Päiväreppu" />
+                <PartnerShopLink destination="partioaitta_lamp" label="Otsalamppu" />
+                <PartnerShopLink destination="partioaitta_bottle" label="Termospullo" />
+              </div>
+            </aside>
           </StoryScene>
 
           <StoryScene scene={retkiScenes[2]}>
