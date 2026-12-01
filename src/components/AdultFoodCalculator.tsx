@@ -333,9 +333,9 @@ export default function AdultFoodCalculator({
           {result && remembered !== food.id && (
               <button type="button" className="site-link" onClick={() => remember(food.id)}>Muista tämä ruoka tässä selaimessa</button>
             )}
-            {result && <FoodShopLink foodId={food.id} />}
         </div>
       )}
+      {food && !stale && !error && result && <FoodShopLink foodId={food.id} />}
       {food && (
         <details>
           <summary>Valitun ruoan tiedot ja annostelutaulukko</summary>

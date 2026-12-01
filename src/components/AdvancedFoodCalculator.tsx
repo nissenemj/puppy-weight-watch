@@ -305,10 +305,10 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
             {amount !== null && remembered !== food.id && (
               <button type="button" className="site-link" onClick={() => remember(food.id)}>Muista tämä ruoka tässä selaimessa</button>
             )}
-            {amount !== null && <FoodShopLink foodId={food.id} />}
           </CardContent>
         </Card>
       )}
+      {food && submitted && amount !== null && <FoodShopLink foodId={food.id} />}
 
       <Card className="food-notes-panel">
         <CardHeader>

@@ -1,18 +1,21 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import AdvancedFoodCalculator from "../AdvancedFoodCalculator";
+
+function renderCalculator() {
+  const client = new QueryClient();
+  client.setQueryData(["peten-food-offers"], { checkedAt: Date.now() / 1000, offers: {} });
+  render(<QueryClientProvider client={client}><MemoryRouter><AdvancedFoodCalculator /></MemoryRouter></QueryClientProvider>);
+}
 
 function select(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
 function showPortion(food: string, weight: string, age: string, meals: string) {
-  render(
-    <MemoryRouter>
-      <AdvancedFoodCalculator />
-    </MemoryRouter>,
-  );
+  renderCalculator();
   select("Käytössä oleva penturuoka", food);
   select("Arvioitu aikuispaino taulukossa", weight);
   select("Pennun ikä taulukossa", age);
@@ -92,11 +95,7 @@ describe("valmistajan penturuokataulukko", () => {
   });
 
   it("näyttää valitun painon annokset ja siirtymän aikuisruokaan ilman annosta", () => {
-    render(
-      <MemoryRouter>
-        <AdvancedFoodCalculator />
-      </MemoryRouter>,
-    );
+    renderCalculator();
     select("Käytössä oleva penturuoka", "royal-canin-medium-puppy-fi");
     select("Arvioitu aikuispaino taulukossa", "11");
     fireEvent.click(screen.getByText("Valitun ruoan ruokintataulukko"));

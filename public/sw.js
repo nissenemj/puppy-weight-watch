@@ -78,6 +78,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Offer prices carry their own expiry and must never be replayed offline.
+  if (url.pathname === '/api/peten-food-offers') return;
+
   // Leave media and byte-range responses to the browser and the server.
   // Cache Storage rejects partial responses, and a full cached file cannot satisfy a range request.
   if (request.headers.has('range') || request.destination === 'audio' || request.destination === 'video') {
