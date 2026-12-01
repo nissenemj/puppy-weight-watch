@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { setAdtractionChoice, useAdtractionChoice } from "./choice";
@@ -69,9 +70,11 @@ export function AdtractionPreferences({
 export function PartnerShopLink({
   destination,
   label,
+  children,
 }: {
   destination: ShopDestination;
   label?: string;
+  children?: ReactNode;
 }) {
   const choice = useAdtractionChoice();
   const affiliateHref =
@@ -89,9 +92,8 @@ export function PartnerShopLink({
       }
       onClick={() => trackGa4ShopClick(shop.placement, Boolean(affiliateHref))}
     >
-      {affiliateHref && "Mainoslinkki · "}
-      {shop.name}
-      {label && ` · ${label}`}
+      {children}
+      <span>{affiliateHref && "Mainoslinkki · "}{shop.name}{label && ` · ${label}`}</span>
       <ExternalLink size={16} aria-hidden="true" />
       <span className="sr-only"> (avautuu uuteen välilehteen)</span>
     </a>

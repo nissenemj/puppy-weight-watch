@@ -20,9 +20,13 @@ test("the car travel photo and Peten product are shown with consent-aware links"
   const card = page.locator("#automatka");
   const link = card.getByRole("link", { name: /Peten Koiratarvike.*KONG Ultimate/ });
   await expect(card.getByText("Mainos · Peten Koiratarvike")).toBeVisible();
-  await expect(card.locator("figcaption")).toContainText("Frodo käyttää Ludoa tyynynä");
-  await card.getByRole("img").scrollIntoViewIfNeeded();
-  await expect.poll(() => card.locator("img").evaluate(el => el.naturalWidth)).toBe(1153);
+  await expect(card.getByText("Automatkalla Frodo käyttää Ludoa tyynynä.")).toBeVisible();
+  const familyPhoto = card.getByRole("img", { name: /Frodo lepuuttaa/ });
+  await familyPhoto.scrollIntoViewIfNeeded();
+  await expect.poll(() => familyPhoto.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1153);
+  const productPhoto = link.getByRole("img", { name: /KONG Ultimate/ });
+  await productPhoto.scrollIntoViewIfNeeded();
+  await expect.poll(() => productPhoto.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(600);
   await expect(link).toHaveAttribute("href", product);
   await page.getByRole("button", { name: "Salli Adtraction-seuranta" }).click();
   await expect(link).toHaveAttribute("href", tracked);
