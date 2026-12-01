@@ -1,5 +1,6 @@
 import { AdtractionPreferences } from "@/features/affiliate/AffiliateLinks";
 import { getCatalogFeedProduct } from "@/features/affiliate/catalogProducts";
+import { catalogFoodType, reviewFoodCatalog } from "@/data/reviewedFoods";
 import { catalogDiet } from "@/data/catalogDiet";
 import { IllustratedGuideIntro } from "@/components/GuideIllustration";
 import React, { useState, useEffect, useMemo } from 'react'
@@ -26,7 +27,7 @@ import { toast } from 'sonner'
 import BackToTopButton from '@/components/BackToTopButton'
 
 export default function FeedingData() {
-  const [dogFoods, setDogFoods] = useState<DogFood[]>([])
+  const [storedFoods, setDogFoods] = useState<DogFood[]>([])
   const [loading, setLoading] = useState(true)
   const [initializing, setInitializing] = useState(false)
   const [editingFood, setEditingFood] = useState<DogFood | null>(null)
@@ -66,6 +67,10 @@ export default function FeedingData() {
   }, [])
 
   const isAdmin = currentUser?.email === 'nissenemj@gmail.com'
+
+  const [showLegacy, setShowLegacy] = useState(false)
+  const dogFoods = useMemo(() => reviewFoodCatalog(storedFoods, isAdmin && showLegacy), [storedFoods, isAdmin, showLegacy])
+  const storedById = useMemo(() => new Map(storedFoods.map(food => [food.id, food])), [storedFoods])
 
   const loadDogFoods = async () => {
     try {
@@ -154,6 +159,7 @@ export default function FeedingData() {
       const searchLower = filters.searchTerm.toLowerCase()
       filtered = filtered.filter(food =>
         food.name.toLowerCase().includes(searchLower) ||
+        food.review?.name.toLowerCase().includes(searchLower) ||
         food.manufacturer.toLowerCase().includes(searchLower) ||
         food.product_code.toLowerCase().includes(searchLower)
       )
@@ -166,7 +172,7 @@ export default function FeedingData() {
 
     // Food type filter
     if (filters.foodType && filters.foodType !== 'all') {
-      filtered = filtered.filter(food => food.food_type === filters.foodType)
+      filtered = filtered.filter(food => catalogFoodType(food) === filters.foodType)
     }
 
     // Nutrition type filter
@@ -212,6 +218,8 @@ export default function FeedingData() {
         (food.special_features && food.special_features.length > 0)
       )
     }
+
+    if (filters.reviewedOnly) filtered = filtered.filter(food => food.review)
 
     return filtered
   }, [dogFoods, filters])
@@ -371,7 +379,7 @@ export default function FeedingData() {
             </aside>
           )}
 
-          {dogFoods.length === 0 && (
+          {storedFoods.length === 0 && isAdmin && (
             <Card className="mb-8 bg-yellow-50 border-yellow-200">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-yellow-800">
@@ -429,6 +437,8 @@ export default function FeedingData() {
               </div>
 
               <div className="mb-6 text-sm text-muted-foreground text-center">
+                {isAdmin && <label className="mb-2 block"><input type="checkbox" checked={showLegacy}
+                  onChange={event => setShowLegacy(event.target.checked)} /> Näytä ylläpidon alkuperäiset tietokantarivit</label>}
                 Näytetään {filteredFoods.length} / {dogFoods.length} tuotetta
               </div>
 
@@ -548,7 +558,8 @@ export default function FeedingData() {
                     <FoodCard
                       food={food}
                       showDetails={showDetails.includes(food.id)}
-                      isAdmin={isAdmin}
+                      storedFood={storedById.get(food.id)}
+                      isAdmin={isAdmin && storedById.has(food.id)}
                       onEdit={isAdmin ? setEditingFood : undefined}
                       onDelete={isAdmin ? deleteFood : undefined}
                       onUpdate={isAdmin ? updateFood : undefined}
@@ -559,6 +570,7 @@ export default function FeedingData() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        aria-expanded={showDetails.includes(food.id)}
                         onClick={() => toggleDetails(food.id)}
                         className="text-muted-foreground hover:text-foreground"
                       >

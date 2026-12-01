@@ -1,3 +1,4 @@
+import type { ReviewedFood } from "@/data/reviewedFoods"
 import { supabase } from "@/integrations/supabase/client"
 import { convertNullToUndefined } from "@/utils/typeUtils"
 
@@ -43,6 +44,8 @@ export interface FoodManufacturer {
 }
 
 export interface DogFood {
+  catalogRowIds?: string[]
+  review?: ReviewedFood
   id: string
   product_code: string
   name: string

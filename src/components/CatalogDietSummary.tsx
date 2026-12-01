@@ -9,7 +9,7 @@ export function CatalogDietSummary({ food }: { food: DogFood }) {
         <div key={key}>
           <dt className="text-sm font-medium">{dietLabels[key]}</dt>
           <dd className={claims[key] ? "text-sm text-green-700" : "text-xs text-muted-foreground"}>
-            {claims[key] ? "Kyllä" : "Ei vahvistettu"}
+            {claims[key] ? "Kyllä" : food.review?.[key] === false ? "Ei" : "Ei vahvistettu"}
           </dd>
         </div>
       ))}

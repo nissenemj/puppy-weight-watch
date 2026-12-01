@@ -17,9 +17,9 @@ test("vehnättömät tuotetiedot, pakkauskuva ja suostumus toimivat mobiilissa",
   } }));
   await page.setViewportSize({width:390,height:844});
   await page.goto("/guides/feeding");
-  await expect(page.getByText("Näytetään 3 / 3 tuotetta")).toBeVisible();
+  await expect(page.getByText("Näytetään 7 / 7 tuotetta")).toBeVisible();
   await page.getByRole("checkbox",{name:"Vehnätön",exact:true}).check();
-  await expect(page.getByText("Näytetään 2 / 3 tuotetta")).toBeVisible();
+  await expect(page.getByText("Näytetään 4 / 7 tuotetta")).toBeVisible();
   await expect(page.getByText("Puuttuvat tiedot",{exact:true})).toHaveCount(0);
   const pkg=page.getByRole("link",{name:/Acana Dog Puppy Junior.*Katso pakkaus/});
   await expect(pkg).toContainText(/Tarjous 18,00\s*€/);
@@ -39,4 +39,23 @@ test("vehnättömät tuotetiedot, pakkauskuva ja suostumus toimivat mobiilissa",
   await page.getByRole("checkbox",{name:"Vehnätön",exact:true}).check();
   await expect(page.getByText("Test - Kauraruoka",{exact:true})).toBeVisible();
   await expect(page.getByText("Test - Puuttuvat tiedot",{exact:true})).toHaveCount(0);
+});
+
+test("raakaruoka, kypsäpakaste sekä täydennysravinto löytyvät erikseen", async ({ page }) => {
+  await page.route(/\/rest\/v1\/dog_foods\?/, route => route.fulfill({ json: [] }));
+  await page.goto("/guides/feeding");
+  await page.getByRole("checkbox", { name: "Lähteistä tarkistetut" }).check();
+  await page.getByRole("combobox", { name: "Ruokatyyppi" }).click();
+  await page.getByRole("option", { name: "Raakaruoka" }).click();
+  await page.getByRole("combobox", { name: "Ravintotyyppi" }).click();
+  await page.getByRole("option", { name: "Täydennysravinto", exact: true }).click();
+  await expect(page.getByText("DIBO Nautajauheliha", {exact:true})).toBeVisible();
+  await page.getByRole("button", {name:"Näytä ainesosatiedot"}).click();
+  const panel = page.getByRole("region", {name:"Tarkistetut tuotetiedot"});
+  await expect(panel).toContainText("212 kcal / 100 g");
+  await expect(panel.getByRole("link", {name:/K-Ruoka/})).toHaveAttribute("href", /6410180005247/);
+  await page.getByRole("combobox", { name: "Ruokatyyppi" }).click();
+  await page.getByRole("option", { name: "Kypsäpakaste" }).click();
+  await expect(page.getByText("PentuNEU 500 g", {exact:true})).toBeVisible();
+  await expect(page.getByText("DIBO Nautajauheliha", {exact:true})).toHaveCount(0);
 });
