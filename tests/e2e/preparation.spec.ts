@@ -1,17 +1,14 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { test, expect } from "../fixtures/navigation";
+import { test, expect, SCRAPBOOK_DATABASE } from "../fixtures/navigation";
 import { newPreparation } from "../../src/features/preparation/model";
 import {
   PREPARATION_DATABASE,
   type SavedPreparation,
 } from "../../src/features/preparation/storage";
 import { newScrapbookDraft } from "../../src/features/annual-book/scrapbook";
-import {
-  SCRAPBOOK_DATABASE,
-  type SavedScrapbook,
-} from "../../src/features/annual-book/scrapbookStorage";
+import type { SavedScrapbook } from "../../src/features/annual-book/scrapbookStorage";
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 const guide = "/guides/pennun-hankinnat";
