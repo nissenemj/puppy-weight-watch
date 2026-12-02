@@ -301,7 +301,7 @@ test.describe("automatic puppy book", () => {
       await chooseMemories(page);
       await steps
         .getByRole("button", {
-          name: "3. Esikatsele ja tallenna PDF",
+          name: "3. Esikatsele, tulosta tai tallenna PDF",
           exact: true,
         })
         .click();
@@ -323,7 +323,7 @@ test.describe("automatic puppy book", () => {
         .click();
       await steps
         .getByRole("button", {
-          name: "3. Esikatsele ja tallenna PDF",
+          name: "3. Esikatsele, tulosta tai tallenna PDF",
           exact: true,
         })
         .click();
