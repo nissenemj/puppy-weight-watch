@@ -1,10 +1,14 @@
 import { getFeedProduct } from "@/features/affiliate/feedProducts";
 import { FoodRecallNotice } from "@/components/FoodRecallNotice";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import products from "@/data/reviewedFoodProducts.json";
+import { trackGa4EmptyFoodFilter } from "@/utils/ga4";
 import {
   DOG_FOOD_INGREDIENTS,
   FOOD_INGREDIENT_LABELS,
   matchesFoodIngredients,
+  ingredientState,
+  type FoodIngredients,
   type AnimalIngredient,
   type FoodIngredient,
 } from "@/data/dogFoodIngredients";
@@ -17,7 +21,23 @@ const ingredientOptions = (
 
 const percentage = new Intl.NumberFormat("fi");
 
+// These recipes have composition sources but no unambiguous puppy dose table.
+const referenceProfiles: Record<string, FoodIngredients> = {
+  MUSH_EVERYDAY_ICEBLUE: {
+    proteins: ["beef", "fish"], ingredients: [], crudeProteinPercent: 14.8,
+    confirmedAbsent: ["chicken", "egg"],
+  },
+  "HILLS-WET": {
+    proteins: ["beef"], ingredients: ["fish"], crudeProteinPercent: 7, confirmedAbsent: [],
+  },
+};
+const puppyReferences = products.filter(food => referenceProfiles[food.code]).map(food => ({
+  id: food.code, name: food.name, sourceUrl: food.sources[0].url, recipe: referenceProfiles[food.code],
+  hasDose: false,
+}));
+
 interface FoodCatalogFieldProps {
+  stage: "puppy" | "adult";
   id: string;
   name?: string;
   label: string;
@@ -31,6 +51,7 @@ interface FoodCatalogFieldProps {
 
 export function FoodCatalogField({
   id,
+  stage,
   name,
   label,
   placeholder,
@@ -57,6 +78,28 @@ export function FoodCatalogField({
   const selected = available.find((food) => food.id === value);
   const recipe = selected && DOG_FOOD_INGREDIENTS[selected.id];
   const filtersActive = Boolean(protein || excluded.length);
+
+  const alternatives = available.length || !filtersActive ? [] : [
+    ...foods.map(food => ({ ...food, recipe: DOG_FOOD_INGREDIENTS[food.id], hasDose: true })),
+    ...(stage === "puppy" ? puppyReferences : []),
+  ].flatMap(food => {
+    const { recipe } = food;
+    if (!recipe || !matchesFoodIngredients(recipe, protein, []) ||
+        excluded.some(key => ingredientState(recipe, key) === "present")) return [];
+    const unknown = excluded.filter(key => ingredientState(recipe, key) === "unknown");
+    const confirmed = excluded.filter(key => ingredientState(recipe, key) === "absent");
+    return [{ ...food, unknown, confirmed }];
+  }).sort((a, b) => b.confirmed.length - a.confirmed.length);
+
+  const filterKey = [protein || "all", ...[...excluded].sort()].join(",");
+  const reportedFilters = useRef(new Set<string>());
+  useEffect(() => {
+    if (available.length || !filtersActive || reportedFilters.current.has(filterKey)) return;
+    const timeout = window.setTimeout(() => {
+      if (trackGa4EmptyFoodFilter(stage, filterKey)) reportedFilters.current.add(filterKey);
+    }, 750);
+    return () => window.clearTimeout(timeout);
+  }, [available.length, filtersActive, filterKey, stage]);
 
   function updateFilters(
     nextProtein: AnimalIngredient | "",
@@ -159,9 +202,24 @@ export function FoodCatalogField({
         </div>
         <p role="status" className="site-field-hint">
           {available.length === 0
-            ? "Rajauksilla ei löytynyt ruokia. Muuta tai tyhjennä suodattimet."
+            ? "Näillä valinnoilla ei löydy laskuriruokaa, jonka koostumus täyttää kaikki rajaukset."
             : `Ruokalistassa ${available.length} / ${foods.length} tuotetta.`}
         </p>
+        {alternatives.length > 0 && (
+          <details className="food-catalog-details">
+            <summary>Tarkista tuotetiedot ({alternatives.length})</summary>
+            <ul className="space-y-3 pb-2 text-sm">
+              {alternatives.map(item => (
+                <li key={item.id}>
+                  <a className="site-link" href={item.sourceUrl}>{item.name}</a>
+                  {item.confirmed.length > 0 && <p>Reseptistä poissuljettu · {item.confirmed.map(key => FOOD_INGREDIENT_LABELS[key].toLocaleLowerCase("fi")).join(", ")}.</p>}
+                  {item.unknown.length > 0 && <p>Poissulku vahvistamatta · {item.unknown.map(key => FOOD_INGREDIENT_LABELS[key].toLocaleLowerCase("fi")).join(", ")}.</p>}
+                  {!item.hasDose && <p>Tälle ruoalle ei ole varmistettua annostaulukkoa laskurissa.</p>}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         {filtersActive && (
           <button
             type="button"
@@ -208,7 +266,7 @@ export function FoodCatalogField({
                   <dd>
                     {[...new Set([...recipe.proteins, ...recipe.ingredients])]
                       .map((key) => FOOD_INGREDIENT_LABELS[key])
-                      .join(", ")}
+                      .join(", ") || "Yksittäisiä raaka-aineita ei eritellä."}
                   </dd>
                 </div>
               </dl>

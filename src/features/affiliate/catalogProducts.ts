@@ -3,7 +3,6 @@ import type { DogFood } from "@/services/dogFoodService";
 import acanaPuppyJunior from "@/assets/peten/acana-puppy-junior.webp";
 import essentialLarge from "@/assets/peten/essential-beginning-large.webp";
 import essentialSmall from "@/assets/peten/essential-beginning-small.webp";
-import royalCaninMiniWet from "@/assets/peten/royal-canin-mini-puppy-wet.webp";
 import werratonEmoPentu from "@/assets/peten/werraton-emo-pentu.webp";
 import { getFeedProduct, petenFoodPackage, type PetenFoodSku } from "./feedProducts";
 
@@ -33,15 +32,6 @@ const matches: CatalogMatch[] = [
     name: "Acana Dog Puppy Junior, 2 kg",
     image: acanaPuppyJunior,
     sku: "113508",
-  },
-  {
-    codes: ["RC_MINI_PUPPY_WET"],
-    catalogName: "Royal Canin Mini Puppy (märkäruoka)",
-    manufacturer: "Royal Canin",
-    foodType: "Märkä",
-    name: "Royal Canin Mini Puppy Wet, 12 × 85 g",
-    image: royalCaninMiniWet,
-    sku: "139342",
   },
   {
     codes: ["WER-EP"],

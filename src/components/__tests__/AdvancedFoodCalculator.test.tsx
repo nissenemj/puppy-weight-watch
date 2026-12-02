@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
 import AdvancedFoodCalculator from "../AdvancedFoodCalculator";
 
 function renderCalculator() {
@@ -69,6 +70,30 @@ describe("valmistajan penturuokataulukko", () => {
       ).toHaveAttribute("href", expect.stringMatching(/^https:\/\//));
     },
   );
+
+  it("näyttää märkäruoan pussit, grammojen desimaalit ja kaksi eri pakkausta", () => {
+    const result = showPortion("royal-canin-mini-puppy-gravy", "5", "4", "2");
+    expect(result.getByText("467,5 g")).toBeInTheDocument();
+    expect(result.getByText(/5,5 annospussia/)).toBeInTheDocument();
+    const weights = screen.getByLabelText<HTMLSelectElement>("Arvioitu aikuispaino taulukossa");
+    expect(Array.from(weights.options, option => option.value)).toEqual(["", "4", "5", "6", "7", "8", "10"]);
+    expect(screen.getByRole("link", { name: /12 × 85 g/ })).toHaveAttribute("href", expect.stringContaining("?pid=139342"));
+    expect(screen.getByRole("link", { name: /48 × 85 g/ })).toHaveAttribute("href", expect.stringContaining("48x85g-1393421393424"));
+  });
+
+  it("säilyttää vehnä- ja kanarajaukset ja kertoo, mikä tieto puuttuu", () => {
+    renderCalculator();
+    fireEvent.click(screen.getByText("Suodata proteiinin ja ainesosien mukaan"));
+    for (const name of ["Vehnä", "Kana"]) fireEvent.click(screen.getByRole("checkbox", { name }));
+    fireEvent.click(screen.getByText(/Tarkista tuotetiedot/));
+    const mush = screen.getByRole("link", { name: /MUSH Everyday Iceblue/ }).closest("li")!;
+    expect(mush).toHaveTextContent("Reseptistä poissuljettu · kana");
+    expect(mush).toHaveTextContent("Poissulku vahvistamatta · vehnä");
+    expect(mush).toHaveTextContent("ei ole varmistettua annostaulukkoa");
+    expect(screen.queryByRole("link", { name: /Brit Care Dog Hypoallergenic/ })).toBeNull();
+    expect(within(screen.getByLabelText("Käytössä oleva penturuoka")).getAllByRole("option")).toHaveLength(1);
+    for (const name of ["Vehnä", "Kana"]) expect(screen.getByRole("checkbox", { name })).toBeChecked();
+  });
 
   it("ei täydennä valmistajan tyhjää taulukkosolua", () => {
     const result = showPortion(
@@ -143,11 +168,11 @@ describe("valmistajan penturuokataulukko", () => {
     expect(food).toHaveValue("");
     expect(within(food).getAllByRole("option")).toHaveLength(1);
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
-    expect(screen.getByText(/rajauksilla ei löytynyt ruokia/i)).toBeInTheDocument();
+    expect(screen.getByText(/ei löydy laskuriruokaa/i)).toBeInTheDocument();
 
     fireEvent.click(chicken);
     expect(within(food).getAllByRole("option")).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: "Tyhjennä suodattimet" }));
-    expect(within(food).getAllByRole("option")).toHaveLength(10);
+    expect(within(food).getAllByRole("option")).toHaveLength(PUPPY_DOG_FOODS.length + 1);
   });
 });

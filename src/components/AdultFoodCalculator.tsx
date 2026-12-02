@@ -1,7 +1,7 @@
 import { useRememberedFood } from "@/components/useRememberedFood";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ADULT_DOG_FOODS } from "@/data/adultDogFoods";
+import { ADULT_DOG_FOODS, type AdultFeedingBand } from "@/data/adultDogFoods";
 import { FoodCatalogField } from "@/components/FoodCatalogField";
 import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
 import { FoodShopLink } from "@/features/affiliate/AffiliateLinks";
@@ -22,6 +22,26 @@ import {
 const number = (value: number) =>
   new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 0 }).format(value);
 const checkedDate = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC" });
+function FeedingBands({ rows }: { rows: readonly AdultFeedingBand[] }) {
+  return (
+    <table className="adult-wet-bands">
+      <caption>Märkäruoan määrä (g/vrk) ja osuus päivän ruokinnasta</caption>
+      <thead><tr>
+        <th scope="col">Koiran paino</th>
+        <th scope="col">100 %</th>
+        <th scope="col">50 %</th>
+        <th scope="col">25 %</th>
+      </tr></thead>
+      <tbody>{rows.map(row => (
+        <tr key={row.minKg}>
+          <th scope="row">{row.minKg}–{row.maxKg} kg</th>
+          {[row.full, row.half, row.quarter].map(([min, max], i) => <td key={i}>{number(min)}–{number(max)}</td>)}
+        </tr>
+      ))}</tbody>
+    </table>
+  );
+}
+
 export default function AdultFoodCalculator({
   currentWeight,
   requestedFood = null,
@@ -48,8 +68,12 @@ export default function AdultFoodCalculator({
   const [calculatedFor, setCalculatedFor] = useState("");
   const output = useRef<HTMLDivElement>(null);
   const food = ADULT_DOG_FOODS.find((item) => item.id === foodId);
+  const currentKg = parseAdultWeight(weight);
+  const usesBands = Boolean(food?.feedingBands && method === "manufacturer");
+  const bands = usesBands && currentKg !== null ? food?.feedingBands?.filter(row => currentKg >= row.minKg && currentKg <= row.maxKg) ?? [] : [];
+  const hasPortion = Boolean(result || bands.length);
   const nextStep = [
-    [parseAdultWeight(weight) !== null, "Syötä koiran nykyinen paino."],
+    [currentKg !== null, "Syötä koiran nykyinen paino."],
     [Boolean(food), "Valitse käytössä oleva aikuisen koiran ruoka."],
     [confirmed, "Vahvista, että laskuri sopii koirallesi."],
   ].find(([ready]) => !ready)?.[1];
@@ -84,7 +108,7 @@ export default function AdultFoodCalculator({
         }}
         onSubmit={(event) => {
           event.preventDefault();
-          const kg = parseAdultWeight(weight);
+          const kg = currentKg;
           if (kg === null) {
             setError(
               "Syötä paino välillä 0,1–150 kg. Voit käyttää pilkkua tai pistettä.",
@@ -120,7 +144,7 @@ export default function AdultFoodCalculator({
           const portion = adultFoodAmount(kg, food, method, activity, meals);
           setResult(portion);
           setCalculatedFor(signature);
-          if (portion) {
+          if (portion || bands.length) {
             trackGa4FoodResult(
               "adult",
               method === "manufacturer" ? "table" : "energy",
@@ -155,6 +179,7 @@ export default function AdultFoodCalculator({
             <FoodCatalogField
               id={`${id}-food`}
               name="adult-food"
+              stage="adult"
               foods={ADULT_DOG_FOODS}
               label="Aikuisen koiran ruoka *"
               placeholder="Valitse käytössä oleva ruoka"
@@ -219,7 +244,7 @@ export default function AdultFoodCalculator({
             </p>
           </div>
         )}
-        <div>
+        {!usesBands && <div>
           <label htmlFor={`${id}-meals`}>Aterioita päivässä</label>
           <select
             id={`${id}-meals`}
@@ -233,7 +258,7 @@ export default function AdultFoodCalculator({
               </option>
             ))}
           </select>
-        </div>
+        </div>}
         <label className="adult-food-confirm">
           <input
             id={`${id}-confirm`}
@@ -269,7 +294,14 @@ export default function AdultFoodCalculator({
           role="region"
           aria-label="Aikuisen ruoka-annoksen tulos"
         >
-          {result ? (
+          {bands.length > 0 ? (
+            <>
+              <h3>Valmistajan annosväli</h3>
+              <p>Valitse sarake sen mukaan, onko märkäruoka ainoa ruoka vai osa päivän annosta.</p>
+              {bands.length > 1 && <p>Antamasi paino on kahden painoluokan rajalla. Valmistajan taulukossa paino kuuluu molempiin luokkiin.</p>}
+              <FeedingBands rows={bands} />
+            </>
+          ) : result ? (
             <>
               <h3>
                 {method === "manufacturer"
@@ -322,7 +354,7 @@ export default function AdultFoodCalculator({
             koirittain. Muuta annosta havaintojen ja tarvittaessa eläinlääkärin
             ohjeen perusteella.
           </p>
-          {result && (
+          {hasPortion && (
             <Link
               to="/weight-tracker?vaihe=aikuinen#uusi-punnitus"
               className="site-link"
@@ -330,12 +362,12 @@ export default function AdultFoodCalculator({
               Seuraa aikuisen koiran painoa
             </Link>
           )}
-          {result && remembered !== food.id && (
+          {hasPortion && remembered !== food.id && (
               <button type="button" className="site-link" onClick={() => remember(food.id)}>Muista tämä ruoka tässä selaimessa</button>
             )}
         </div>
       )}
-      {food && !stale && !error && result && <FoodShopLink foodId={food.id} />}
+      {food && !stale && !error && hasPortion && <FoodShopLink foodId={food.id} />}
       {food && (
         <details>
           <summary>Valitun ruoan tiedot ja annostelutaulukko</summary>
@@ -344,7 +376,7 @@ export default function AdultFoodCalculator({
             kcal/kg. Taulukon annoksia ei korjata yleisillä rotu- tai
             aktiivisuuskertoimilla.
           </p>
-          <table>
+          {food.feedingBands ? <FeedingBands rows={food.feedingBands} /> : <table>
             <caption>Valmistajan päiväannokset{food.tableNote && ` · ${food.tableNote}`}</caption>
             <thead>
               <tr>
@@ -360,7 +392,7 @@ export default function AdultFoodCalculator({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table>}
         </details>
       )}
     </section>

@@ -1,3 +1,11 @@
+export interface AdultFeedingBand {
+  minKg: number;
+  maxKg: number;
+  full: readonly [number, number];
+  half: readonly [number, number];
+  quarter: readonly [number, number];
+}
+
 export interface AdultDogFood {
   id: string;
   name: string;
@@ -10,6 +18,7 @@ export interface AdultDogFood {
   minimumWeightKg?: number;
   maximumWeightKg?: number;
   tableNote?: string;
+  feedingBands?: readonly AdultFeedingBand[];
   feeding: ReadonlyArray<{ weightKg: number; gramsPerDay: number }>;
 }
 
@@ -165,5 +174,22 @@ export const ADULT_DOG_FOODS: readonly AdultDogFood[] = [
     sourceLocale: "Valmistajan Suomen tuotesivu",
     checkedAt: "2026-11-30",
     feeding: [[5,80],[10,125],[15,170],[20,210],[25,250],[30,290],[40,350],[50,420],[60,480],[70,540],[80,600]].map(([weightKg, gramsPerDay]) => ({ weightKg, gramsPerDay })),
+  },
+  {
+    id: "brit-premium-beef-with-tripe",
+    name: "Brit Premium by Nature Beef with Tripe, 400 g",
+    lifeStage: "adult",
+    nutritionType: "complete",
+    energyKcalPerKg: 1065,
+    sourceUrl: "https://brit-petfood.com/en/products/dogs/330398-brit-premium-by-nature-beef-with-tripe",
+    sourceLocale: "Valmistajan englanninkielinen tuotesivu",
+    checkedAt: "2026-12-02",
+    feeding: [],
+    feedingBands: [
+      { minKg: 1, maxKg: 10, full: [100, 500], half: [50, 250], quarter: [25, 125] },
+      { minKg: 10, maxKg: 25, full: [500, 1000], half: [250, 500], quarter: [125, 250] },
+      { minKg: 25, maxKg: 50, full: [1000, 1650], half: [500, 825], quarter: [250, 415] },
+      { minKg: 50, maxKg: 70, full: [1650, 2100], half: [825, 1050], quarter: [415, 525] },
+    ],
   },
 ];

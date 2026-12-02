@@ -275,36 +275,7 @@
     "kcalPer100g": 407.2
   },
   {
-    "name": "Royal Canin Mini Puppy paloja kastikkeessa",
-    "manufacturer": "Royal Canin",
-    "foodType": "Märkä",
-    "nutritionType": "Täysravinto",
-    "lifeStage": "Pienikokoisten rotujen pennut 2–10 kuukauden iässä, aikuispaino enintään 10 kg.",
-    "composition": "Valmistaja kuvaa raaka-aineet ryhminä. Ruoassa on lihaa ja eläinperäisiä tuotteita, rasvoja, öljyjä, viljaa, kasviperäisiä tuotteita, kivennäisiä ja hiivoja.",
-    "proteins": [],
-    "analysis": {
-      "protein": 8,
-      "fat": 6,
-      "ash": 1.9,
-      "fibre": 1,
-      "moisture": 79.2
-    },
-    "packs": [
-      "85 g",
-      "12 × 85 g"
-    ],
-    "sources": [
-      {
-        "label": "Royal Canin",
-        "url": "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---mini---chunks-in-gravy-1099"
-      },
-      {
-        "label": "zooplus",
-        "url": "https://www.zooplus.fi/shop/koirat/purkkiruoka/royal_canin/mini/696685"
-      }
-    ],
-    "grainFree": false,
-    "note": "Eläin- ja viljalajeja ei yksilöidä valmistajan ainesosaluettelossa.",
+    "code": "RC_MINI_PUPPY_WET",
     "matches": [
       {
         "code": "RC_MINI_PUPPY_WET",
@@ -313,8 +284,41 @@
         "form": "Märkä"
       }
     ],
-    "code": "RC_MINI_PUPPY_WET",
-    "checked": "2026-12-01"
+    "name": "Royal Canin Mini Puppy Gravy – paloja kastikkeessa",
+    "manufacturer": "Royal Canin",
+    "foodType": "Märkä",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pienikokoisten rotujen pennut 2–10 kuukauden iässä. Valmistajan tuotekuvauksessa aikuispaino on 4–10 kg.",
+    "composition": "Ruoassa on viljaa, lihasta ja muista eläinperäisistä aineksista koostuva osuus sekä öljyjä, rasvoja, kasviperäisiä tuotteita, kivennäisiä ja hiivoja. Eläin- ja viljalajeja ei yksilöidä.",
+    "proteins": [],
+    "analysis": {
+      "protein": 8,
+      "fat": 6,
+      "fibre": 1,
+      "ash": 1.9,
+      "moisture": 79.2
+    },
+    "packs": [
+      "85 g",
+      "12 × 85 g",
+      "48 × 85 g"
+    ],
+    "sources": [
+      {
+        "label": "Royal Canin Suomi",
+        "url": "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---mini---chunks-in-gravy-1099"
+      },
+      {
+        "label": "Peten Koiratarvike – 12 pussia",
+        "url": "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-puppy-wet-12-x-85-g-P139342?pid=139342"
+      },
+      {
+        "label": "Peten Koiratarvike – 48 pussia",
+        "url": "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-puppy-48x85g-1393421393424"
+      }
+    ],
+    "checked": "2026-12-02",
+    "grainFree": false
   },
   {
     "name": "Royal Canin Maxi Puppy",
@@ -791,12 +795,14 @@
     "kcalPer100g": 199
   },
   {
+    "code": "MUSH_EVERYDAY_ICEBLUE",
+    "matches": [],
     "name": "MUSH Everyday Iceblue – nauta, poro ja lohi",
     "manufacturer": "MUSH",
     "foodType": "Raaka",
     "nutritionType": "Täysravinto",
-    "lifeStage": "Kasvaville pennuille",
-    "composition": "Nautaa 52 % (liha, maha, maksa, sydän, munuainen ja rusto), poroa 20 % (liha, luut, keuhkot, maha, maksa ja rusto) ja ruodollista lohta 20 %. Kasviperäisinä aineksina jäävuorisalaattia, parsakaalia, porkkanaa, omenakuitua ja kylmäpuristettua auringonkukkaöljyä.",
+    "lifeStage": "Kasvaville koiranpennuille.",
+    "composition": "Naudan osuus on 52 % (lihaa, mahaa, maksaa, sydäntä, munuaista ja rustoa). Poroa on 20 % (lihaa, luita, keuhkoja, mahaa, maksaa ja rustoa) ja ruodollista lohta 20 %. Kasviosassa on salaattia (jäävuorisalaatti), parsakaalia, porkkanaa, omenakuitua ja kylmäpuristettua auringonkukkaöljyä.",
     "proteins": [
       "Nauta",
       "Poro",
@@ -821,18 +827,25 @@
         "url": "https://www.mushbarf.com/product/everyday-iceblue/"
       },
       {
-        "label": "Dogsport – Everyday Puppy Iceblue",
-        "url": "https://www.dogsport.fi/koiran-ruoat/mush-everyday-puppy-iceblue-nauta-poro-lohi/p/6455/"
+        "label": "MUSH – pennun ruokinta",
+        "url": "https://www.mushbarf.com/raakaruoka/koiran-raakaruokinta/koiranpennun-raakaruokinta/"
       },
       {
-        "label": "Peten Koiratarvike – Everyday Iceblue",
-        "url": "https://www.petenkoiratarvike.com/tuote/mush-everyday-iceblue-pennun-raakaruoka-nauta-poro-lohi-P218741"
+        "label": "MUSH – kysymyksiä ja vastauksia",
+        "url": "https://www.mushbarf.com/raakaruoka/kysymyksia-ja-vastauksia/"
+      },
+      {
+        "label": "Peten Koiratarvike",
+        "url": "https://www.petenkoiratarvike.com/tuote/mush-everyday-iceblue-pennun-raakaruoka-nauta-poro-lohi-P218741?pid=218740"
+      },
+      {
+        "label": "Peten Koiratarvike",
+        "url": "https://www.petenkoiratarvike.com/tuote/mush-everyday-iceblue-pennun-raakaruoka-nauta-poro-lohi-P218741?pid=218741"
       }
     ],
-    "matches": [],
-    "code": "MUSH_EVERYDAY_ICEBLUE",
-    "checked": "2026-12-01",
-    "kcalPer100g": 193
+    "checked": "2026-12-02",
+    "kcalPer100g": 193,
+    "note": "Resepti on lähteiden mukaan kanaton ja kananmunaton. Vehnättömyydestä tai mahdollisista jäämistä ei ole vahvistusta. Valmistajalla on yleinen pentuohje, mutta tuotekohtainen annostaulukko puuttuu."
   },
   {
     "name": "SMAAK raaka täysravinto – nauta, kalkkuna ja kana",
@@ -1107,5 +1120,110 @@
     "matches": [],
     "code": "NEU_PENTUNEU_500G",
     "checked": "2026-12-01"
+  },
+  {
+    "code": "HILLS-WET",
+    "matches": [
+      {
+        "code": "HILLS-WET",
+        "name": "Puppy Beef Canned",
+        "brand": "Hill's",
+        "form": "Märkä"
+      }
+    ],
+    "name": "Hill’s Science Plan Puppy Beef, 370 g",
+    "manufacturer": "Hill's",
+    "foodType": "Märkä",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Vieroituksesta yhden vuoden ikään sekä tiineille ja imettäville koirille.",
+    "composition": "Naudanlihan osuus on 5 %. Muut raaka-aineet on ryhmitelty eläinperäisiin tuotteisiin, viljoihin, kasviperäisiin tuotteisiin, kivennäisiin sekä öljyihin ja rasvoihin. Valmistaja mainitsee myös kalaöljyn.",
+    "proteins": [
+      "Nauta"
+    ],
+    "analysis": {
+      "protein": 7,
+      "fat": 5.1,
+      "fibre": 1.5,
+      "ash": 1.5,
+      "moisture": 76,
+      "calcium": 0.4,
+      "phosphorus": 0.28
+    },
+    "packs": [
+      "370 g",
+      "12 × 370 g"
+    ],
+    "sources": [
+      {
+        "label": "Hill’s Suomi",
+        "url": "https://www.hillspet.fi/dog-food/science-plan-puppy-beef-canned"
+      },
+      {
+        "label": "Peten Koiratarvike",
+        "url": "https://www.petenkoiratarvike.com/tuote/hills-sp-canine-puppy-beef-370-g-P208696?pid=208696"
+      }
+    ],
+    "checked": "2026-12-02",
+    "grainFree": false,
+    "kcalPer100g": 99,
+    "note": "Valmistajan sivulla on kaksi erilaista annostaulukkoa tälle purkkikoolle. Tarkista päiväannos omasta 370 g:n pakkauksestasi."
+  },
+  {
+    "code": "BP_WET_BEEF_FULL",
+    "matches": [
+      {
+        "code": "BP_WET_BEEF_FULL",
+        "name": "Brit Premium by Nature Beef with Tripe",
+        "brand": "Brit",
+        "form": "Märkä"
+      },
+      {
+        "code": "BP_WET_BEEF_COMP",
+        "name": "Brit Premium by Nature Beef with Tripe",
+        "brand": "Brit",
+        "form": "Märkä"
+      }
+    ],
+    "name": "Brit Premium by Nature Beef with Tripe, 400 g",
+    "manufacturer": "Brit",
+    "foodType": "Märkä",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Kaikenrotuisille aikuisille koirille.",
+    "composition": "Reseptissä on 36 % naudanlihaa, 22 % kanaa ja 4 % naudanmahaa. Siinä on myös kollageenia (1 %), hernejauhoa, lignoselluloosaa ja lohiöljyä (0,5 %).",
+    "proteins": [
+      "Nauta",
+      "Kana"
+    ],
+    "analysis": {
+      "protein": 9,
+      "fat": 6.5,
+      "fibre": 0.4,
+      "ash": 2.7,
+      "moisture": 78,
+      "calcium": 0.3,
+      "phosphorus": 0.3
+    },
+    "packs": [
+      "400 g",
+      "6 × 400 g"
+    ],
+    "sources": [
+      {
+        "label": "Brit – Beef with Tripe",
+        "url": "https://brit-petfood.com/en/products/dogs/330398-brit-premium-by-nature-beef-with-tripe"
+      },
+      {
+        "label": "S-kaupat – suomalaiset pakkaustiedot",
+        "url": "https://www.s-kaupat.fi/tuote/brit-premium-by-nature-nauta-maha-400-g/8595602561827"
+      },
+      {
+        "label": "Peten Koiratarvike",
+        "url": "https://www.petenkoiratarvike.com/tuote/brit-premium-by-nature-dog-nauta-naudanmaha-400-g-P212678?pid=212678"
+      }
+    ],
+    "checked": "2026-12-02",
+    "grainFree": true,
+    "kcalPer100g": 106.5,
+    "glutenFree": true
   }
 ]
