@@ -45,7 +45,7 @@ const recipesByCode = new Map(
 function applyRecipe(food: DogFood, recipe: ReviewedFood): DogFood {
   const { analysis } = recipe;
   const dates = { dog_food_id: food.id, created_at: recipe.checked };
-  const calculator = catalogCalculatorFood(food);
+  const calculator = catalogCalculatorFood({ ...food, nutrition_type: recipe.nutritionType });
   const existingAlerts = food.nutrition?.special_features?.filter((value) =>
     value.startsWith("VAROITUS"),
   );
@@ -55,7 +55,7 @@ function applyRecipe(food: DogFood, recipe: ReviewedFood): DogFood {
     nutrition_type: recipe.nutritionType,
     ingredients: recipe.composition,
     // Generic seed-table portions cannot be carried across nutrition and recipe revisions.
-    dosage_method: calculator ? "Odotettu_Aikuispaino_Ja_Ikä" : "Ei_Tietoa",
+    dosage_method: calculator ? ("lifeStage" in calculator ? "Nykyinen_Paino" : "Odotettu_Aikuispaino_Ja_Ikä") : "Ei_Tietoa",
     feeding_guidelines: [],
     notes: undefined,
     feeding_schedule: undefined,
@@ -114,6 +114,7 @@ export function reviewFoodCatalog(
   const result: DogFood[] = [];
   const reviewedRows = new Map<string, DogFood>();
   for (const food of stored) {
+    if (!showLegacy && food.product_code === "DM_VIMVELI" && food.manufacturer === "Dagsmark") continue;
     // These placeholders lack a recipe identity and conflict with a specific sourced product.
     if (
       !showLegacy &&

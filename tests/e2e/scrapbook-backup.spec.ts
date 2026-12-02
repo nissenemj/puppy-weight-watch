@@ -1,8 +1,7 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { test, expect } from "../fixtures/navigation";
-import { SCRAPBOOK_DATABASE } from "../../src/features/annual-book/scrapbookStorage";
+import { test, expect, SCRAPBOOK_DATABASE } from "../fixtures/navigation";
 import type { ScrapbookDraft } from "../../src/features/annual-book/scrapbook";
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });

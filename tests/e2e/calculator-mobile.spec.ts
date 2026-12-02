@@ -176,7 +176,7 @@ for (const width of [320, 1440]) {
     await expect(chicken).toBeChecked();
     await expect(fish).toBeChecked();
     await expect(food).toHaveValue("");
-    await expect(page.getByText(/rajauksilla ei löytynyt ruokia/i)).toBeVisible();
+    await expect(page.getByText(/ei löydy laskuriruokaa/i)).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     ).toBe(true);
@@ -189,17 +189,17 @@ for (const width of [320, 1440]) {
     await page.getByRole("button", { name: "Tyhjennä suodattimet" }).click();
     await expect(chicken).not.toBeChecked();
     await expect(fish).not.toBeChecked();
-    await expect(food.locator("option")).toHaveCount(9);
+    await expect(food.locator("option")).toHaveCount(10);
 
     const wheat = exclusions.getByRole("checkbox", { name: "Vehnä", exact: true });
     const oat = exclusions.getByRole("checkbox", { name: "Kaura", exact: true });
     await wheat.check();
-    await expect(food.locator("option")).toHaveCount(7);
+    await expect(food.locator("option")).toHaveCount(8);
     await oat.check();
-    await expect(food.locator("option")).toHaveCount(3);
+    await expect(food.locator("option")).toHaveCount(4);
     await wheat.uncheck();
     await expect(oat).toBeChecked();
-    await expect(food.locator("option")).toHaveCount(4);
+    await expect(food.locator("option")).toHaveCount(5);
   });
 }
 
@@ -239,4 +239,28 @@ test.describe("adult weight tracking", () => {
       page.getByLabel("Nykyinen paino (kg) *", { exact: true }),
     ).toHaveValue("25.5");
   });
+});
+
+test("märkäruoan päiväannos ja pakkauskohtaiset linkit puhelimella", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/calculator?ruoka=royal-canin-mini-puppy-gravy");
+  const multipack = page.getByRole("link", { name: /48 × 85 g/ });
+  await expect(multipack).toHaveCount(0);
+  await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("5");
+  await page.getByLabel("Pennun ikä taulukossa").selectOption("4");
+  await page.getByLabel("Aterioita päivässä").selectOption("2");
+  await page.getByRole("button", { name: "Laske päiväannos" }).click();
+  const result = page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" });
+  await expect(result).toContainText("467,5 g");
+  await expect(result).toContainText("5,5 annospussia");
+  const singleCase = page.getByRole("link", { name: /12 × 85 g/ });
+  await expect(singleCase).toHaveAttribute("href", /petenkoiratarvike.com.*pid=139342$/);
+  await expect(multipack).toHaveAttribute("href", /www.petenkoiratarvike.com.*48x85g-1393421393424$/);
+  await page.getByRole("button", { name: "Salli Adtraction-seuranta" }).click();
+  for (const [link, sku] of [[singleCase, "139342"], [multipack, "1393421393424"]] as const) {
+    const url = new URL((await link.getAttribute("href"))!);
+    expect(url.hostname).toBe("pin.petenkoiratarvike.com");
+    expect(url.searchParams.get("cupa_sku")).toBe(sku);
+    expect(url.searchParams.get("epi")).toBe("food_result");
+  }
 });

@@ -152,3 +152,10 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+@media (max-width: 480px) {
+  .adult-food-panel .adult-wet-bands :is(th, td) {
+    padding: 0.45rem 0.2rem;
+    font-size: 0.875rem;
+  }
+}

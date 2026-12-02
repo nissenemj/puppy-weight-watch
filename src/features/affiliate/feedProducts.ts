@@ -1,3 +1,4 @@
+import royalCaninMiniWet from "@/assets/peten/royal-canin-mini-puppy-wet.webp";
 import foodPaths from "./petenFoodPaths.json";
 import savottaNiukka from "@/assets/partioaitta/savotta-niukka.webp";
 import petzlTikkina from "@/assets/partioaitta/petzl-tikkina.webp";
@@ -31,7 +32,17 @@ export function petenFoodPackage(name: string, image: string, sku: PetenFoodSku)
     `https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=${sku}&fid=2969`);
 }
 
+// This multipack has its own merchant URL and SKU despite sharing a GTIN with the 12-pack.
+export const miniWetMultipack = {
+  name: "Royal Canin Mini Puppy Gravy, 48 × 85 g (4 × 12 pussia)",
+  url: "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-puppy-48x85g-1393421393424",
+};
+export const miniWetMultipackTracking = "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=1393421393424&fid=2969&url=" + miniWetMultipack.url;
+
 export const FEED_PRODUCTS = {
+  "royal-canin-mini-puppy-gravy": petenFoodPackage(
+    "Royal Canin Mini Puppy Gravy, 12 × 85 g", royalCaninMiniWet, "139342",
+  ),
   "hau-hau-puppy": petenFoodPackage(
     "Hau-Hau Champion Pennuille ja emoille", hauHauPentuEmo, "216687",
   ),

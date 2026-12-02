@@ -1,10 +1,11 @@
 import { foodRecalls } from "@/data/foodRecalls";
-import { FEED_PRODUCTS, getFeedProduct } from "./feedProducts";
+import { FEED_PRODUCTS, getFeedProduct, miniWetMultipack } from "./feedProducts";
 
 export const PETEN_NAME = "Peten Koiratarvike";
 export const PARTIOAITTA_NAME = "Partioaitta";
 
 export const PETEN_DESTINATIONS = {
+  "royal-canin-mini-puppy-gravy": FEED_PRODUCTS["royal-canin-mini-puppy-gravy"].url,
   "hau-hau-puppy": FEED_PRODUCTS["hau-hau-puppy"].url,
   "royal-canin-labrador-puppy": FEED_PRODUCTS["royal-canin-labrador-puppy"].url,
   "royal-canin-giant-puppy-fi": FEED_PRODUCTS["royal-canin-giant-puppy-fi"].url,
@@ -152,6 +153,10 @@ export function isFoodShopDestination(key: string): key is PetenDestination {
   return isPetenDestination(key) && getShopDestination(key).placement === "food_result";
 }
 
+
+export function miniWetMultipackAvailable() {
+  return foodOfferAvailable("royal-canin-mini-puppy-gravy") && !foodRecalls[miniWetMultipack.url];
+}
 
 export function foodOfferAvailable(foodId: string): foodId is PetenDestination {
   return isFoodShopDestination(foodId) && !foodRecalls[foodId] && !foodRecalls[PETEN_DESTINATIONS[foodId]];

@@ -57,7 +57,7 @@ describe("adult maintenance feeding", () => {
         .gramsPerDay,
     ).toBe(320);
     for (const food of ADULT_DOG_FOODS) {
-      expect(food.sourceUrl).toMatch(/^https:\/\/(hauhau\.fi|brit\.pet|www\.royalcanin\.com|primadog\.fi)\//);
+      expect(food.sourceUrl).toMatch(/^https:\/\/(hauhau\.fi|brit\.pet|brit-petfood\.com|www\.royalcanin\.com|primadog\.fi)\//);
       expect(food.lifeStage).toBe("adult");
       expect(food.nutritionType).toBe("complete");
       expect(food.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);

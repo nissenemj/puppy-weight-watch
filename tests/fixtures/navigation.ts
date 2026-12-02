@@ -1,5 +1,8 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
+// Name used by existing browser drafts, including backups from previous releases.
+export const SCRAPBOOK_DATABASE = "pentulaskuri-local-scrapbook";
+
 type UserState = "visitor" | "guest-with-data" | "signed-in";
 
 export const longDogName = "Mittauskoiran hyvin pitkä testinimi "

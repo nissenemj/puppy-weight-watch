@@ -127,7 +127,7 @@ const CookiePolicy = () => {
                   <div className="border-l-4 border-[var(--color-tertiary-500)] pl-4">
                     <h3 className="text-h3 mb-2">Analytiikkaevästeet</h3>
                     <p className="text-body mb-2">
-                      Jos sallit Google Analyticsin (GA4), mittaamme sivukäyntejä, annoslaskurin aloituksia ja tuloksia, tuote- ja taulukkopuutteita sekä punnitusten ja uusien kirjasivujen tallennuksia. GA4 voi asettaa analytiikkaevästeitä, kuten <code>_ga</code>. Mittaukseen ei lähetetä painoa, annoksen kokoa, muiston sisältöä, kuvaa tai koirasi nimeä.
+                      Jos sallit Google Analyticsin (GA4), mittaamme sivukäyntejä, annoslaskurin aloituksia ja tuloksia, tuote- ja taulukkopuutteita, ilman tuloksia jääneitä ainesosarajauksia sekä punnitusten ja uusien kirjasivujen tallennuksia. GA4 voi asettaa analytiikkaevästeitä, kuten <code>_ga</code>. Mittaukseen ei lähetetä painoa, annoksen kokoa, muiston sisältöä, kuvaa tai koirasi nimeä.
                     </p>
                   </div>
                 </div>

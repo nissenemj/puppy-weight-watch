@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { PetenOfferPrice } from "./PetenOfferPrice";
-import { getFeedProduct } from "./feedProducts";
+import { getFeedProduct, miniWetMultipack, miniWetMultipackTracking } from "./feedProducts";
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { setAdtractionChoice, useAdtractionChoice } from "./choice";
@@ -8,6 +8,7 @@ import {
   ADTRACTION_LINKS,
   getShopDestination,
   foodOfferAvailable,
+  miniWetMultipackAvailable,
   type ShopDestination,
   type ShopPlacement,
 } from "./links";
@@ -95,6 +96,16 @@ export function PartnerShopLink({
 
 type FeedProduct = NonNullable<ReturnType<typeof getFeedProduct>>;
 
+function AdditionalPackage({ url, placement }: { url: string; placement: "food_result" | "food_catalog" }) {
+  if (url !== getFeedProduct("royal-canin-mini-puppy-gravy")?.url || !miniWetMultipackAvailable()) return null;
+  return <ShopProductAnchor
+    shop={{ name: "Peten Koiratarvike", url: miniWetMultipack.url, placement }}
+    label={miniWetMultipack.name}
+    trackingUrl={miniWetMultipackTracking}
+    reportPlacement
+  />;
+}
+
 export function CatalogPackageLink({ product }: { product: FeedProduct }) {
   return (
     <div className="affiliate-food-store catalog-food-package">
@@ -106,6 +117,7 @@ export function CatalogPackageLink({ product }: { product: FeedProduct }) {
         label="Katso pakkaus ja hinta Peten Koiratarvikkeessa"
         reportPlacement
       />
+      <AdditionalPackage url={product.url} placement="food_catalog" />
     </div>
   );
 }
@@ -134,7 +146,7 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
       href={affiliateHref ?? shop.url}
       target="_blank"
       rel={
-        product || affiliateHref || shop.placement === "car_travel"
+        product || trackingUrl || affiliateHref || shop.placement === "car_travel"
           ? "sponsored noopener noreferrer"
           : "noopener noreferrer"
       }
@@ -166,6 +178,7 @@ export function FoodShopLink({ foodId }: { foodId: string }) {
     <div className="affiliate-food-store">
       <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
       <PartnerShopLink destination={foodId} label="Katso hinta ja pakkauskoot Peten Koiratarvikkeessa" />
+      <AdditionalPackage url={getShopDestination(foodId).url} placement="food_result" />
       <AdtractionPreferences compact />
     </div>
   );

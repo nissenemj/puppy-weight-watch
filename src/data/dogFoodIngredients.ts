@@ -31,6 +31,8 @@ export interface FoodIngredients {
   ingredients: readonly FoodIngredient[];
   crudeProteinPercent: number;
   unspecifiedAnimal?: boolean;
+  // Partial ingredient declarations only support exclusions explicitly confirmed by a source.
+  confirmedAbsent?: readonly FoodIngredient[];
   note?: string;
   sourceUrl?: string;
 }
@@ -63,6 +65,16 @@ const royalCaninMixed = {
 export const DOG_FOOD_INGREDIENTS: Readonly<
   Partial<Record<string, FoodIngredients>>
 > = {
+  "royal-canin-mini-puppy-gravy": {
+    proteins: [], ingredients: [], crudeProteinPercent: 8,
+    unspecifiedAnimal: true, confirmedAbsent: [],
+    note: "Tuoteselosteessa mainitaan viljat ja eläinperäiset ainekset ryhminä. Niiden lajeja ei eritellä.",
+  },
+  "brit-premium-beef-with-tripe": {
+    proteins: ["beef", "chicken"], ingredients: ["fish", "pea"], crudeProteinPercent: 9,
+    unspecifiedAnimal: true, confirmedAbsent: ["wheat", "soy", "corn", "rice", "oat", "barley"],
+    note: "Sisältää naudanlihaa, kanaa, naudanmahaa, hernejauhoa ja lohiöljyä. Kollageenin eläinlajia ei eritellä.",
+  },
   "hau-hau-puppy": { ...hauHauChicken, crudeProteinPercent: 32 },
   "hauhau-kana-riisi-kaura-adult-fi": {
     ...hauHauChicken,
@@ -155,24 +167,15 @@ export function matchesFoodIngredients(
     return false;
   }
 
-  const ingredients: FoodIngredient[] = [
-    ...recipe.proteins,
-    ...recipe.ingredients,
-  ];
-  return excluded.every((ingredient) => {
-    if (ingredients.includes(ingredient)) return false;
-    if (recipe.unspecifiedAnimal && ingredient in ANIMAL_INGREDIENTS)
-      return false;
+  return excluded.every(key => ingredientState(recipe, key) === "absent");
+}
 
-    // A generic poultry ingredient can include an undisclosed bird species.
-    if (ingredient === "chicken" || ingredient === "turkey") {
-      return !ingredients.includes("poultry");
-    }
-    if (ingredient === "poultry") {
-      return (
-        !ingredients.includes("chicken") && !ingredients.includes("turkey")
-      );
-    }
-    return true;
-  });
+export function ingredientState(recipe: FoodIngredients, key: FoodIngredient) {
+  const ingredients = [...recipe.proteins, ...recipe.ingredients];
+  if (ingredients.includes(key)) return "present";
+  if (key === "poultry" && (ingredients.includes("chicken") || ingredients.includes("turkey"))) return "present";
+  if (recipe.confirmedAbsent) return recipe.confirmedAbsent.includes(key) ? "absent" : "unknown";
+  if (recipe.unspecifiedAnimal && key in ANIMAL_INGREDIENTS) return "unknown";
+  if ((key === "chicken" || key === "turkey") && ingredients.includes("poultry")) return "unknown";
+  return "absent";
 }

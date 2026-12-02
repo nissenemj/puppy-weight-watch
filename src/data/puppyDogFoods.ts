@@ -6,12 +6,15 @@ export interface PuppyDogFood {
   energyKcalPerKg?: number;
   sourceUrl: string;
   chartUrl?: string;
+  pouchWeightG?: number;
   sourceLocale: string;
   checkedAt: string;
   ages: readonly string[];
   transition?: { age: string; food: string };
   rows: readonly FeedingRow[];
 }
+
+const miniPouchGrams = 85;
 
 export const PUPPY_DOG_FOODS: readonly PuppyDogFood[] = [
   {
@@ -73,6 +76,26 @@ export const PUPPY_DOG_FOODS: readonly PuppyDogFood[] = [
       { weightKg: "32", gramsPerDay: [226, 285, 312, 382, 356, 341, 342, 338] },
       { weightKg: "40", gramsPerDay: [241, 313, 344, 452, 425, 417, 407, 400] },
     ],
+  },
+  {
+    id: "royal-canin-mini-puppy-gravy",
+    name: "Royal Canin Mini Puppy Gravy, märkäruoka (85 g)",
+    sourceUrl: "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---mini---chunks-in-gravy-1099",
+    sourceLocale: "Suomen tuotesivu, pelkkä märkäruoka",
+    checkedAt: "2026-12-02",
+    pouchWeightG: miniPouchGrams,
+    ages: ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
+    rows: [
+      { weightKg: "4", pouches: [4, 4.5, 4.5, 4.5, 4, 3.5, 3.5, 3.5, 3] },
+      { weightKg: "5", pouches: [4.5, 5, 5.5, 5.5, 5, 4.5, 4, 4, 4] },
+      { weightKg: "6", pouches: [5, 6, 6, 6, 6, 5.5, 5, 4.5, 4.5] },
+      { weightKg: "7", pouches: [5.5, 6.5, 7, 7, 7, 6, 5.5, 5, 5] },
+      { weightKg: "8", pouches: [6, 7, 7.5, 7.5, 7.5, 7, 6, 5.5, 5.5] },
+      { weightKg: "10", pouches: [7, 8.5, 9, 9, 9, 8, 7.5, 6.5, 6.5] },
+    ].map(({ weightKg, pouches }) => ({
+      weightKg,
+      gramsPerDay: pouches.map(count => count * miniPouchGrams),
+    })),
   },
   {
     id: "royal-canin-mini-puppy-fi",

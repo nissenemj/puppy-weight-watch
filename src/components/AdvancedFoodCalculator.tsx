@@ -91,6 +91,7 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
           >
             <FoodCatalogField
               id={`${id}-food`}
+              stage="puppy"
               foods={PUPPY_DOG_FOODS}
               label="Käytössä oleva penturuoka"
               placeholder="Valitse ruoka"
@@ -110,6 +111,7 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
             </div>}
             <span className="sr-only" aria-live="polite">{notice}</span>
             {notice.startsWith("Ruokavalintaa ei") && <p role="alert">{notice}</p>}
+            {food?.pouchWeightG && <p className="site-field-hint">Taulukko koskee pelkkää märkäruokaa 2–10 kuukauden iässä. Valitse pakkauksen taulukosta täsmälleen vastaava aikuispaino. Sekaruokintaan on oma ohje pakkauksessa.</p>}
             {food && (
               <>
                 <label className="puppy-food-field">
@@ -207,7 +209,7 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
                           {ageBand} kk
                         </th>
                         <td className="py-2">
-                          {row.gramsPerDay[column] ?? (
+                          {row.gramsPerDay[column] !== null ? grams.format(row.gramsPerDay[column]) : (
                             transition?.age === ageBand
                               ? `Siirry ruokaan ${transition.food}`
                               : "Ei taulukkoannosta"
@@ -262,12 +264,13 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
             ) : (
               <>
                 <p className="food-result-total">
-                  <strong>{amount} g</strong> päivässä
+                  <strong>{grams.format(amount)} g</strong> päivässä
                 </p>
                 <p>
                   {grams.format(amount / Number(meals))} g / ateria, {meals}{" "}
                   ateriaa päivässä.
                 </p>
+                {food.pouchWeightG && <p>{grams.format(amount / food.pouchWeightG)} annospussia päivässä ({food.pouchWeightG} g/pussi), kun pentu syö pelkkää märkäruokaa.</p>}
                 {dailyKcal !== null && (
                   <p>
                     Noin {calories.format(dailyKcal)} kcal / päivä ruoan

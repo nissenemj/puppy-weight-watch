@@ -1,3 +1,4 @@
+import { ADULT_DOG_FOODS } from "./adultDogFoods";
 import { PUPPY_DOG_FOODS } from "./puppyDogFoods";
 import type { DogFood } from "@/services/dogFoodService";
 
@@ -14,6 +15,12 @@ const verifiedRecipes: Partial<Record<string, { id: string; brand: string; names
 };
 
 export function catalogCalculatorFood(food: Pick<DogFood, "product_code" | "manufacturer" | "name" | "food_type" | "nutrition_type">) {
+  if (food.food_type === "Märkä" && food.nutrition_type === "Täysravinto") {
+    if (food.product_code === "RC_MINI_PUPPY_WET" && food.manufacturer === "Royal Canin" && food.name === "Royal Canin Mini Puppy (märkäruoka)")
+      return PUPPY_DOG_FOODS.find(item => item.id === "royal-canin-mini-puppy-gravy");
+    if (["BP_WET_BEEF_FULL", "BP_WET_BEEF_COMP"].includes(food.product_code) && food.manufacturer === "Brit" && food.name === "Brit Premium by Nature Beef with Tripe")
+      return ADULT_DOG_FOODS.find(item => item.id === "brit-premium-beef-with-tripe");
+  }
   const match = verifiedRecipes[food.product_code];
   if (food.food_type !== "Kuiva" || food.nutrition_type !== "Täysravinto" ||
       !match || match.brand !== food.manufacturer || !match.names.includes(food.name)) return undefined;

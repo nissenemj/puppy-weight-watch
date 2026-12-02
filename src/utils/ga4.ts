@@ -9,6 +9,7 @@ type EventName =
   | "feeding_calculation_complete"
   | "feeding_product_missing"
   | "feeding_table_row_missing"
+  | "feeding_filter_empty"
   | "partner_shop_click"
   | "scrapbook_memory_saved"
   | "first_weight_saved"
@@ -183,6 +184,13 @@ export function trackGa4FoodIssue(
     page,
     { life_stage: stage },
   );
+}
+
+export function trackGa4EmptyFoodFilter(stage: Stage, filters: string) {
+  const page = foodPage();
+  return Boolean(page && sendEvent("feeding_filter_empty", page, {
+    life_stage: stage, ingredient_filters: filters,
+  }));
 }
 
 export function trackGa4FoodResult(stage: Stage, method: "table" | "energy", foodId: string) {

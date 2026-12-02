@@ -201,6 +201,7 @@ export function FoodCard({ food, storedFood = food, onSelect, isSelected = false
   }
 
   const calculatorFood = catalogCalculatorFood(food)
+  const adultCalculator = calculatorFood && "lifeStage" in calculatorFood;
   const packageProduct = getCatalogFeedProduct(food)
   const safetyWarning = food.nutrition?.special_features?.includes('VAROITUS: Turvallisuusongelmat 2023')
   const recallId = calculatorFood?.id ?? food.product_code
@@ -208,6 +209,10 @@ export function FoodCard({ food, storedFood = food, onSelect, isSelected = false
   const warning = calculatorFood || food.review ? null : getDosageWarning()
   const isEditing = editingFood?.id === food.id
   const isEnhancedEditing = enhancedEditingFood?.id === food.id
+
+  const packageLink = packageProduct && !recalled && !safetyWarning && !isEditing && !isEnhancedEditing
+    ? <CatalogPackageLink product={packageProduct} /> : null;
+  const reviewedWetFood = food.review?.foodType === "Märkä";
 
   const startEnhancedEdit = () => {
     setEnhancedEditingFood({
@@ -358,7 +363,7 @@ export function FoodCard({ food, storedFood = food, onSelect, isSelected = false
             
             {food.review && <p className="mb-2 text-sm">{food.review.lifeStage}</p>}
             {(!food.review || calculatorFood) && <div className="text-sm text-muted-foreground mb-2">
-              <span className="font-medium">Annostelumenetelmä:</span> {calculatorFood ? "Arvioitu aikuispaino ja ikä" : getDosageMethodLabel(food.dosage_method)}
+              <span className="font-medium">Annostelumenetelmä:</span> {adultCalculator ? "Koiran nykyinen paino" : calculatorFood ? "Arvioitu aikuispaino ja ikä" : getDosageMethodLabel(food.dosage_method)}
             </div>}
 
             {safetyWarning && (
@@ -502,16 +507,14 @@ export function FoodCard({ food, storedFood = food, onSelect, isSelected = false
         <FoodRecallNotice foodId={recallId} productUrl={packageProduct?.url} />
         {calculatorFood && (
           <div className="space-y-2">
-            <Link className="site-link" to={`/calculator?ruoka=${calculatorFood.id}`}>Tarkista tämän ruoan päiväannos</Link>
+            <Link className="site-link" to={`/calculator?${adultCalculator ? "vaihe=aikuinen&" : ""}ruoka=${calculatorFood.id}`}>Tarkista tämän ruoan päiväannos</Link>
             <p><a className="site-link" href={calculatorFood.sourceUrl}>Valmistajan annosteluohje</a></p>
           </div>
         )}
-        {packageProduct && !recalled && !safetyWarning && !isEditing && !isEnhancedEditing && (
-          <CatalogPackageLink product={packageProduct} />
-        )}
+        {!reviewedWetFood && packageLink}
       </CardHeader>
 
-      {(warning || showDetails || showDosageTable) && (
+      {(warning || showDetails || showDosageTable || (reviewedWetFood && packageLink)) && (
         <CardContent>
           {warning && (
             <Alert variant={warning.type === 'error' ? 'destructive' : 'default'} className="mb-4">
@@ -595,6 +598,12 @@ export function FoodCard({ food, storedFood = food, onSelect, isSelected = false
           )}
 
           {showDetails && (food.review ? <ReviewedFoodDetails recipe={food.review} /> : <IngredientInfo food={food} />)}
+          {reviewedWetFood && packageLink && (
+            <div className="space-y-3">
+              {!showDetails && <p className="text-sm">{food.review?.composition}</p>}
+              {packageLink}
+            </div>
+          )}
         </CardContent>
       )}
 
