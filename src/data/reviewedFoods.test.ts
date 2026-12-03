@@ -56,6 +56,7 @@ describe("source-reviewed catalogue", () => {
     )!;
 
     expect(current.id).toBe(row.id);
+    expect(reviewFoodCatalog([]).find((f) => f.product_code === current.product_code)?.review?.kcalPer100g).toBe(375);
     expect(current.energy_content).toBeUndefined();
     expect(current.review).toMatchObject({
       name: expect.stringContaining("Dagsmark Pentu & Juniori"),

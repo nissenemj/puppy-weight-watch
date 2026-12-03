@@ -185,7 +185,11 @@ export function reviewFoodCatalog(
   }
   result.push(...reviewedRows.values());
   for (const recipe of reviewedFoods) {
-    if (!recipe.matches.length && !codes.has(recipe.code))
+    if (
+      (!recipe.matches.length && !codes.has(recipe.code)) ||
+      // Reviewed Dagsmark data remains available even if the old row is absent.
+      (recipe.code === "DM_VIMVELI" && !showLegacy && !reviewedRows.has(recipe.code))
+    )
       result.push(newCatalogFood(recipe));
   }
   return result.sort(
