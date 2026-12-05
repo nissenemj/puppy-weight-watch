@@ -1225,5 +1225,91 @@
     "grainFree": true,
     "kcalPer100g": 106.5,
     "glutenFree": true
+  },
+  {
+    "code": "DM_VIMVELI",
+    "matches": [
+      {
+        "code": "DM_VIMVELI",
+        "name": "Dagsmark Vimveli",
+        "brand": "Dagsmark",
+        "form": "Kuiva"
+      }
+    ],
+    "name": "Dagsmark Pentu & Juniori kana–kaura (375 kcal / 100 g, ent. Vimpeli)",
+    "manufacturer": "Dagsmark",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pennuille ja kasvaville juniorikoirille.",
+    "analysis": {
+      "protein": 32,
+      "fat": 17,
+      "fibre": 3.5,
+      "ash": 6.5,
+      "calcium": 1.6,
+      "phosphorus": 1
+    },
+    "checked": "2026-12-03",
+    "wheatFree": true,
+    "grainFree": false,
+    "composition": "Sisältää siipikarjajauhoa (35 %), kauraa, siipikarjarasvaa, perunaa, kuivattua omenaa ja merileväöljyä. Mukana on myös prebiootteja ja nivelravinteita.",
+    "proteins": [
+      "Kana",
+      "Siipikarja"
+    ],
+    "packs": [
+      "2 kg (GTIN 6430066386727)"
+    ],
+    "kcalPer100g": 375,
+    "sources": [
+      {
+        "label": "Dagsmark – nykyisen reseptin koostumus ja ravintoarvot",
+        "url": "https://dagsmarkpetfood.fi/products/dagsmark-pentu-juniori-vehnaton-kana-kaura-koiran-kuivaruoka"
+      },
+      {
+        "label": "Prisma – 2 kg:n pakkauksen viivakoodi ja ravintoarvot",
+        "url": "https://www.prisma.fi/tuotteet/111313667/dagsmark-pentu-juniori-koiran-kuivaruoka-vehnaton-kana-kaura-2-kg-111313667"
+      },
+      {
+        "label": "Dagsmark – Vimpeli uudistui Pentu & Junioriksi",
+        "url": "https://dagsmarkpetfood.fi/blogs/ajankohtaista/koiran-hyvinvointi-alkaa-oikeasta-ravinnosta"
+      }
+    ],
+    "note": "Entinen Vimpeli. Resepti uudistui vuonna 2025. Samalla nimellä myydään myös 403 kcal:n pakkausversiota. Tarkista energia ja viivakoodi omasta pussistasi ja noudata sen annosteluohjetta."
+  },
+  {
+    "code": "DAG_PENTU_JUNIORI_403_2KG",
+    "matches": [],
+    "name": "Dagsmark Pentu & Juniori kana–kaura (403 kcal / 100 g)",
+    "manufacturer": "Dagsmark",
+    "foodType": "Kuiva",
+    "nutritionType": "Täysravinto",
+    "lifeStage": "Pennuille ja kasvaville juniorikoirille.",
+    "analysis": {
+      "protein": 32,
+      "fat": 17,
+      "fibre": 3.5,
+      "ash": 6.5,
+      "calcium": 1.6,
+      "phosphorus": 1
+    },
+    "checked": "2026-12-03",
+    "wheatFree": true,
+    "grainFree": false,
+    "composition": "Sisältää broilerijauhoa (35 %), kauraa, kananrasvaa, perunaa, kuivattua omenaa ja merileväöljyä. Mukana on myös glukosamiinia ja kondroitiinisulfaattia.",
+    "proteins": [
+      "Kana"
+    ],
+    "packs": [
+      "2 kg (GTIN 6430066383887)"
+    ],
+    "kcalPer100g": 403,
+    "sources": [
+      {
+        "label": "2 kg:n pakkauksen etiketti – GTIN 6430066383887",
+        "url": "https://res.cloudinary.com/tokmanni/image/upload/6430066383887_et1.pdf"
+      }
+    ],
+    "note": "Nämä tiedot koskevat tätä 2 kg:n pakkausta, eivät 375 kcal:n reseptiä. Tarkista viivakoodi ja noudata oman pakkauksen annosteluohjetta."
   }
 ]
