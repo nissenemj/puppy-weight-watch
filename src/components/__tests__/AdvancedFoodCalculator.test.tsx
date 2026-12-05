@@ -73,12 +73,28 @@ describe("valmistajan penturuokataulukko", () => {
 
   it("näyttää märkäruoan pussit, grammojen desimaalit ja kaksi eri pakkausta", () => {
     const result = showPortion("royal-canin-mini-puppy-gravy", "5", "4", "2");
+    expect(screen.queryByText(/Riittää tällä annoksella/)).toBeNull();
     expect(result.getByText("467,5 g")).toBeInTheDocument();
     expect(result.getByText(/5,5 annospussia/)).toBeInTheDocument();
     const weights = screen.getByLabelText<HTMLSelectElement>("Arvioitu aikuispaino taulukossa");
-    expect(Array.from(weights.options, option => option.value)).toEqual(["", "4", "5", "6", "7", "8", "10"]);
+    expect(Array.from(weights.options, option => option.value)).toEqual(["", "2", "2,5", "3", "3,5", "4", "5", "6", "7", "8", "10"]);
     expect(screen.getByRole("link", { name: /12 × 85 g/ })).toHaveAttribute("href", expect.stringContaining("?pid=139342"));
     expect(screen.getByRole("link", { name: /48 × 85 g/ })).toHaveAttribute("href", expect.stringContaining("48x85g-1393421393424"));
+  });
+
+  it.each([
+    ["2", "212,5"], ["2,5", "255"], ["3", "297,5"], ["3,5", "340"],
+  ])("näyttää %s kg:n lähderivin ja poistaa aiemman tuloksen sekä ostolinkit", (weight, grams) => {
+    showPortion("royal-canin-mini-puppy-gravy", "5", "4", "2");
+    select("Arvioitu aikuispaino taulukossa", weight);
+    expect(screen.getByText(/tuotekuvauksessa aikuispainoksi ilmoitetaan 4–10 kg/)).toBeVisible();
+    const chart = within(screen.getByRole("table", { name: `Valmistajan lähdetaulukko, aikuispaino ${weight} kg` }));
+    expect(chart.getByRole("row", { name: `4 kk ${grams}` })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Laske päiväannos" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Pennun ruoka-annoksen tulos" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Peten Koiratarvike/ })).toBeNull();
+    select("Arvioitu aikuispaino taulukossa", "4");
+    expect(screen.getByRole("button", { name: "Laske päiväannos" })).toBeEnabled();
   });
 
   it("säilyttää vehnä- ja kanarajaukset ja kertoo, mikä tieto puuttuu", () => {

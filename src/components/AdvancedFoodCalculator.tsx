@@ -22,7 +22,10 @@ const grams = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 });
 const calories = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 0 });
 const checkedDate = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC" });
 
-export default function AdvancedFoodCalculator({ requestedFood = null }: { requestedFood?: string | null } = {}) {
+export default function AdvancedFoodCalculator({
+  requestedFood = null,
+  previewPackDuration = false,
+}: { requestedFood?: string | null; previewPackDuration?: boolean } = {}) {
   const id = useId();
   const resultRegion = useRef<HTMLDivElement>(null);
   const { remembered, remember, notice } = useRememberedFood("puppy", PUPPY_DOG_FOODS);
@@ -36,7 +39,8 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
   const [stale, setStale] = useState(false);
   const food = PUPPY_DOG_FOODS.find((item) => item.id === foodId);
   const row = food?.rows.find((item) => item.weightKg === weightKg);
-  const amount = row?.gramsPerDay[food?.ages.indexOf(age) ?? -1] ?? null;
+  const sourceNote = row?.sourceNote;
+  const amount = sourceNote ? null : row?.gramsPerDay[food?.ages.indexOf(age) ?? -1] ?? null;
   const transition = food?.transition;
   const nextFood = transition?.age === age ? transition.food : undefined;
   const nextStep = [
@@ -81,6 +85,7 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
             }}
             onSubmit={(event) => {
               event.preventDefault();
+              if (sourceNote) return;
               setStale(false);
               setSubmitted(true);
               if (submitted) revealResult();
@@ -125,7 +130,7 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
                     <option value="">Valitse taulukon paino</option>
                     {food.rows.map((item) => (
                       <option key={item.weightKg} value={item.weightKg}>
-                        {item.weightKg} kg
+                        {item.weightKg} kg{item.sourceNote && " (vain lähdetaulukko)"}
                       </option>
                     ))}
                   </select>
@@ -135,6 +140,10 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
                   aikuispainon mukaan. Katso tarvittaessa ohje omasta
                   ruokapakkauksestasi.
                 </p>
+              </>
+            )}
+            {food && !sourceNote && (
+              <>
                 <label className="puppy-food-field">
                   Pennun ikä taulukossa
                   <select
@@ -168,12 +177,12 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
               </>
             )}
             <p id={`${id}-next-step`} className="site-field-hint" aria-live="polite">
-              {nextStep}
+              {sourceNote || nextStep}
             </p>
-            <Button type="submit" className="min-h-11 w-full" disabled={!food} aria-describedby={`${id}-next-step`}>
+            {!sourceNote && <Button type="submit" className="min-h-11 w-full" disabled={!food} aria-describedby={`${id}-next-step`}>
               Laske päiväannos
-            </Button>
-            {stale && (
+            </Button>}
+            {stale && !sourceNote && (
               <p role="status" className="food-stale-notice">
                 Valinta muuttui. Laske uusi annos.
               </p>
@@ -183,14 +192,14 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
             <MissingFoodFeedback stage="puppy" />
           </div>
           {food && (
-            <details key={food.id} className="mt-5 border-t border-stone-300">
+            <details key={food.id + (sourceNote ? "-source" : "")} open={sourceNote ? true : undefined} className="mt-5 border-t border-stone-300">
               <summary className="min-h-11 cursor-pointer py-3 font-semibold">
                 Valitun ruoan ruokintataulukko
               </summary>
               {row ? (
                 <table className="mb-3 w-full border-collapse text-left text-sm tabular-nums">
                   <caption className="pb-2 text-left">
-                    Päiväannokset, aikuispaino {row.weightKg} kg
+                    {sourceNote ? "Valmistajan lähdetaulukko" : "Päiväannokset"}, aikuispaino {row.weightKg} kg
                   </caption>
                   <thead>
                     <tr className="border-b border-stone-300">
@@ -311,7 +320,12 @@ export default function AdvancedFoodCalculator({ requestedFood = null }: { reque
           </CardContent>
         </Card>
       )}
-      {food && submitted && amount !== null && <FoodShopLink foodId={food.id} />}
+      {food && submitted && amount !== null && (
+        <FoodShopLink
+          foodId={food.id}
+          pouchesPerDay={previewPackDuration && food.pouchWeightG ? amount / food.pouchWeightG : undefined}
+        />
+      )}
 
       <Card className="food-notes-panel">
         <CardHeader>

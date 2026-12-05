@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { PetenOfferPrice } from "./PetenOfferPrice";
-import { getFeedProduct, miniWetMultipack, miniWetMultipackTracking } from "./feedProducts";
+import { getFeedProduct, miniWetMultipack, miniWetMultipackTracking, miniWetPackPouches } from "./feedProducts";
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { setAdtractionChoice, useAdtractionChoice } from "./choice";
@@ -96,11 +96,22 @@ export function PartnerShopLink({
 
 type FeedProduct = NonNullable<ReturnType<typeof getFeedProduct>>;
 
-function AdditionalPackage({ url, placement }: { url: string; placement: "food_result" | "food_catalog" }) {
+const days = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 });
+
+function packDurationLabel(pouches: number, pouchesPerDay?: number) {
+  if (!pouchesPerDay || pouchesPerDay <= 0 || !Number.isFinite(pouchesPerDay)) return "";
+  return ` · Riittää tällä annoksella noin ${days.format(pouches / pouchesPerDay)} vrk`;
+}
+
+function AdditionalPackage({ url, placement, pouchesPerDay }: {
+  url: string;
+  placement: "food_result" | "food_catalog";
+  pouchesPerDay?: number;
+}) {
   if (url !== getFeedProduct("royal-canin-mini-puppy-gravy")?.url || !miniWetMultipackAvailable()) return null;
   return <ShopProductAnchor
     shop={{ name: "Peten Koiratarvike", url: miniWetMultipack.url, placement }}
-    label={miniWetMultipack.name}
+    label={miniWetMultipack.name + packDurationLabel(miniWetPackPouches.multipack, pouchesPerDay)}
     trackingUrl={miniWetMultipackTracking}
     reportPlacement
   />;
@@ -172,13 +183,17 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
   );
 }
 
-export function FoodShopLink({ foodId }: { foodId: string }) {
+export function FoodShopLink({ foodId, pouchesPerDay }: { foodId: string; pouchesPerDay?: number }) {
   if (!foodOfferAvailable(foodId)) return null;
+  const dose = foodId === "royal-canin-mini-puppy-gravy" ? pouchesPerDay : undefined;
   return (
     <div className="affiliate-food-store">
       <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
-      <PartnerShopLink destination={foodId} label="Katso hinta ja pakkauskoot Peten Koiratarvikkeessa" />
-      <AdditionalPackage url={getShopDestination(foodId).url} placement="food_result" />
+      <PartnerShopLink
+        destination={foodId}
+        label={"Katso hinta ja pakkauskoot Peten Koiratarvikkeessa" + packDurationLabel(miniWetPackPouches.standard, dose)}
+      />
+      <AdditionalPackage url={getShopDestination(foodId).url} placement="food_result" pouchesPerDay={dose} />
       <AdtractionPreferences compact />
     </div>
   );
