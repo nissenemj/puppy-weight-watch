@@ -91,9 +91,40 @@
 .site-frame :is(.site-tool, .site-guides) .site-page-intro p {
   color: var(--editorial-muted);
 }
+.site-home .site-home-photo {
+  background: #fffdf6;
+  padding: clamp(0.35rem, 0.8vw, 0.65rem);
+  border: 1px solid var(--editorial-edge);
+  box-shadow: 0 0.6rem 1.4rem -0.75rem #49371d42;
+}
 .site-home .site-home-photo img {
   aspect-ratio: 1.37;
   object-position: center 20%;
+}
+.site-home .site-home-photo figcaption {
+  margin: 0.3rem 0.2rem 0;
+}
+.site-home .site-home-hero {
+  column-gap: clamp(1.5rem, 4vw, 4.5rem);
+  row-gap: 1rem;
+}
+.site-home .home-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  color: var(--editorial-forest);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.home-guide-title svg { flex-shrink: 0; }
+@media (min-width: 800px) and (max-width: 1023px) {
+  .site-home .site-home-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 479px) {
+  .site-frame .site-home-hero h1 { margin-bottom: 0.85rem; }
+  .site-home .site-home-lead { line-height: 1.6; margin-bottom: 1.1rem; }
 }
 .site-frame .site-home-actions {
   gap: 0.55rem;

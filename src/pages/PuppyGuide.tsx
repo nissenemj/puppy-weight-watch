@@ -17,13 +17,21 @@ import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
 import { createArticleSchema, createBreadcrumbSchema } from '@/utils/structuredData';
 import { guideArtwork } from '@/data/guideArtwork';
+import { PUPPY_DOG_FOODS } from '@/data/puppyDogFoods';
+import site from '@/data/sitePages.json';
+import { trackGa4FoodGuideLink } from '@/utils/ga4';
 const puppyCareGuide = guideArtwork.feeding.src;
+
+const guide = site.pages['/guides/puppy-guide'];
+const exampleFood = PUPPY_DOG_FOODS.find(food => food.id === 'royal-canin-mini-puppy-gravy');
+const exampleRow = exampleFood?.rows.find(row => row.weightKg === '5' && !row.sourceNote);
+const exampleGrams = exampleFood && exampleRow?.gramsPerDay[exampleFood.ages.indexOf('4')];
 
 const PuppyGuide = () => {
   const structuredData = [
     createArticleSchema(
-      "Kattava opas pennun ruokintaan",
-      "Opi kaikki koiranpennun ruokinnasta: energiatarve, proteiinit, rasvat, ja oikeat ruokintatavat.",
+      guide.heading,
+      guide.description,
       puppyCareGuide
     ),
     createBreadcrumbSchema([
@@ -36,8 +44,8 @@ const PuppyGuide = () => {
   return (
     <MobileOptimizedLayout>
       <SEO
-        title="Kattava opas pennun ruokintaan"
-        description="Opi kaikki koiranpennun ruokinnasta: energiatarve, proteiinit, rasvat, ja oikeat ruokintatavat. Vältä yleisimmät virheet."
+        title={guide.heading}
+        description={guide.description}
         image={puppyCareGuide}
         type="article"
         structuredData={structuredData}
@@ -49,10 +57,34 @@ const PuppyGuide = () => {
           <div>
             <div className="space-y-8 min-w-0">
               <IllustratedGuideIntro
-                title="Kattava opas pennun ruokintaan"
-                description="Ravintoaineet, ruokintarutiinit ja pennun kasvu. Tutustu oppaan aiheisiin ja etsi arkeenne sopiva lähtökohta."
+                title={guide.heading}
+                description="Etsi pentusi iälle ja painolle sopiva päiväannos oman ruoan pakkauksesta. Tarkista taulukon otsikosta, tarkoittaako paino nykyistä vai arvioitua aikuispainoa."
                 artwork="feeding"
-              />
+              >
+                <Button asChild size="lg" className="mt-4">
+                  <Link to="/calculator" onClick={() => trackGa4FoodGuideLink("own_food")}>Laske oman penturuoan annos</Link>
+                </Button>
+              </IllustratedGuideIntro>
+
+              {exampleFood?.pouchWeightG && exampleGrams != null && (
+                <section aria-labelledby="annosesimerkki" className="border-l-4 border-primary pl-4 sm:pl-6">
+                  <h2 id="annosesimerkki" className="text-2xl">Kuinka monta annospussia pentu syö päivässä?</h2>
+                  <p className="mt-3 max-w-prose">
+                    Jos nelikuinen pentu syö ainoastaan Royal Canin Mini Puppy Gravy -märkäruokaa ja sen
+                    arvioitu aikuispaino on 5 kg, valmistajan taulukon päiväannos on{' '}
+                    <strong>{(exampleGrams / exampleFood.pouchWeightG).toLocaleString('fi-FI')} annospussia</strong>{' '}
+                    eli {exampleGrams.toLocaleString('fi-FI')} g. Yhdessä pussissa on {exampleFood.pouchWeightG} g.
+                    Jos annat myös nappuloita, katso pakkauksen sekaruokintaohje.
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-x-6">
+                    <Link className="site-link" to={`/calculator?ruoka=${exampleFood.id}`}
+                      onClick={() => trackGa4FoodGuideLink("wet_food_example")}>
+                      Laske Mini Puppy Gravyn annos ja pakkauksen riittävyys
+                    </Link>
+                    <a className="site-link" href={exampleFood.sourceUrl}>Tarkista Royal Caninin annostaulukko</a>
+                  </div>
+                </section>
+              )}
 
               <InfoCard
                 title="Pika-navigaatio"
@@ -90,28 +122,6 @@ const PuppyGuide = () => {
                     <h3 className="font-semibold">Ruoan turvallisuus</h3>
                     <p className="text-sm text-muted-foreground">Kuluttajavastuu ja varovaisuus</p>
                   </a>
-                </div>
-              </InfoCard>
-
-              <InfoCard
-                title="Pennun terveen kasvun perusta"
-                className="mb-8"
-              >
-                <div className="prose max-w-none">
-                  <p>
-                    Koiranpennun saapuminen kotiin on yksi elämän suurimmista iloista, mutta se tuo mukanaan myös
-                    merkittävän vastuun. Yksi tärkeimmistä pennun hyvinvointiin vaikuttavista tekijöistä on sen ruokinta.
-                    Ensimmäisten elinkuukausien aikana luodaan perusta koiran koko loppuelämän terveydelle.
-                  </p>
-
-                  <div className="bg-primary/10 p-4 rounded-lg border-l-4 border-primary my-6">
-                    <h4 className="font-semibold text-primary mb-2">Keskeinen viesti</h4>
-                    <p className="text-sm">
-                      Jokainen pentu on ainutlaatuinen, ja sen energiantarve riippuu rodusta, iästä, aktiivisuustasosta
-                      ja aineenvaihdunnasta. Aloita pakkauksen annostelutaulukosta ja seuraa pennun kasvua ja kehon kuntoa.
-                    </p>
-                    <Link className="site-link mt-3" to="/calculator">Tarkista oman penturuoan päiväannos</Link>
-                  </div>
                 </div>
               </InfoCard>
 
@@ -1053,7 +1063,7 @@ const PuppyGuide = () => {
                       // Ruokinta ja ruokamäärät
                       {
                         question: "Kuinka paljon ruokaa pentu tarvitsee painon mukaan?",
-                        answer: "Ruokamäärä lasketaan elopainokiloa kohden. Pienet rodut (1-5 kg): 42g/kg 6 viikon iässä, vähennetään 31g/kg 7 kuukauteen mennessä. Suuret rodut (10-20 kg): 26g/kg 6 viikon iässä, vähennetään 19g/kg 8 kuukauteen mennessä. Esimerkki: 4kg, 5kk ikäinen pentu tarvitsee noin 136g päivässä."
+                        answer: "Katso oman penturuoan annostelutaulukosta pennun iän ja painon mukainen päiväannos. Tarkista, käytetäänkö taulukossa nykyistä vai arvioitua aikuispainoa. Eri ruokien energiapitoisuus vaihtelee, joten myös grammat voivat erota. Jaa päiväannos pennun aterioille."
                       },
                       {
                         question: "Kuinka monta kertaa päivässä pentua tulisi ruokkia?",
@@ -1100,12 +1110,12 @@ const PuppyGuide = () => {
                 <p className="text-muted-foreground">
                   Käytä interaktiivista laskuria sopivan ruokamäärän määrittämiseen
                 </p>
-                <Link to="/calculator">
-                  <Button size="lg" className="gap-2">
-                    <Calculator className="h-5 w-5" />
+                <Button asChild size="lg" className="gap-2">
+                  <Link to="/calculator" onClick={() => trackGa4FoodGuideLink("own_food")}>
+                    <Calculator className="h-5 w-5" aria-hidden="true" />
                     Siirry laskuriin
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </CardContent>
           </Card>

@@ -167,6 +167,39 @@ function feedingEvents(page: Page) {
   );
 }
 
+test("home and guide links record the chosen route only with analytics consent", async ({ page }) => {
+  await page.route(googleTag, route => route.fulfill({ contentType: "application/javascript", body: "" }));
+  const journeys = () => page.evaluate(() => (window.dataLayer ?? [])
+    .map(entry => Array.from(entry as ArrayLike<unknown>))
+    .filter(([command, name]) => command === "event" &&
+      (name === "home_tool_click" || name === "feeding_guide_calculator_click"))
+    .map(([, name, data]) => [name, data]));
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Laske ruokamäärä", exact: true }).click();
+  await expect(page.getByLabel("Käytössä oleva penturuoka")).toBeVisible();
+  expect(await journeys()).toEqual([]);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Salli analytiikka", exact: true }).click();
+  await page.getByRole("link", { name: "Laske ruokamäärä", exact: true }).click();
+  await expect(page.getByLabel("Käytössä oleva penturuoka")).toBeVisible();
+  expect(await journeys()).toEqual(previewTag ? [["home_tool_click", {
+    tool: "food", send_to: previewTag, page_location: canonical + "/", page_referrer: "",
+  }]] : []);
+
+  await page.goto("/guides/puppy-guide");
+  await page.getByRole("link", { name: /Laske Mini Puppy Gravyn annos/ }).click();
+  const weight = page.getByLabel("Arvioitu aikuispaino taulukossa");
+  await weight.selectOption("5");
+  expect(await journeys()).toEqual(previewTag ? [["feeding_guide_calculator_click", {
+    entry_point: "wet_food_example", send_to: previewTag,
+    page_location: canonical + "/guides/puppy-guide", page_referrer: "",
+  }]] : []);
+  expect((await feedingEvents(page)).filter(([, name]) => name === "feeding_calculation_start"))
+    .toHaveLength(previewTag ? 1 : 0);
+});
+
 test("users can send an optional product name without analytics and retry a failed delivery", async ({
   page,
 }) => {

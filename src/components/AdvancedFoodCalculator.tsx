@@ -24,8 +24,7 @@ const checkedDate = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC" });
 
 export default function AdvancedFoodCalculator({
   requestedFood = null,
-  previewPackDuration = false,
-}: { requestedFood?: string | null; previewPackDuration?: boolean } = {}) {
+}: { requestedFood?: string | null } = {}) {
   const id = useId();
   const resultRegion = useRef<HTMLDivElement>(null);
   const { remembered, remember, notice } = useRememberedFood("puppy", PUPPY_DOG_FOODS);
@@ -79,7 +78,7 @@ export default function AdvancedFoodCalculator({
           <form
             className="space-y-4"
             onChange={() => {
-              if (foodId && remembered === foodId) trackGa4FoodStart("puppy");
+              if (foodId && (remembered === foodId || requestedFood === foodId)) trackGa4FoodStart("puppy");
               if (submitted) setStale(true);
               setSubmitted(false);
             }}
@@ -323,7 +322,7 @@ export default function AdvancedFoodCalculator({
       {food && submitted && amount !== null && (
         <FoodShopLink
           foodId={food.id}
-          pouchesPerDay={previewPackDuration && food.pouchWeightG ? amount / food.pouchWeightG : undefined}
+          pouchesPerDay={food.pouchWeightG ? amount / food.pouchWeightG : undefined}
         />
       )}
 

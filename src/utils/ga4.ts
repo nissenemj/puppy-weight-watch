@@ -5,6 +5,8 @@ type AnalyticsChoice = "allowed" | "declined";
 type Stage = "puppy" | "adult";
 type EventName =
   | "page_view"
+  | "home_tool_click"
+  | "feeding_guide_calculator_click"
   | "feeding_calculation_start"
   | "feeding_calculation_complete"
   | "feeding_product_missing"
@@ -151,6 +153,19 @@ export function syncGa4Page(path: string) {
   startedFoodStages.clear();
   lastPage = page;
   sendEvent("page_view", page);
+}
+
+export function trackGa4HomeAction(tool: "food" | "weight") {
+  if (window.location.pathname === "/") {
+    sendEvent("home_tool_click", site.origin + "/", { tool });
+  }
+}
+
+export function trackGa4FoodGuideLink(entry: "own_food" | "wet_food_example") {
+  const path = "/guides/puppy-guide";
+  if (publicPage(window.location.pathname) === site.origin + path) {
+    sendEvent("feeding_guide_calculator_click", site.origin + path, { entry_point: entry });
+  }
 }
 
 function foodPage() {

@@ -13,19 +13,20 @@ import { BookPhotoSpread } from "@/components/BookPhotoSpread";
 import { day, formatDay } from "@/features/annual-book/model";
 import { compareMeasurements, type WeightMeasurement } from "@/features/weight-tracking/measurements";
 import { createWebApplicationSchema } from "@/utils/structuredData";
+import { trackGa4HomeAction } from "@/utils/ga4";
 import { trackHeroCTAClicked, trackPageViewed } from "@/utils/analytics";
 
 const guides = [
   {
     icon: ShoppingBag,
-    title: "Pennun tuloon valmistautuminen",
+    title: "Valmistaudu pennun tuloon",
     text: "Valmistele koti, sovi perheen arki ja tallenna ensimmäinen kuva pentukirjaan.",
     href: "/guides/pennun-hankinnat",
   },
   {
     icon: HeartHandshake,
     title: "Pennun ruokintaopas",
-    text: "Lue ruokavalinnasta, ruokintarytmistä ja annostelusta.",
+    text: "Katso, miten pakkauksen taulukosta löytyy oman pentusi päiväannos.",
     href: "/guides/puppy-guide",
   },
   {
@@ -76,8 +77,8 @@ export default function LandingPage() {
             Pennun arki, <em>päivä kerrallaan.</em>
           </h1>
           <p className="site-home-lead">
-            Tarkista ruoka-annos, seuraa kasvua ja kokoa pennun ensimmäisen
-            vuoden muistot kirjaksi.
+            Laske annos oman penturuoan ohjeella tai kirjaa paino kasvukäyrälle.
+            Voit aloittaa ilman tiliä.
           </p>
           {lastWeight && (
             <section className="site-home-weighing" aria-labelledby="home-last-weighing">
@@ -92,7 +93,10 @@ export default function LandingPage() {
               <Button
                 asChild
                 className="editorial-primary"
-                onClick={() => trackHeroCTAClicked("Kirjaa uusi paino", "/weight-tracker")}
+                onClick={() => {
+                  trackHeroCTAClicked("Kirjaa uusi paino", "/weight-tracker");
+                  trackGa4HomeAction("weight");
+                }}
               >
                 <Link to="/weight-tracker#uusi-punnitus">
                   Kirjaa uusi paino <Plus size={16} aria-hidden="true" />
@@ -105,31 +109,28 @@ export default function LandingPage() {
               asChild
               variant={lastWeight ? "outline" : "default"}
               className={lastWeight ? "editorial-secondary" : "editorial-primary"}
-              onClick={() =>
-                trackHeroCTAClicked("Laske ruokamäärä", "/calculator")
-              }
+              onClick={() => {
+                trackHeroCTAClicked("Laske ruokamäärä", "/calculator");
+                trackGa4HomeAction("food");
+              }}
             >
-              <Link to="/calculator">Laske ruokamäärä</Link>
+              <Link to="/calculator">Laske ruokamäärä <ArrowRight size={16} aria-hidden="true" /></Link>
             </Button>
             {!lastWeight && (
               <Button
                 asChild
                 variant="outline"
                 className="editorial-secondary"
-                onClick={() =>
-                  trackHeroCTAClicked("Kirjaa paino", "/weight-tracker")
-                }
+                onClick={() => {
+                  trackHeroCTAClicked("Kirjaa paino", "/weight-tracker");
+                  trackGa4HomeAction("weight");
+                }}
               >
                 <Link to="/weight-tracker#uusi-punnitus">Kirjaa paino</Link>
               </Button>
             )}
           </div>
           <GuestMemory onHasMemory={setHasMemory} />
-          <div className="mt-4 flex flex-wrap gap-x-6">
-            <Link to="/guides/pennun-hankinnat" className="site-link">
-              Valmistaudu pennun tuloon <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
         </div>
         <figure className="site-home-photo">
           <img
@@ -163,21 +164,18 @@ export default function LandingPage() {
         className="site-guide-section"
         aria-labelledby="home-guides-title"
       >
-        <h2 id="home-guides-title">Pienet askeleet arkeen.</h2>
+        <h2 id="home-guides-title">Oppaat pennun arkeen</h2>
         <div className="site-guide-links">
           {guides.map(({ icon: Icon, title, text, href }) => (
             <article className="site-guide-link" key={href}>
               <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
               <div>
-                <h3>{title}</h3>
+                <h3>
+                  <Link to={href} className="home-guide-title">
+                    {title} <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </h3>
                 <p>{text}</p>
-                <Link
-                  to={href}
-                  className="site-link"
-                  aria-label={`Avaa opas: ${title}`}
-                >
-                  Avaa opas <ArrowRight size={16} aria-hidden="true" />
-                </Link>
               </div>
             </article>
           ))}
