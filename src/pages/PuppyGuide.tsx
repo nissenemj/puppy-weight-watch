@@ -29,7 +29,9 @@ const exampleGrams = exampleFood && exampleRow?.gramsPerDay[exampleFood.ages.ind
 const PuppyGuide = () => {
   const { hash } = useLocation();
   React.useEffect(() => {
-    if (hash === "#ruokahetki") document.getElementById("ruokahetki")?.scrollIntoView();
+    if (hash === "#ruokahetki" || hash === "#annosesimerkki") {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    }
   }, [hash]);
 
   const structuredData = [
@@ -73,13 +75,20 @@ const PuppyGuide = () => {
               {exampleFood?.pouchWeightG && exampleGrams != null && (
                 <section aria-labelledby="annosesimerkki" className="feeding-dose-example">
                   <h2 id="annosesimerkki">Kuinka monta annospussia pentu syö päivässä?</h2>
-                  <p>Esimerkki koskee 4 kuukauden ikäistä pentua, jonka arvioitu aikuispaino on 5 kg
-                    ja joka syö pelkästään Royal Canin Mini Puppy Gravy -märkäruokaa.</p>
-                  <p className="feeding-example-total">
-                    <strong>{(exampleGrams / exampleFood.pouchWeightG).toLocaleString('fi-FI')} annospussia</strong> päivässä
-                    <span>{exampleGrams.toLocaleString('fi-FI')} g päivässä · yksi pussi {exampleFood.pouchWeightG} g</span>
-                  </p>
-                  <p>Jos annat myös nappuloita, katso pakkauksen sekaruokintaohje.</p>
+                  <p>Kun pentu on 4 kuukauden ikäinen ja sen arvioitu aikuispaino on 5 kg,
+                    Royal Caninin taulukossa on kaksi vaihtoehtoa koko päivän ruoaksi.</p>
+                  <dl className="feeding-example-options">
+                    <div>
+                      <dt>Pelkkä märkäruoka</dt>
+                      <dd><strong>{(exampleGrams / exampleFood.pouchWeightG).toLocaleString('fi-FI')} annospussia</strong> eli {exampleGrams.toLocaleString('fi-FI')} g Royal Canin Mini Puppy Gravy -märkäruokaa.</dd>
+                    </div>
+                    <div>
+                      <dt>Märkäruoka ja nappulat</dt>
+                      <dd><strong>1 annospussi</strong> samaa märkäruokaa ja <strong>89 g</strong> Royal Canin Mini Puppy -kuivaruokaa.</dd>
+                    </div>
+                  </dl>
+                  <p>Yksi pussi painaa {exampleFood.pouchWeightG} g. Noin neljä viidesosaa tämän märkäruoan painosta on vettä.
+                    Jaa valitsemasi päiväannos pennun aterioille.</p>
                   <div className="feeding-example-links">
                     <Link className="site-link" to={`/calculator?ruoka=${exampleFood.id}`}
                       onClick={() => trackGa4FoodGuideLink("wet_food_example")}>

@@ -163,17 +163,27 @@
 }
 .site-frame .feeding-dose-example h2 {
   margin: 0 0 0.8rem;
+  scroll-margin-block-start: 6rem;
   color: var(--editorial-deep);
   font: 400 clamp(1.55rem, 3vw, 2.45rem) / 1.15 Georgia, serif;
 }
 .feeding-dose-example p { max-width: 62ch; }
-.feeding-example-total {
-  margin-block: 1.1rem;
+.feeding-example-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem 2rem;
+  max-width: 48rem;
+  margin-block: 1.25rem;
+}
+.feeding-example-options > div {
+  border-top: 1px solid var(--editorial-edge);
+  padding-top: 0.75rem;
+}
+.feeding-example-options dt {
+  margin-bottom: 0.35rem;
   color: var(--editorial-forest);
+  font: 400 clamp(1.25rem, 2.5vw, 1.6rem) / 1.2 Georgia, serif;
 }
-.feeding-example-total strong {
-  font: 400 clamp(2rem, 5vw, 3.65rem) / 1.08 Georgia, serif;
-}
-.feeding-example-total span { display: block; margin-top: 0.35rem; }
+.feeding-example-options dd { margin: 0; }
 .feeding-example-links { display: flex; flex-wrap: wrap; gap: 0.15rem 1.5rem; margin-top: 0.5rem; }
 .feeding-example-links a { display: inline-flex; align-items: center; min-height: 44px; }
