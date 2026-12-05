@@ -9,6 +9,7 @@ interface GuideIllustrationProps {
   decorative?: boolean;
   caption?: boolean;
   sizes?: string;
+  figureId?: string;
 }
 
 export function GuideIllustration({
@@ -16,6 +17,7 @@ export function GuideIllustration({
   priority = false,
   decorative = false,
   caption = true,
+  figureId,
   sizes = "(min-width: 1280px) 560px, (min-width: 768px) 46vw, calc(100vw - 48px)",
 }: GuideIllustrationProps) {
   const art = guideArtwork[artwork];
@@ -39,6 +41,7 @@ export function GuideIllustration({
 
   return (
     <figure
+      id={figureId}
       className="guide-illustration"
       data-artwork={artwork}
       ref={figure}
@@ -54,8 +57,8 @@ export function GuideIllustration({
             src={source(art.src)}
             srcSet={srcSet("webp")}
             sizes={sizes}
-            width={1200}
-            height={800}
+            width={art.width ?? 1200}
+            height={art.height ?? 800}
             alt={decorative ? "" : art.alt}
             loading={priority || attempt > 0 ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
@@ -99,12 +102,14 @@ interface IllustratedGuideIntroProps {
   description: string;
   artwork: GuideArtworkKey;
   children?: ReactNode;
+  figureId?: string;
 }
 
 export function IllustratedGuideIntro({
   title,
   description,
   artwork,
+  figureId,
   children,
 }: IllustratedGuideIntroProps) {
   return (
@@ -114,7 +119,7 @@ export function IllustratedGuideIntro({
         <p>{description}</p>
         {children}
       </div>
-      <GuideIllustration key={artwork} artwork={artwork} priority />
+      <GuideIllustration key={artwork} artwork={artwork} figureId={figureId} priority />
     </section>
   );
 }

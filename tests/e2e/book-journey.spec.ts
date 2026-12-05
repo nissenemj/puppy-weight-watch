@@ -78,3 +78,37 @@ for (const width of [320, 768, 1024, 1440]) {
     ).toEqual([]);
   });
 }
+
+for (const width of [320, 390, 1280]) {
+  test(`the book story and all three captions have room at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await openPage(page, "/puppy-book-landing#kuvasta-kirjan-sivuksi");
+    const story = page.getByRole("region", { name: "Kuvasta kirjan sivuksi." });
+    await expect(story).toBeFocused();
+    await expect(story.getByRole("heading", { level: 2 })).toBeInViewport();
+    for (const name of ["Hiekka", "Pallo", "Lumi"]) {
+      await story.getByRole("button", { name, exact: true }).click();
+      const bounds = await story.evaluate(section => {
+        const panel = section.getBoundingClientRect();
+        const title = section.querySelector("h2")!.getBoundingClientRect();
+        const paper = section.querySelector("figure")!.getBoundingClientRect();
+        const copy = section.querySelector(".book-landing-story-copy")!.getBoundingClientRect();
+        const text = [...section.querySelectorAll("figcaption > *")].flatMap(element => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return [...range.getClientRects()];
+        });
+        return {
+          start: title.left - panel.left,
+          end: panel.right - copy.right,
+          paperMargin: Math.min(...text.map(rect => Math.min(rect.left - paper.left, paper.right - rect.right))),
+          fits: document.documentElement.scrollWidth <= innerWidth,
+        };
+      });
+      expect(bounds.start).toBeGreaterThanOrEqual(19);
+      expect(bounds.end).toBeGreaterThanOrEqual(19);
+      expect(bounds.paperMargin).toBeGreaterThanOrEqual(15);
+      expect(bounds.fits).toBe(true);
+    }
+  });
+}

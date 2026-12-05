@@ -14,7 +14,7 @@
 .book-landing-product {margin:0;}
 .book-landing-product img {display:block;width:100%;height:auto;}
 .book-landing-product figcaption {max-width:42ch;margin:0.5rem auto 0;text-align:center;font-size:0.875rem;line-height:1.65;color:var(--journal-muted);}
-.book-landing-story {display:grid;gap:3rem;align-items:center;padding:3rem 0 5rem;border-top:1px solid var(--journal-line);}
+.book-landing-story {scroll-margin-block-start:5rem;display:grid;gap:3rem;align-items:center;padding-block:3rem 5rem;padding-inline:clamp(1.25rem,3.5vw,3rem);border-top:1px solid var(--journal-line);}
 .book-landing-memory {position:relative;margin:0;padding:12px 12px 0;border:1px solid var(--journal-line);background:#fff;box-shadow:6px 6px 0 #eef3f5;}
 .book-landing-memory::before {content:"";position:absolute;top:-8px;left:35%;width:84px;height:24px;background:#f2dc91c9;transform:rotate(-8deg);}
 .book-landing-memory img {display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;}
@@ -53,7 +53,7 @@
  .book-landing-hero h1 {font-size:2.6rem;}
  .book-landing-actions {align-items:stretch;}
  .book-landing-actions > a {flex:1 1 100%;}
- .book-landing-story {gap:2.5rem;padding:2rem 0 3rem;}
+ .book-landing-story {gap:2rem;padding-block:2rem 3rem;}
 }
 .book-cover-trial {margin:0 0 5rem;padding:clamp(1.25rem, 4vw, 3.5rem);background:var(--journal-soft);border-block:1px solid var(--journal-line);scroll-margin-top:1rem;scroll-margin-bottom:6rem;}
 .book-cover-trial:focus-visible {outline:3px solid var(--journal-ink);outline-offset:4px;}

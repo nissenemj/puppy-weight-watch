@@ -12,7 +12,7 @@ if (process.argv.includes("--html")) {
   const dist = path.join(root, "dist");
   const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 
-  function writePage(file, { heading, description }, url, links = []) {
+  function writePage(file, { heading, description, type, shareImage }, url, links = []) {
     const { document } = parseHTML(template);
     const title = heading === "Pentulaskuri" ? heading : `${heading} | Pentulaskuri`;
     document.title = title;
@@ -24,6 +24,25 @@ if (process.argv.includes("--html")) {
     }
     for (const selector of ['[name="description"]', '[property="og:description"]', '[name="twitter:description"]']) {
       meta(selector, description);
+    }
+    if (type) meta('[property="og:type"]', type);
+    if (shareImage) {
+      const imageUrl = new URL(shareImage.path, origin).href;
+      meta('[property="og:image"]', imageUrl);
+      meta('[name="twitter:image"]', imageUrl);
+      for (const [attribute, name, value] of [
+        ["property", "og:image:alt", shareImage.alt],
+        ["property", "og:image:width", shareImage.width],
+        ["property", "og:image:height", shareImage.height],
+        ["property", "og:image:type", shareImage.type],
+        ["name", "twitter:image:alt", shareImage.alt],
+      ]) {
+        const tag = document.createElement("meta");
+        tag.setAttribute("data-rh", "true");
+        tag.setAttribute(attribute, name);
+        tag.setAttribute("content", String(value));
+        document.head.insertBefore(tag, document.head.querySelector('[property="og:url"]'));
+      }
     }
     const canonical = document.head.querySelector('[rel="canonical"]');
     if (url) {

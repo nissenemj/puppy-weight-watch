@@ -306,3 +306,30 @@ p.affiliate-product-disclosure { margin: 0 0 0.6rem; font-size: 0.875rem; font-w
 
 .peten-offer-price { display: grid; gap: .15rem; color: #233f35; }
 .peten-offer-price small { font-size: .8125rem; }
+
+.wet-package-comparison { max-width: 38rem; }
+.wet-package-heading { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.65rem; }
+.wet-package-heading img { width: 3.75rem; height: 3.75rem; object-fit: contain; }
+.wet-package-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.65rem;
+}
+.site-frame .wet-package-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: clamp(0.75rem, 2vw, 1.15rem);
+  border: 1px solid var(--editorial-edge);
+  border-radius: 0.4rem;
+  background: var(--editorial-paper);
+  color: var(--editorial-deep);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.wet-package-card > strong { font-size: 1.1rem; }
+.wet-package-duration { font-size: 0.875rem; }
+.wet-package-duration b { white-space: nowrap; }
+.wet-package-action { display: flex; align-items: center; gap: 0.35rem; margin-top: auto; padding-top: 0.4rem; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.site-frame .wet-package-card:is(:hover, :focus-visible) { border-color: var(--editorial-forest); background: var(--editorial-tint); }

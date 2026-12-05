@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { PetenOfferPrice } from "./PetenOfferPrice";
-import { getFeedProduct, miniWetMultipack, miniWetMultipackTracking, miniWetPackPouches } from "./feedProducts";
+import { FEED_PRODUCTS, miniWetFoodName, getFeedProduct, miniWetMultipack, miniWetMultipackTracking, miniWetPackPouches } from "./feedProducts";
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { setAdtractionChoice, useAdtractionChoice } from "./choice";
@@ -98,38 +98,104 @@ type FeedProduct = NonNullable<ReturnType<typeof getFeedProduct>>;
 
 const days = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 });
 
-function packDurationLabel(pouches: number, pouchesPerDay?: number) {
-  if (!pouchesPerDay || pouchesPerDay <= 0 || !Number.isFinite(pouchesPerDay)) return "";
-  return ` · Riittää tällä annoksella noin ${days.format(pouches / pouchesPerDay)} vrk`;
-}
+const miniWetId = "royal-canin-mini-puppy-gravy";
+const miniWetProduct = FEED_PRODUCTS[miniWetId];
 
-function AdditionalPackage({ url, placement, pouchesPerDay }: {
-  url: string;
+function MiniWetPackages({ placement, pouchesPerDay }: {
   placement: "food_result" | "food_catalog";
   pouchesPerDay?: number;
 }) {
-  if (url !== getFeedProduct("royal-canin-mini-puppy-gravy")?.url || !miniWetMultipackAvailable()) return null;
-  return <ShopProductAnchor
-    shop={{ name: "Peten Koiratarvike", url: miniWetMultipack.url, placement }}
-    label={miniWetMultipack.name + packDurationLabel(miniWetPackPouches.multipack, pouchesPerDay)}
-    trackingUrl={miniWetMultipackTracking}
-    reportPlacement
-  />;
+  const packages: {
+    url: string;
+    trackingUrl?: string;
+    pouches: number;
+    sku: string | null;
+  }[] = [{
+    url: miniWetProduct.url,
+    trackingUrl: placement === "food_catalog" ? miniWetProduct.affiliateUrl : ADTRACTION_LINKS[miniWetId],
+    pouches: miniWetPackPouches.standard,
+    sku: new URL(miniWetProduct.url).searchParams.get("pid"),
+  }];
+  if (miniWetMultipackAvailable()) {
+    packages.push({
+      url: miniWetMultipack.url, trackingUrl: miniWetMultipackTracking,
+      pouches: miniWetPackPouches.multipack, sku: null,
+    });
+  }
+  return (
+    <div className="wet-package-comparison">
+      <div className="wet-package-heading">
+        <img src={miniWetProduct.image} width={72} height={72} loading="lazy" decoding="async" alt="" />
+        <strong>{miniWetFoodName}</strong>
+      </div>
+      <div className="wet-package-options">
+        {packages.map(({ url, trackingUrl, pouches, sku }) => (
+          <ShopAnchor key={url} shop={{ url, placement }} trackingUrl={trackingUrl}
+            reportPlacement sponsored className="wet-package-card">
+            <strong>{pouches} × 85 g</strong>
+            <span className="sr-only"> {miniWetFoodName}. </span>
+            {pouchesPerDay != null && Number.isFinite(pouchesPerDay) && pouchesPerDay > 0 && (
+              <span className="wet-package-duration">Riittää noin <b>{days.format(pouches / pouchesPerDay)} vrk</b></span>
+            )}
+            {sku && <PetenOfferPrice sku={sku} />}
+            <span className="wet-package-action">Katso hinta <ExternalLink size={15} aria-hidden="true" /></span>
+          </ShopAnchor>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function CatalogPackageLink({ product }: { product: FeedProduct }) {
   return (
     <div className="affiliate-food-store catalog-food-package">
       <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
-      <ShopProductAnchor
-        shop={{ name: "Peten Koiratarvike", url: product.url, placement: "food_catalog" }}
-        trackingUrl={product.affiliateUrl}
-        product={product}
-        label="Katso pakkaus ja hinta Peten Koiratarvikkeessa"
-        reportPlacement
-      />
-      <AdditionalPackage url={product.url} placement="food_catalog" />
+      {product.url === miniWetProduct.url ? <MiniWetPackages placement="food_catalog" /> : (
+        <ShopProductAnchor
+          shop={{ name: "Peten Koiratarvike", url: product.url, placement: "food_catalog" }}
+          trackingUrl={product.affiliateUrl}
+          product={product}
+          label="Katso pakkaus ja hinta Peten Koiratarvikkeessa"
+          reportPlacement
+        />
+      )}
     </div>
+  );
+}
+
+type ShopAnchorProps = {
+  shop: { url: string; placement: ShopPlacement };
+  trackingUrl?: string;
+  reportPlacement?: boolean;
+  sponsored?: boolean;
+  className: string;
+  children: ReactNode;
+};
+
+function ShopAnchor({ shop, trackingUrl, reportPlacement, sponsored, className, children }: ShopAnchorProps) {
+  const choice = useAdtractionChoice();
+  let affiliateHref = choice === "allowed" ? trackingUrl : undefined;
+  if (affiliateHref && reportPlacement) {
+    const url = new URL(affiliateHref);
+    url.searchParams.set("epi", shop.placement);
+    affiliateHref = url.href;
+  }
+  return (
+    <a
+      className={className}
+      data-catalog-package={shop.placement === "food_catalog" ? true : undefined}
+      href={affiliateHref ?? shop.url}
+      target="_blank"
+      rel={
+        sponsored || trackingUrl || shop.placement === "car_travel"
+          ? "sponsored noopener noreferrer"
+          : "noopener noreferrer"
+      }
+      onClick={() => trackGa4ShopClick(shop.placement, Boolean(affiliateHref))}
+    >
+      {children}
+      <span className="sr-only"> (avautuu uuteen välilehteen)</span>
+    </a>
   );
 }
 
@@ -143,26 +209,9 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
 }) {
   const foodSku = product && (shop.placement === "food_result" || shop.placement === "food_catalog")
     ? new URL(product.url).searchParams.get("pid") : null;
-  const choice = useAdtractionChoice();
-  let affiliateHref = choice === "allowed" ? trackingUrl : undefined;
-  if (affiliateHref && reportPlacement) {
-    const url = new URL(affiliateHref);
-    url.searchParams.set("epi", shop.placement);
-    affiliateHref = url.href;
-  }
   return (
-    <a
-      className={product ? "affiliate-store-link affiliate-product-link" : "affiliate-store-link"}
-      data-catalog-package={shop.placement === "food_catalog" ? true : undefined}
-      href={affiliateHref ?? shop.url}
-      target="_blank"
-      rel={
-        product || trackingUrl || affiliateHref || shop.placement === "car_travel"
-          ? "sponsored noopener noreferrer"
-          : "noopener noreferrer"
-      }
-      onClick={() => trackGa4ShopClick(shop.placement, Boolean(affiliateHref))}
-    >
+    <ShopAnchor shop={shop} trackingUrl={trackingUrl} reportPlacement={reportPlacement} sponsored={Boolean(product)}
+      className={product ? "affiliate-store-link affiliate-product-link" : "affiliate-store-link"}>
       {children}
       {product ? (
         <>
@@ -178,22 +227,18 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
         <span>Mainoslinkki · {shop.name}{label && ` · ${label}`}</span>
       )}
       <ExternalLink size={16} aria-hidden="true" />
-      <span className="sr-only"> (avautuu uuteen välilehteen)</span>
-    </a>
+    </ShopAnchor>
   );
 }
 
 export function FoodShopLink({ foodId, pouchesPerDay }: { foodId: string; pouchesPerDay?: number }) {
   if (!foodOfferAvailable(foodId)) return null;
-  const dose = foodId === "royal-canin-mini-puppy-gravy" ? pouchesPerDay : undefined;
   return (
     <div className="affiliate-food-store">
       <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
-      <PartnerShopLink
-        destination={foodId}
-        label={"Katso hinta ja pakkauskoot Peten Koiratarvikkeessa" + packDurationLabel(miniWetPackPouches.standard, dose)}
-      />
-      <AdditionalPackage url={getShopDestination(foodId).url} placement="food_result" pouchesPerDay={dose} />
+      {foodId === miniWetId ? <MiniWetPackages placement="food_result" pouchesPerDay={pouchesPerDay} /> : (
+        <PartnerShopLink destination={foodId} label="Katso hinta ja pakkauskoot Peten Koiratarvikkeessa" />
+      )}
       <AdtractionPreferences compact />
     </div>
   );

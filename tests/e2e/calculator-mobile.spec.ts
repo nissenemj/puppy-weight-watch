@@ -261,13 +261,13 @@ test("märkäruoan päiväannos ja pakkauskohtaiset linkit puhelimella", async (
   await expect(result).toContainText("467,5 g");
   await expect(result).toContainText("5,5 annospussia");
   const singleCase = page.getByRole("link", { name: /12 × 85 g/ });
-  await expect(singleCase).toContainText("Riittää tällä annoksella noin 2,2 vrk");
-  await expect(multipack).toContainText("Riittää tällä annoksella noin 8,7 vrk");
+  await expect(singleCase).toContainText("Riittää noin 2,2 vrk");
+  await expect(multipack).toContainText("Riittää noin 8,7 vrk");
   await page.getByLabel("Pennun ikä taulukossa").selectOption("10");
   await expect(multipack).toHaveCount(0);
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
-  await expect(singleCase).toContainText("Riittää tällä annoksella noin 3 vrk");
-  await expect(multipack).toContainText("Riittää tällä annoksella noin 12 vrk");
+  await expect(singleCase).toContainText("Riittää noin 3 vrk");
+  await expect(multipack).toContainText("Riittää noin 12 vrk");
   await expect(singleCase).toHaveAttribute("href", /petenkoiratarvike.com.*pid=139342$/);
   await expect(multipack).toHaveAttribute("href", /www.petenkoiratarvike.com.*48x85g-1393421393424$/);
   await page.getByRole("button", { name: "Salli Adtraction-seuranta" }).click();

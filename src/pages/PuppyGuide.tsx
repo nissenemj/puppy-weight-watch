@@ -1,4 +1,3 @@
-import { MealPhoto } from "@/components/MealPhoto";
 import { IllustratedGuideIntro } from "@/components/GuideIllustration";
 import React from 'react';
 import { MobileOptimizedLayout } from '@/components/MobileOptimizedLayout';
@@ -12,7 +11,7 @@ import InfoCard from '@/components/InfoCard';
 import InfoSection from '@/components/InfoSection';
 import InfoBadge from '@/components/InfoBadge';
 import BackToTopButton from '@/components/BackToTopButton';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
 import { createArticleSchema, createBreadcrumbSchema } from '@/utils/structuredData';
@@ -20,7 +19,7 @@ import { guideArtwork } from '@/data/guideArtwork';
 import { PUPPY_DOG_FOODS } from '@/data/puppyDogFoods';
 import site from '@/data/sitePages.json';
 import { trackGa4FoodGuideLink } from '@/utils/ga4';
-const puppyCareGuide = guideArtwork.feeding.src;
+
 
 const guide = site.pages['/guides/puppy-guide'];
 const exampleFood = PUPPY_DOG_FOODS.find(food => food.id === 'royal-canin-mini-puppy-gravy');
@@ -28,11 +27,16 @@ const exampleRow = exampleFood?.rows.find(row => row.weightKg === '5' && !row.so
 const exampleGrams = exampleFood && exampleRow?.gramsPerDay[exampleFood.ages.indexOf('4')];
 
 const PuppyGuide = () => {
+  const { hash } = useLocation();
+  React.useEffect(() => {
+    if (hash === "#ruokahetki") document.getElementById("ruokahetki")?.scrollIntoView();
+  }, [hash]);
+
   const structuredData = [
     createArticleSchema(
       guide.heading,
       guide.description,
-      puppyCareGuide
+      guideArtwork.meal.src
     ),
     createBreadcrumbSchema([
       { name: "Etusivu", url: window.location.origin },
@@ -46,11 +50,10 @@ const PuppyGuide = () => {
       <SEO
         title={guide.heading}
         description={guide.description}
-        image={puppyCareGuide}
         type="article"
         structuredData={structuredData}
       />
-      <div className="min-h-screen bg-background page-with-navigation w-full overflow-x-hidden">
+      <div className="puppy-feeding-guide min-h-screen page-with-navigation w-full">
         <Navigation />
         <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-full min-w-0">
 
@@ -59,24 +62,25 @@ const PuppyGuide = () => {
               <IllustratedGuideIntro
                 title={guide.heading}
                 description="Etsi pentusi iälle ja painolle sopiva päiväannos oman ruoan pakkauksesta. Tarkista taulukon otsikosta, tarkoittaako paino nykyistä vai arvioitua aikuispainoa."
-                artwork="feeding"
+                artwork="meal"
+                figureId="ruokahetki"
               >
-                <Button asChild size="lg" className="mt-4">
+                <Button asChild size="lg" className="editorial-primary mt-4">
                   <Link to="/calculator" onClick={() => trackGa4FoodGuideLink("own_food")}>Laske oman penturuoan annos</Link>
                 </Button>
               </IllustratedGuideIntro>
 
               {exampleFood?.pouchWeightG && exampleGrams != null && (
-                <section aria-labelledby="annosesimerkki" className="border-l-4 border-primary pl-4 sm:pl-6">
-                  <h2 id="annosesimerkki" className="text-2xl">Kuinka monta annospussia pentu syö päivässä?</h2>
-                  <p className="mt-3 max-w-prose">
-                    Jos nelikuinen pentu syö ainoastaan Royal Canin Mini Puppy Gravy -märkäruokaa ja sen
-                    arvioitu aikuispaino on 5 kg, valmistajan taulukon päiväannos on{' '}
-                    <strong>{(exampleGrams / exampleFood.pouchWeightG).toLocaleString('fi-FI')} annospussia</strong>{' '}
-                    eli {exampleGrams.toLocaleString('fi-FI')} g. Yhdessä pussissa on {exampleFood.pouchWeightG} g.
-                    Jos annat myös nappuloita, katso pakkauksen sekaruokintaohje.
+                <section aria-labelledby="annosesimerkki" className="feeding-dose-example">
+                  <h2 id="annosesimerkki">Kuinka monta annospussia pentu syö päivässä?</h2>
+                  <p>Esimerkki koskee 4 kuukauden ikäistä pentua, jonka arvioitu aikuispaino on 5 kg
+                    ja joka syö pelkästään Royal Canin Mini Puppy Gravy -märkäruokaa.</p>
+                  <p className="feeding-example-total">
+                    <strong>{(exampleGrams / exampleFood.pouchWeightG).toLocaleString('fi-FI')} annospussia</strong> päivässä
+                    <span>{exampleGrams.toLocaleString('fi-FI')} g päivässä · yksi pussi {exampleFood.pouchWeightG} g</span>
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-x-6">
+                  <p>Jos annat myös nappuloita, katso pakkauksen sekaruokintaohje.</p>
+                  <div className="feeding-example-links">
                     <Link className="site-link" to={`/calculator?ruoka=${exampleFood.id}`}
                       onClick={() => trackGa4FoodGuideLink("wet_food_example")}>
                       Laske Mini Puppy Gravyn annos ja pakkauksen riittävyys
@@ -336,10 +340,9 @@ const PuppyGuide = () => {
 
                       <div className="space-y-3">
                         <p className="text-sm">
-                          Koira on luotu käyttämään nenäänsä. Kupista syömisen sijaan voit tarjoa osan päivän ruoasta virikkeellistämällä.
+                          Osan päivän ruoasta voi tarjota nuolualustalta tai piilottaa pennun etsittäväksi. Punnitse ruoka ensin, jotta se tulee mukaan päivän annokseen.
                         </p>
 
-                        <MealPhoto />
                         <div className="grid md:grid-cols-3 gap-4">
                           <div className="p-3 border rounded-lg">
                             <h4 className="font-semibold text-sm mb-2">Piilottelu</h4>

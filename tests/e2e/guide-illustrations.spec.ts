@@ -83,7 +83,7 @@ for (const width of [320, 768, 1024, 1440]) {
         );
         await expect(intro.locator("img")).not.toHaveAttribute("alt", "");
         await expect(intro.locator("figcaption")).toContainText(
-          "Tekoälyllä luotu",
+          path === "/guides/puppy-guide" ? "© Tonttu Tumppunen" : "Tekoälyllä luotu",
         );
         await expect(intro.locator("video, canvas")).toHaveCount(0);
         const bounds = await intro.evaluate((section) => ({

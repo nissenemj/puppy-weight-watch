@@ -18,22 +18,29 @@ const SEO: React.FC<SEOProps> = ({
   title,
   description,
   keywords = 'koiranpentu, painonseuranta, ruokalaskuri, pentulaskuri, koiran kasvu, ruokinta, annostelu',
-  image = '/icons/icon-512x512.png',
-  type = 'website',
+  image,
+  type,
   structuredData,
   noindex = false,
   siteName = 'Pentulaskuri'
 }) => {
   const { pathname } = useLocation();
   const route = pathname.replace(/\/+$/, '') || '/';
-  const pages: Record<string, { heading: string; description: string } | undefined> = site.pages;
+  const pages: Record<string, {
+    heading: string;
+    description: string;
+    type?: string;
+    shareImage?: { path: string; alt: string };
+  } | undefined> = site.pages;
   const page = pages[route];
   const canonical = page && !noindex ? site.origin + route : undefined;
   const pageTitle = title ?? page?.heading ?? siteName;
   const summary = description ?? page?.description ?? '';
   const fullTitle = pageTitle === siteName || pageTitle.endsWith(` | ${siteName}`)
     ? pageTitle : `${pageTitle} | ${siteName}`;
-  const imageUrl = new URL(image, site.origin).href;
+  const shareImage = image ? undefined : page?.shareImage;
+  const imageUrl = new URL(image ?? shareImage?.path ?? '/icons/icon-512x512.png', site.origin).href;
+  const imageAlt = shareImage?.alt ?? pageTitle;
 
   return (
     <Helmet defer={false}>
@@ -55,10 +62,10 @@ const SEO: React.FC<SEOProps> = ({
       {/* Open Graph tags */}
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={summary} />
-      <meta property="og:type" content={type} />
+      <meta property="og:type" content={type ?? page?.type ?? 'website'} />
       {canonical && <meta property="og:url" content={canonical} />}
       <meta property="og:image" content={imageUrl} />
-      <meta property="og:image:alt" content={pageTitle} />
+      <meta property="og:image:alt" content={imageAlt} />
       <meta property="og:site_name" content={siteName} />
       <meta property="og:locale" content="fi_FI" />
       
@@ -67,7 +74,7 @@ const SEO: React.FC<SEOProps> = ({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={summary} />
       <meta name="twitter:image" content={imageUrl} />
-      <meta name="twitter:image:alt" content={pageTitle} />
+      <meta name="twitter:image:alt" content={imageAlt} />
       
       {/* Additional meta tags for mobile */}
       <meta name="format-detection" content="telephone=no" />

@@ -70,3 +70,24 @@ test("back navigation from safety restores the information page and its canonica
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${site.origin}/info`);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
 });
+
+test("the feeding guide supplies its share photo to link previews and the app", async ({ request, page }) => {
+  const route = "/guides/puppy-guide";
+  const image = site.pages[route].shareImage;
+  const { document } = parseHTML(await (await request.get(route)).text());
+  const expected = new URL(image.path, site.origin).href;
+  for (const selector of ['[property="og:image"]', '[name="twitter:image"]']) {
+    expect(document.querySelector(selector)?.getAttribute("content")).toBe(expected);
+  }
+  expect(document.querySelector('[property="og:image:alt"]')?.getAttribute("content")).toContain("Tonttu Tumppunen");
+  expect(document.querySelector('[property="og:image:width"]')?.getAttribute("content")).toBe("1200");
+  const photo = await request.get(image.path);
+  expect(photo.status()).toBe(200);
+  expect(photo.headers()["content-type"]).toMatch(/image\/jpeg/i);
+  await page.goto(route);
+  await expect(page.getByRole("link", { name: "Laske oman penturuoan annos" })).toBeVisible();
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", expected);
+  await page.getByRole("link", { name: "Laske oman penturuoan annos" }).click();
+  await expect(page.locator('meta[property="og:image"]')).not.toHaveAttribute("content", expected);
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveCount(0);
+});
