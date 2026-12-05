@@ -22,6 +22,29 @@ const grams = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 });
 const calories = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 0 });
 const checkedDate = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC" });
 
+function MealSplit({ dailyGrams, wetPouchGrams }: { dailyGrams: number; wetPouchGrams?: number }) {
+  const [meals, setMeals] = useState("");
+  const count = Number(meals);
+
+  return (
+    <details className="food-meal-split">
+      <summary>Jaa aterioille</summary>
+      <label className="puppy-food-field">
+        Aterioita päivässä
+        <select value={meals} onChange={(event) => setMeals(event.target.value)}>
+          <option value="">Valitse aterioiden määrä</option>
+          {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}
+        </select>
+      </label>
+      <p aria-live="polite">
+        {count > 0 && (wetPouchGrams !== undefined
+          ? `${grams.format(wetPouchGrams / count)} g märkäruokaa ja ${grams.format(dailyGrams / count)} g nappuloita / ateria.`
+          : `${grams.format(dailyGrams / count)} g / ateria, ${count} ${count === 1 ? "ateria" : "ateriaa"} päivässä.`)}
+      </p>
+    </details>
+  );
+}
+
 export default function AdvancedFoodCalculator({
   requestedFood = null,
 }: { requestedFood?: string | null } = {}) {
@@ -33,23 +56,27 @@ export default function AdvancedFoodCalculator({
   );
   const [weightKg, setWeightKg] = useState("");
   const [age, setAge] = useState("");
-  const [meals, setMeals] = useState("");
+  const [mixWithKibble, setMixWithKibble] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [stale, setStale] = useState(false);
   const food = PUPPY_DOG_FOODS.find((item) => item.id === foodId);
   const row = food?.rows.find((item) => item.weightKg === weightKg);
   const sourceNote = row?.sourceNote;
-  const amount = sourceNote ? null : row?.gramsPerDay[food?.ages.indexOf(age) ?? -1] ?? null;
+  const mixed = Boolean(mixWithKibble && food?.dryFoodWithOnePouch && food.pouchWeightG);
+  const chartGrams = mixed ? row?.dryGramsWithOnePouch : row?.gramsPerDay;
+  const amount = sourceNote ? null : chartGrams?.[food?.ages.indexOf(age) ?? -1] ?? null;
+  const pouchesPerDay = amount !== null && food?.pouchWeightG
+    ? (mixed ? 1 : amount / food.pouchWeightG)
+    : undefined;
   const transition = food?.transition;
   const nextFood = transition?.age === age ? transition.food : undefined;
   const nextStep = [
     [foodId, "Valitse ensin käytössä oleva penturuoka."],
     [weightKg, "Valitse pennun arvioitua aikuispainoa vastaava taulukon rivi."],
     [age, "Valitse pennun nykyistä ikää vastaava taulukon sarake."],
-    [meals, "Valitse, montako ateriaa pentu syö päivässä."],
   ].find(([value]) => !value)?.[1];
   const dailyKcal =
-    amount !== null && food?.energyKcalPerKg
+    !mixed && amount !== null && food?.energyKcalPerKg
       ? (amount * food.energyKcalPerKg) / 1000
       : null;
 
@@ -107,6 +134,7 @@ export default function AdvancedFoodCalculator({
                 setFoodId(nextFoodId);
                 setAge("");
                 setWeightKg("");
+                setMixWithKibble(false);
               }}
             />
             {remembered && <div className="space-y-1">
@@ -115,7 +143,22 @@ export default function AdvancedFoodCalculator({
             </div>}
             <span className="sr-only" aria-live="polite">{notice}</span>
             {notice.startsWith("Ruokavalintaa ei") && <p role="alert">{notice}</p>}
-            {food?.pouchWeightG && <p className="site-field-hint">Taulukko koskee pelkkää märkäruokaa 2–10 kuukauden iässä. Valitse pakkauksen taulukosta täsmälleen vastaava aikuispaino. Sekaruokintaan on oma ohje pakkauksessa.</p>}
+            {food?.dryFoodWithOnePouch && food.pouchWeightG && (
+              <fieldset>
+                <legend className="font-semibold">Ruokintatapa</legend>
+                <div className="food-feeding-modes">
+                  <label>
+                    <input type="radio" name={`${id}-feeding-mode`} checked={!mixed} onChange={() => setMixWithKibble(false)} />
+                    Pelkkä märkäruoka
+                  </label>
+                  <label>
+                    <input type="radio" name={`${id}-feeding-mode`} checked={mixed} onChange={() => setMixWithKibble(true)} />
+                    Märkäruoka ja nappulat
+                  </label>
+                </div>
+                {mixed && <p className="site-field-hint">Valmistajan yhdistelmässä on yksi {food.pouchWeightG} g:n märkäruokapussi ja pennun iän ja aikuispainon mukainen määrä {food.dryFoodWithOnePouch} -nappuloita päivässä.</p>}
+              </fieldset>
+            )}
             {food && (
               <>
                 <label className="puppy-food-field">
@@ -142,38 +185,13 @@ export default function AdvancedFoodCalculator({
               </>
             )}
             {food && !sourceNote && (
-              <>
-                <label className="puppy-food-field">
-                  Pennun ikä taulukossa
-                  <select
-                    value={age}
-                    onChange={(event) => setAge(event.target.value)}
-                    required
-                  >
-                    <option value="">Valitse ikä</option>
-                    {food.ages.map((item) => (
-                      <option key={item} value={item}>
-                        {item} kk
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="puppy-food-field">
-                  Aterioita päivässä
-                  <select
-                    value={meals}
-                    onChange={(event) => setMeals(event.target.value)}
-                    required
-                  >
-                    <option value="">Valitse aterioiden määrä</option>
-                    {[1, 2, 3, 4, 5].map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </>
+              <label className="puppy-food-field">
+                Pennun ikä taulukossa
+                <select value={age} onChange={(event) => setAge(event.target.value)} required>
+                  <option value="">Valitse ikä</option>
+                  {food.ages.map((item) => <option key={item} value={item}>{item} kk</option>)}
+                </select>
+              </label>
             )}
             <p id={`${id}-next-step`} className="site-field-hint" aria-live="polite">
               {sourceNote || nextStep}
@@ -199,6 +217,7 @@ export default function AdvancedFoodCalculator({
                 <table className="mb-3 w-full border-collapse text-left text-sm tabular-nums">
                   <caption className="pb-2 text-left">
                     {sourceNote ? "Valmistajan lähdetaulukko" : "Päiväannokset"}, aikuispaino {row.weightKg} kg
+                    {mixed && `. Yksi ${food.pouchWeightG} g:n annospussi ja taulukon määrä ${food.dryFoodWithOnePouch} -nappuloita päivässä.`}
                   </caption>
                   <thead>
                     <tr className="border-b border-stone-300">
@@ -206,7 +225,7 @@ export default function AdvancedFoodCalculator({
                         Pennun ikä
                       </th>
                       <th scope="col" className="py-2">
-                        Ruokaa (g/päivä)
+                        {mixed ? "Nappuloita (g/päivä)" : "Ruokaa (g/päivä)"}
                       </th>
                     </tr>
                   </thead>
@@ -217,7 +236,7 @@ export default function AdvancedFoodCalculator({
                           {ageBand} kk
                         </th>
                         <td className="py-2">
-                          {row.gramsPerDay[column] !== null ? grams.format(row.gramsPerDay[column]) : (
+                          {chartGrams?.[column] != null ? grams.format(chartGrams[column]) : (
                             transition?.age === ageBand
                               ? `Siirry ruokaan ${transition.food}`
                               : "Ei taulukkoannosta"
@@ -271,14 +290,17 @@ export default function AdvancedFoodCalculator({
               </>
             ) : (
               <>
-                <p className="food-result-total">
-                  <strong>{grams.format(amount)} g</strong> päivässä
-                </p>
-                <p>
-                  {grams.format(amount / Number(meals))} g / ateria, {meals}{" "}
-                  ateriaa päivässä.
-                </p>
-                {food.pouchWeightG && <p>{grams.format(amount / food.pouchWeightG)} annospussia päivässä ({food.pouchWeightG} g/pussi), kun pentu syö pelkkää märkäruokaa.</p>}
+                {mixed ? (
+                  <dl className="food-mixed-totals">
+                    <div><dt>Märkäruokaa päivässä</dt><dd><strong>1 annospussi</strong> ({food.pouchWeightG} g)</dd></div>
+                    <div><dt>Nappuloita päivässä</dt><dd><strong>{grams.format(amount)} g</strong> {food.dryFoodWithOnePouch} -kuivaruokaa</dd></div>
+                  </dl>
+                ) : (
+                  <>
+                    <p className="food-result-total"><strong>{grams.format(amount)} g</strong> päivässä</p>
+                    {pouchesPerDay !== undefined && <p>{grams.format(pouchesPerDay)} annospussia päivässä ({food.pouchWeightG} g/pussi), kun pentu syö pelkkää märkäruokaa.</p>}
+                  </>
+                )}
                 {dailyKcal !== null && (
                   <p>
                     Noin {calories.format(dailyKcal)} kcal / päivä ruoan
@@ -286,8 +308,7 @@ export default function AdvancedFoodCalculator({
                   </p>
                 )}
                 <p>
-                  {food.name}. Taulukon valinta: {weightKg} kg aikuisena, {age}{" "}
-                  kk.
+                  {food.name}. Pennun ikä {age} kk, arvioitu aikuispaino {weightKg} kg.
                 </p>
               </>
             )}
@@ -308,6 +329,7 @@ export default function AdvancedFoodCalculator({
               {checkedDate.format(new Date(food.checkedAt))}. Tarkista ohje oman
               ruokapakkauksesi versiosta.
             </p>
+            {amount !== null && <MealSplit dailyGrams={amount} wetPouchGrams={mixed ? food.pouchWeightG : undefined} />}
             {amount !== null && (
               <Link to="/weight-tracker#uusi-punnitus" className="site-link">
                 Tallenna pennun paino
@@ -322,7 +344,7 @@ export default function AdvancedFoodCalculator({
       {food && submitted && amount !== null && (
         <FoodShopLink
           foodId={food.id}
-          pouchesPerDay={food.pouchWeightG ? amount / food.pouchWeightG : undefined}
+          pouchesPerDay={pouchesPerDay}
         />
       )}
 

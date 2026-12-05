@@ -259,7 +259,6 @@ test("märkäruoan päiväannos ja pakkauskohtaiset linkit puhelimella", async (
   await expect(multipack).toHaveCount(0);
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("5");
   await page.getByLabel("Pennun ikä taulukossa").selectOption("4");
-  await page.getByLabel("Aterioita päivässä").selectOption("2");
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
   const result = page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" });
   await expect(result).toContainText("467,5 g");
@@ -267,6 +266,23 @@ test("märkäruoan päiväannos ja pakkauskohtaiset linkit puhelimella", async (
   const singleCase = page.getByRole("link", { name: /12 × 85 g/ });
   await expect(singleCase).toContainText("Riittää noin 2,2 vrk");
   await expect(multipack).toContainText("Riittää noin 8,7 vrk");
+  await page.getByRole("radio", { name: "Märkäruoka ja nappulat" }).check();
+  await expect(result).toHaveCount(0);
+  await expect(multipack).toHaveCount(0);
+  await page.getByRole("button", { name: "Laske päiväannos" }).click();
+  await expect(result.getByRole("definition").nth(0)).toHaveText("1 annospussi (85 g)");
+  await expect(result.getByRole("definition").nth(1)).toHaveText("89 g Royal Canin Mini Puppy -kuivaruokaa");
+  await expect(singleCase).toContainText("Riittää noin 12 vrk");
+  await expect(multipack).toContainText("Riittää noin 48 vrk");
+  await result.getByText("Jaa aterioille", { exact: true }).click();
+  await result.getByLabel("Aterioita päivässä").selectOption("2");
+  await expect(result.getByText("42,5 g märkäruokaa ja 44,5 g nappuloita / ateria.")).toBeVisible();
+  await expect(multipack).toContainText("Riittää noin 48 vrk");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const accessibility = await new AxeBuilder({ page }).include(".food-calculator-workspace")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(accessibility.violations).toEqual([]);
+  await page.getByRole("radio", { name: "Pelkkä märkäruoka" }).check();
   await page.getByLabel("Pennun ikä taulukossa").selectOption("10");
   await expect(multipack).toHaveCount(0);
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
