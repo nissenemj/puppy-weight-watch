@@ -243,10 +243,14 @@ test.describe("adult weight tracking", () => {
 
 test("märkäruoan päiväannos ja pakkauskohtaiset linkit puhelimella", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/guides/puppy-guide");
+  await page.goto("/guides/puppy-guide#annosesimerkki");
   await expect(page.getByRole("link", { name: "Laske oman penturuoan annos" })).toHaveAttribute("href", "/calculator");
   const example = page.getByRole("region", { name: "Kuinka monta annospussia pentu syö päivässä?" });
-  await expect(example).toContainText("5,5 annospussia");
+  await expect(example.getByRole("heading")).toBeInViewport();
+  await expect(example).toContainText("arvioitu aikuispaino on 5 kg");
+  await expect(example).toContainText("koko päivän ruoaksi");
+  await expect(example.getByRole("definition").nth(0)).toHaveText("5,5 annospussia eli 467,5 g Royal Canin Mini Puppy Gravy -märkäruokaa.");
+  await expect(example.getByRole("definition").nth(1)).toHaveText("1 annospussi samaa märkäruokaa ja 89 g Royal Canin Mini Puppy -kuivaruokaa.");
   await expect(example.getByRole("link", { name: "Tarkista Royal Caninin annostaulukko" })).toHaveAttribute("href", /royalcanin\.com/);
   await example.getByRole("link", { name: /Laske Mini Puppy Gravyn annos/ }).click();
   await expect(page).toHaveURL(/\/calculator\?ruoka=royal-canin-mini-puppy-gravy$/);
