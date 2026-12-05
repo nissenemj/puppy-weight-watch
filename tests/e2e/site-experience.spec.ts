@@ -150,7 +150,6 @@ async function calculateFood(
   await page.getByLabel("Käytössä oleva penturuoka").selectOption(food);
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption(weight);
   await page.getByLabel("Pennun ikä taulukossa").selectOption("3–4");
-  await page.getByLabel("Aterioita päivässä").selectOption("4");
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
 }
 
@@ -324,7 +323,6 @@ for (const width of [320, 768, 1024, 1440]) {
     await expect(result.locator(".food-result-total strong")).toHaveText(
       "200 g",
     );
-    await expect(result).toContainText("50 g / ateria, 4 ateriaa päivässä");
     await screenshot(page, "ruokalaskuri-tulos", width);
     const source = result.getByRole("link", {
       name: "Valmistajan annosteluohje",
@@ -335,6 +333,9 @@ for (const width of [320, 768, 1024, 1440]) {
       "href",
       /^https:\/\/hauhau\.fi\/products\//,
     );
+    await result.getByText("Jaa aterioille", { exact: true }).click();
+    await result.getByLabel("Aterioita päivässä").selectOption("4");
+    await expect(result).toContainText("50 g / ateria, 4 ateriaa päivässä");
     await checkLayout(page);
     // Every form label resolves to its own control, including when reused by weight tracking.
     expect(
@@ -405,6 +406,8 @@ test("puppy food tables work without an API and an incomplete row cannot produce
   await expect(result).toHaveCount(0);
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
   await expect(result).toContainText("180 g");
+  await result.getByText("Jaa aterioille", { exact: true }).click();
+  await result.getByLabel("Aterioita päivässä").selectOption("4");
   await expect(result).toContainText("45 g / ateria");
   expect(foodRequests).toEqual([]);
 });
@@ -740,7 +743,7 @@ test("puppy food requires the product and the manufacturer's weight row", async 
 });
 
 for (const width of [320, 768, 1024, 1440]) {
-  test(`UX: changing the age or meal count hides old food portions at ${width}`, async ({
+  test(`UX: changing the age hides a stale portion and meal count updates the same result at ${width}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -762,9 +765,8 @@ for (const width of [320, 768, 1024, 1440]) {
     await expect(result.locator(".food-result-total strong")).toHaveText(
       "230 g",
     );
-    await page.getByLabel("Aterioita päivässä").selectOption("2");
-    await expect(result).toHaveCount(0);
-    await calculate.click();
+    await result.getByText("Jaa aterioille", { exact: true }).click();
+    await result.getByLabel("Aterioita päivässä").selectOption("2");
     await expect(result.locator(".food-result-total strong")).toHaveText(
       "230 g",
     );

@@ -24,7 +24,9 @@ import { trackGa4FoodGuideLink } from '@/utils/ga4';
 const guide = site.pages['/guides/puppy-guide'];
 const exampleFood = PUPPY_DOG_FOODS.find(food => food.id === 'royal-canin-mini-puppy-gravy');
 const exampleRow = exampleFood?.rows.find(row => row.weightKg === '5' && !row.sourceNote);
-const exampleGrams = exampleFood && exampleRow?.gramsPerDay[exampleFood.ages.indexOf('4')];
+const exampleAgeIndex = exampleFood?.ages.indexOf('4') ?? -1;
+const exampleGrams = exampleRow?.gramsPerDay[exampleAgeIndex];
+const exampleKibbleGrams = exampleRow?.dryGramsWithOnePouch?.[exampleAgeIndex];
 
 const PuppyGuide = () => {
   const { hash } = useLocation();
@@ -72,7 +74,7 @@ const PuppyGuide = () => {
                 </Button>
               </IllustratedGuideIntro>
 
-              {exampleFood?.pouchWeightG && exampleGrams != null && (
+              {exampleFood?.pouchWeightG && exampleFood.dryFoodWithOnePouch && exampleGrams != null && exampleKibbleGrams != null && (
                 <section aria-labelledby="annosesimerkki" className="feeding-dose-example">
                   <h2 id="annosesimerkki">Kuinka monta annospussia pentu syö päivässä?</h2>
                   <p>Kun pentu on 4 kuukauden ikäinen ja sen arvioitu aikuispaino on 5 kg,
@@ -84,7 +86,7 @@ const PuppyGuide = () => {
                     </div>
                     <div>
                       <dt>Märkäruoka ja nappulat</dt>
-                      <dd><strong>1 annospussi</strong> samaa märkäruokaa ja <strong>89 g</strong> Royal Canin Mini Puppy -kuivaruokaa.</dd>
+                      <dd><strong>1 annospussi</strong> samaa märkäruokaa ja <strong>{exampleKibbleGrams.toLocaleString('fi-FI')} g</strong> {exampleFood.dryFoodWithOnePouch} -kuivaruokaa.</dd>
                     </div>
                   </dl>
                   <p>Yksi pussi painaa {exampleFood.pouchWeightG} g. Noin neljä viidesosaa tämän märkäruoan painosta on vettä.

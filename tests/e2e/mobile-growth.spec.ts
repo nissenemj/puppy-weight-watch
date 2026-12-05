@@ -29,7 +29,6 @@ async function calculatePuppyPortion(page: Page) {
   await page.getByLabel("Käytössä oleva penturuoka").selectOption("hau-hau-puppy");
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("20");
   await page.getByLabel("Pennun ikä taulukossa").selectOption("3–4");
-  await page.getByLabel("Aterioita päivässä").selectOption("4");
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
 }
 
@@ -265,7 +264,6 @@ test("consented food analytics distinguish catalog gaps, table gaps and a comple
     .selectOption("royal-canin-medium-puppy-fi");
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("11");
   await page.getByLabel("Pennun ikä taulukossa").selectOption("12");
-  await page.getByLabel("Aterioita päivässä").selectOption("3");
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
   await expect(
     page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" }),
@@ -275,6 +273,9 @@ test("consented food analytics distinguish catalog gaps, table gaps and a comple
   await expect(
     page.getByRole("region", { name: "Pennun ruoka-annoksen tulos" }),
   ).toContainText("182 g");
+  await page.getByText("Jaa aterioille", { exact: true }).click();
+  await page.getByLabel("Aterioita päivässä").selectOption("2");
+  await expect(page.getByText(/91 g \/ ateria/)).toBeVisible();
 
   const payload = {
     life_stage: "puppy",

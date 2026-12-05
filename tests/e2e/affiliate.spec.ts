@@ -50,7 +50,6 @@ test("the selected food has a direct shop link until Adtraction consent", async 
   await page.getByLabel("Käytössä oleva penturuoka").selectOption(productId);
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("2,5");
   await page.getByLabel("Pennun ikä taulukossa").selectOption("4");
-  await page.getByLabel("Aterioita päivässä").selectOption("2");
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
   const shopLink = page.getByRole("link", { name: /Katso hinta ja pakkauskoot/ });
   await expect(shopLink).toHaveAttribute("href", direct);
@@ -100,7 +99,6 @@ test("a recipe link overrides remembered food without overwriting it or precompu
   await expect(page.getByRole("link", { name: /hinta ja pakkauskoot/ })).toHaveCount(0);
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("11");
   await page.getByLabel("Pennun ikä taulukossa").selectOption("4");
-  await page.getByLabel("Aterioita päivässä").selectOption("3");
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
   await expect(page.getByRole("link", { name: /hinta ja pakkauskoot/ })).toHaveAttribute("href", /001397/);
   await page.goto("/calculator?ruoka=tuntematon");

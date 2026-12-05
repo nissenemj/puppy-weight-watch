@@ -373,7 +373,7 @@
 .site-frame
   .site-tool
   :is(.food-result-panel, .adult-food-result)
-  :is(h2, h3, p, strong, a, button.site-link) {
+  :is(h2, h3, p, strong, a, button.site-link, summary, label, dt, dd) {
   color: var(--editorial-cream);
 }
 .site-frame
@@ -385,6 +385,31 @@
 .food-result-panel .food-result-total {
   border-color: #fff4;
 }
+.food-feeding-modes, .food-mixed-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .5rem;
+}
+.food-feeding-modes { margin: .5rem 0; }
+.food-feeding-modes label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--editorial-edge);
+  border-radius: .375rem;
+  cursor: pointer;
+}
+.food-feeding-modes label:has(:checked) { background: var(--editorial-tint); border-color: var(--editorial-forest); }
+.food-feeding-modes input { accent-color: var(--editorial-forest); }
+.food-mixed-totals { gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid currentColor; }
+.food-mixed-totals strong { display: block; font: 400 clamp(1.75rem, 3vw, 2.5rem)/1.2 Georgia, serif; }
+.food-meal-split { border-block: 1px solid currentColor; }
+.food-meal-split summary { min-height: 44px; padding-block: .65rem; cursor: pointer; font-weight: 600; }
+.food-meal-split[open] { padding-bottom: .75rem; }
+.food-meal-split p:not(:empty) { margin-top: .75rem; }
+.site-frame .site-tool .food-meal-split :is(summary, select):focus-visible { outline: 3px solid #f2b893; outline-offset: 2px; }
 .site-frame .weight-recording .weight-save-notice:not(:empty) {
   background: var(--editorial-tint);
   border-left: 3px solid var(--editorial-forest);

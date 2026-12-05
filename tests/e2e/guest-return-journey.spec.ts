@@ -70,7 +70,6 @@ test("food is remembered only on request, separately for puppy and adult, and no
   await puppy.selectOption(puppyId);
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("2,5");
   await page.getByLabel("Pennun ikä taulukossa").selectOption("4");
-  await page.getByLabel("Aterioita päivässä").selectOption("2");
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
   const remember = page.getByRole("button", {
     name: "Muista tämä ruoka tässä selaimessa",

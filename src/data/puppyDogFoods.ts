@@ -1,6 +1,7 @@
 type FeedingRow = {
   weightKg: string;
   gramsPerDay: readonly (number | null)[];
+  dryGramsWithOnePouch?: readonly (number | null)[];
   sourceNote?: string;
 };
 
@@ -11,6 +12,7 @@ export interface PuppyDogFood {
   sourceUrl: string;
   chartUrl?: string;
   pouchWeightG?: number;
+  dryFoodWithOnePouch?: string;
   sourceLocale: string;
   checkedAt: string;
   ages: readonly string[];
@@ -87,24 +89,26 @@ export const PUPPY_DOG_FOODS: readonly PuppyDogFood[] = [
     id: "royal-canin-mini-puppy-gravy",
     name: "Royal Canin Mini Puppy Gravy, märkäruoka (85 g)",
     sourceUrl: "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---mini---chunks-in-gravy-1099",
-    sourceLocale: "Suomen tuotesivu, pelkkä märkäruoka",
+    sourceLocale: "Valmistajan Suomen tuotesivu",
     checkedAt: "2026-12-05",
     pouchWeightG: miniPouchGrams,
+    dryFoodWithOnePouch: "Royal Canin Mini Puppy",
     ages: ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
     rows: [
-      { weightKg: "2", sourceNote: miniWeightNote, pouches: [2.5, 2.5, 2.5, 2.5, 2.5, 2, 2, 2, 2] },
-      { weightKg: "2,5", sourceNote: miniWeightNote, pouches: [3, 3, 3, 3, 3, 2.5, 2.5, 2.5, 2.5] },
-      { weightKg: "3", sourceNote: miniWeightNote, pouches: [3, 3.5, 3.5, 3.5, 3.5, 3, 2.5, 2.5, 2.5] },
-      { weightKg: "3,5", sourceNote: miniWeightNote, pouches: [3.5, 4, 4, 4, 3.5, 3.5, 3, 3, 3] },
-      { weightKg: "4", pouches: [4, 4.5, 4.5, 4.5, 4, 3.5, 3.5, 3.5, 3] },
-      { weightKg: "5", pouches: [4.5, 5, 5.5, 5.5, 5, 4.5, 4, 4, 4] },
-      { weightKg: "6", pouches: [5, 6, 6, 6, 6, 5.5, 5, 4.5, 4.5] },
-      { weightKg: "7", pouches: [5.5, 6.5, 7, 7, 7, 6, 5.5, 5, 5] },
-      { weightKg: "8", pouches: [6, 7, 7.5, 7.5, 7.5, 7, 6, 5.5, 5.5] },
-      { weightKg: "10", pouches: [7, 8.5, 9, 9, 9, 8, 7.5, 6.5, 6.5] },
-    ].map(({ weightKg, pouches, sourceNote }) => ({
+      { weightKg: "2", sourceNote: miniWeightNote, pouches: [2.5, 2.5, 2.5, 2.5, 2.5, 2, 2, 2, 2], dryGramsWithOnePouch: [28, 34, 35, 35, 27, 19, 19, 18, 18] },
+      { weightKg: "2,5", sourceNote: miniWeightNote, pouches: [3, 3, 3, 3, 3, 2.5, 2.5, 2.5, 2.5], dryGramsWithOnePouch: [36, 42, 44, 45, 36, 27, 26, 25, 25] },
+      { weightKg: "3", sourceNote: miniWeightNote, pouches: [3, 3.5, 3.5, 3.5, 3.5, 3, 2.5, 2.5, 2.5], dryGramsWithOnePouch: [43, 51, 54, 54, 47, 40, 33, 33, 32] },
+      { weightKg: "3,5", sourceNote: miniWeightNote, pouches: [3.5, 4, 4, 4, 3.5, 3.5, 3, 3, 3], dryGramsWithOnePouch: [50, 59, 63, 63, 55, 48, 40, 39, 39] },
+      { weightKg: "4", pouches: [4, 4.5, 4.5, 4.5, 4, 3.5, 3.5, 3.5, 3], dryGramsWithOnePouch: [58, 68, 72, 72, 63, 55, 46, 46, 45] },
+      { weightKg: "5", pouches: [4.5, 5, 5.5, 5.5, 5, 4.5, 4, 4, 4], dryGramsWithOnePouch: [72, 84, 89, 90, 79, 69, 59, 58, 57] },
+      { weightKg: "6", pouches: [5, 6, 6, 6, 6, 5.5, 5, 4.5, 4.5], dryGramsWithOnePouch: [82, 98, 104, 106, 104, 92, 80, 69, 68] },
+      { weightKg: "7", pouches: [5.5, 6.5, 7, 7, 7, 6, 5.5, 5, 5], dryGramsWithOnePouch: [92, 112, 120, 121, 120, 107, 93, 81, 80] },
+      { weightKg: "8", pouches: [6, 7, 7.5, 7.5, 7.5, 7, 6, 5.5, 5.5], dryGramsWithOnePouch: [103, 125, 134, 136, 135, 120, 105, 91, 90] },
+      { weightKg: "10", pouches: [7, 8.5, 9, 9, 9, 8, 7.5, 6.5, 6.5], dryGramsWithOnePouch: [126, 151, 162, 165, 164, 147, 129, 113, 112] },
+    ].map(({ weightKg, pouches, sourceNote, dryGramsWithOnePouch }) => ({
       weightKg,
       sourceNote,
+      dryGramsWithOnePouch,
       gramsPerDay: pouches.map(count => count * miniPouchGrams),
     })),
   },
