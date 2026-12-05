@@ -74,7 +74,6 @@ export default function Calculator() {
       {adult ? <AdultFoodCalculator key={requestedFood} requestedFood={requestedFood} /> : <AdvancedFoodCalculator
         key={requestedFood}
         requestedFood={requestedFood}
-        previewPackDuration={searchParams.get("pakkausvertailu") === "1"}
       />}
       <section
         className="site-manufacturers"

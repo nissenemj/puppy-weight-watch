@@ -73,7 +73,8 @@ describe("valmistajan penturuokataulukko", () => {
 
   it("näyttää märkäruoan pussit, grammojen desimaalit ja kaksi eri pakkausta", () => {
     const result = showPortion("royal-canin-mini-puppy-gravy", "5", "4", "2");
-    expect(screen.queryByText(/Riittää tällä annoksella/)).toBeNull();
+    expect(screen.getByRole("link", { name: /12 × 85 g/ })).toHaveTextContent("noin 2,2 vrk");
+    expect(screen.getByRole("link", { name: /48 × 85 g/ })).toHaveTextContent("noin 8,7 vrk");
     expect(result.getByText("467,5 g")).toBeInTheDocument();
     expect(result.getByText(/5,5 annospussia/)).toBeInTheDocument();
     const weights = screen.getByLabelText<HTMLSelectElement>("Arvioitu aikuispaino taulukossa");

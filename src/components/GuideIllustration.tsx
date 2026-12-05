@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { ImageOff, RotateCcw } from "lucide-react";
 import { guideArtwork, type GuideArtworkKey } from "@/data/guideArtwork";
 import "@/styles/guide-illustrations.css";
@@ -98,18 +98,21 @@ interface IllustratedGuideIntroProps {
   title: string;
   description: string;
   artwork: GuideArtworkKey;
+  children?: ReactNode;
 }
 
 export function IllustratedGuideIntro({
   title,
   description,
   artwork,
+  children,
 }: IllustratedGuideIntroProps) {
   return (
     <section className="guide-illustration-intro" aria-label="Oppaan esittely">
       <div className="guide-intro-copy">
         <h1>{title}</h1>
         <p>{description}</p>
+        {children}
       </div>
       <GuideIllustration key={artwork} artwork={artwork} priority />
     </section>

@@ -243,7 +243,14 @@ test.describe("adult weight tracking", () => {
 
 test("märkäruoan päiväannos ja pakkauskohtaiset linkit puhelimella", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/calculator?ruoka=royal-canin-mini-puppy-gravy&pakkausvertailu=1");
+  await page.goto("/guides/puppy-guide");
+  await expect(page.getByRole("link", { name: "Laske oman penturuoan annos" })).toHaveAttribute("href", "/calculator");
+  const example = page.getByRole("region", { name: "Kuinka monta annospussia pentu syö päivässä?" });
+  await expect(example).toContainText("5,5 annospussia");
+  await expect(example.getByRole("link", { name: "Tarkista Royal Caninin annostaulukko" })).toHaveAttribute("href", /royalcanin\.com/);
+  await example.getByRole("link", { name: /Laske Mini Puppy Gravyn annos/ }).click();
+  await expect(page).toHaveURL(/\/calculator\?ruoka=royal-canin-mini-puppy-gravy$/);
+  await expect(page.getByLabel("Käytössä oleva penturuoka")).toHaveValue("royal-canin-mini-puppy-gravy");
   const multipack = page.getByRole("link", { name: /48 × 85 g/ });
   await expect(multipack).toHaveCount(0);
   await page.getByLabel("Arvioitu aikuispaino taulukossa").selectOption("5");
