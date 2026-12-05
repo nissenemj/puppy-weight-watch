@@ -7,7 +7,16 @@
     "/guides": { "heading": "Oppaat pennun arkeen", "description": "Lue pennun hankinnasta, kotiutumisesta, ruokinnasta, sosiaalistamisesta ja turvallisuudesta." },
     "/guides/luettavaa": { "heading": "Luettavaa koiran arkeen", "description": "Lukuvinkkejä positiivisesta vahvistamisesta, pennun ruokinnasta ja koiran ravitsemuksesta." },
     "/guides/pennun-hankinnat": { "heading": "Pennun hankinnat", "description": "Käy läpi pennun ensimmäisten viikkojen tarvikkeet ja valmistelut ennen kotiintuloa." },
-    "/guides/puppy-guide": { "heading": "Pennun ruokintaopas", "description": "Katso esimerkki pennun päiväannoksesta, tarkista oman ruoan määrä laskurilla ja tutustu pennun ruokintarutiineihin." },
+    "/guides/puppy-guide": {
+      "heading": "Pennun ruokintaopas",
+      "description": "Katso esimerkki pennun päiväannoksesta, tarkista oman ruoan määrä laskurilla ja tutustu pennun ruokintarutiineihin.",
+      "type": "article",
+      "shareImage": {
+        "path": "/share/pennun-ruokintaopas.jpg",
+        "alt": "Pennun ruokintaopas, Pentulaskuri. Pentu syö nuolualustalta nurmikolla. Kuva © Tonttu Tumppunen.",
+        "width": 1200, "height": 630, "type": "image/jpeg"
+      }
+    },
     "/guides/koiran-puhenapit": { "heading": "Ludon puhenapit", "description": "Näin tuttu sana opitaan ensin arjessa ja otetaan sitten käyttöön puhenapissa. Katso Frodon video ja tutustu 42 sanan sanastoomme." },
     "/guides/retki": { "heading": "Retki koiran kanssa", "description": "Valitse sopiva reitti, pakkaa tarpeellinen ja anna yhteiselle retkelle aikaa." },
     "/guides/socialization": { "heading": "Pennun sosiaalistaminen", "description": "Tutustuta pentu uusiin asioihin rauhallisesti sen omassa tahdissa." },

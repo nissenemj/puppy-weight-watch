@@ -255,8 +255,34 @@
 .site-frame .journal-book-landing .book-landing-story {
   align-items: center;
 }
+/* Keep the paper margins proportional to the preview, including inside tablet columns. */
 .book-spread-picker {
   min-width: 0;
+  container-type: inline-size;
+}
+.book-spread-picker .editorial-spread {
+  padding: clamp(1.1rem, 5cqi, 2rem);
+  gap: clamp(1.5rem, 7cqi, 2.5rem);
+}
+.book-spread-picker figcaption {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.book-spread-picker .owner-photo-credit {
+  white-space: normal;
+}
+@container (max-width: 18rem) {
+  .book-spread-picker .editorial-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.15rem;
+    padding: 1.25rem;
+  }
+  .book-spread-picker .editorial-spread::after {
+    display: none;
+  }
+  .book-spread-picker .editorial-print img {
+    aspect-ratio: 3 / 2;
+  }
 }
 .book-spread-options {
   display: flex;

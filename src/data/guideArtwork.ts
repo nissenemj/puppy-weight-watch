@@ -29,8 +29,14 @@ import relaxation640webp from "@/assets/guide-relaxation-v2-640.webp";
 import relaxation1200avif from "@/assets/guide-relaxation-v2-1200.avif";
 import relaxation1200webp from "@/assets/guide-relaxation-v2-1200.webp";
 
+import mealPhoto from "@/assets/guide-photos/ruokahetki.webp";
+import meal360webp from "@/assets/guide-photos/ruokahetki-360.webp";
+import meal360avif from "@/assets/guide-photos/ruokahetki-360.avif";
+import meal700avif from "@/assets/guide-photos/ruokahetki-700.avif";
+
 export type GuideArtworkKey =
   | "home"
+  | "meal"
   | "feeding"
   | "socialization"
   | "safety"
@@ -44,6 +50,8 @@ interface GuideArtwork {
   src: string;
   alt: string;
   caption: string;
+  width?: number;
+  height?: number;
   sources: { avif: ArtworkSource[]; webp: ArtworkSource[] };
 }
 
@@ -63,6 +71,17 @@ export const guideArtwork: Record<GuideArtworkKey, GuideArtwork> = {
         { url: home640webp, width: 640 },
         { url: home1200webp, width: 1200 },
       ],
+    },
+  },
+  meal: {
+    src: mealPhoto,
+    width: 700,
+    height: 933,
+    alt: "Ruskea pentu syö nurmikolla vaaleanpunaiselta ja keltaiselta nuolualustalta.",
+    caption: "Ruokahetki nurmikolla. © Tonttu Tumppunen",
+    sources: {
+      avif: [{ url: meal360avif, width: 360 }, { url: meal700avif, width: 700 }],
+      webp: [{ url: meal360webp, width: 360 }, { url: mealPhoto, width: 700 }],
     },
   },
   feeding: {

@@ -257,7 +257,7 @@ test("mobile navigation marks the active link and opens guides", async ({ page }
   await sourceFixtures(page);
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Alapalkin navigaatio" });
-  await expect(nav.getByRole("link")).toHaveText(["Koti", "Paino", "Laskuri", "Kirja", "Oppaat"]);
+  await expect(nav.getByRole("link")).toHaveText(["Koti", "Paino", "Ruoka", "Kirja", "Oppaat"]);
   await expect(nav.getByRole("link", { name: "Siirry etusivulle" }).locator("[data-active-indicator]")).toHaveCount(1);
 
   const guides = nav.getByRole("link", { name: "Siirry oppaisiin" });

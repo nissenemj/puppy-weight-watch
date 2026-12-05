@@ -127,3 +127,53 @@
     border: 1px solid CanvasText;
   }
 }
+
+.puppy-feeding-guide .guide-illustration-intro {
+  margin-bottom: 0;
+  background: var(--editorial-cream);
+  padding: clamp(1.25rem, 3.5vw, 3rem);
+}
+.site-frame .puppy-feeding-guide .guide-intro-copy h1 {
+  color: var(--editorial-forest);
+  font-size: clamp(2.4rem, 4.8vw, 4.65rem);
+  line-height: 1.05;
+}
+.puppy-feeding-guide .guide-intro-copy p,
+.puppy-feeding-guide .guide-illustration figcaption { color: var(--editorial-muted); }
+.puppy-feeding-guide .editorial-primary {
+  height: auto;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+.puppy-feeding-guide .guide-illustration {
+  padding: 0.45rem;
+  border: 1px solid var(--editorial-edge);
+  background: var(--editorial-paper);
+  scroll-margin-block-start: 6rem;
+}
+.puppy-feeding-guide .guide-illustration-frame { aspect-ratio: 4 / 3; }
+.puppy-feeding-guide .guide-illustration img { object-position: 50% 77%; }
+.puppy-feeding-guide .guide-illustration figcaption { margin: 0.35rem 0.2rem 0; }
+.feeding-dose-example {
+  padding: clamp(1.25rem, 3.5vw, 3rem);
+  background: var(--editorial-tint);
+  color: var(--editorial-deep);
+}
+.site-frame .feeding-dose-example h2 {
+  margin: 0 0 0.8rem;
+  color: var(--editorial-deep);
+  font: 400 clamp(1.55rem, 3vw, 2.45rem) / 1.15 Georgia, serif;
+}
+.feeding-dose-example p { max-width: 62ch; }
+.feeding-example-total {
+  margin-block: 1.1rem;
+  color: var(--editorial-forest);
+}
+.feeding-example-total strong {
+  font: 400 clamp(2rem, 5vw, 3.65rem) / 1.08 Georgia, serif;
+}
+.feeding-example-total span { display: block; margin-top: 0.35rem; }
+.feeding-example-links { display: flex; flex-wrap: wrap; gap: 0.15rem 1.5rem; margin-top: 0.5rem; }
+.feeding-example-links a { display: inline-flex; align-items: center; min-height: 44px; }

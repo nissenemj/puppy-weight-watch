@@ -1,5 +1,6 @@
 import { PhotoCredit } from "@/components/PhotoCredit";
-import { Link } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Camera, ChartNoAxesCombined, PenLine } from "lucide-react";
 import SEO from "@/components/SEO";
 import { BookCoverTrial } from "@/features/annual-book/BookCoverTrial";
@@ -44,6 +45,16 @@ const steps = [
 ];
 
 export default function PuppyBookLanding() {
+  const { hash } = useLocation();
+  const story = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (hash === "#kuvasta-kirjan-sivuksi") {
+      story.current?.focus({ preventScroll: true });
+      story.current?.scrollIntoView();
+    }
+  }, [hash]);
+
   return (
     <MobileOptimizedLayout>
       <div className="puppy-journal journal-book-landing">
@@ -94,6 +105,9 @@ export default function PuppyBookLanding() {
         </section>
 
         <section
+          id="kuvasta-kirjan-sivuksi"
+          ref={story}
+          tabIndex={-1}
           className="book-landing-story"
           aria-labelledby="book-story-title"
         >

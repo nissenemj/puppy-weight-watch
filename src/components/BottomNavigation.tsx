@@ -28,7 +28,7 @@ const navItems: NavItem[] = [
   },
   {
     href: '/calculator',
-    label: 'Laskuri',
+    label: 'Ruoka',
     icon: Calculator,
     ariaLabel: 'Siirry ruokalaskuriin',
   },
