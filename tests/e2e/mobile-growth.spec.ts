@@ -62,7 +62,7 @@ test("consent gates both GA4 milestones and the food result takes a mobile visit
   await page.getByRole("button", { name: "Laske päiväannos" }).click();
   if (previewTag) await expect.poll(() => tagRequests.length).toBe(1);
   const foodEvent = ["event", "feeding_calculation_complete", {
-    life_stage: "puppy", calculation_method: "table",
+    life_stage: "puppy", calculation_method: "table", partner_offer: "shown",
     send_to: previewTag, page_location: canonical + "/calculator", page_referrer: "",
   }];
   expect(await completionEvents(page)).toEqual(previewTag ? [foodEvent] : []);
@@ -290,7 +290,7 @@ test("consented food analytics distinguish catalog gaps, table gaps and a comple
         [
           "event",
           "feeding_calculation_complete",
-          { ...payload, calculation_method: "table" },
+          { ...payload, calculation_method: "table", partner_offer: "shown" },
         ],
       ]
     : [];

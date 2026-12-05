@@ -77,8 +77,7 @@ export default function LandingPage() {
             Pennun arki, <em>päivä kerrallaan.</em>
           </h1>
           <p className="site-home-lead">
-            Laske annos oman penturuoan ohjeella tai kirjaa paino kasvukäyrälle.
-            Voit aloittaa ilman tiliä.
+            Laske oman ruoan päiväannos ja seuraa pentusi kasvua ilman tiliä.
           </p>
           {lastWeight && (
             <section className="site-home-weighing" aria-labelledby="home-last-weighing">
@@ -114,7 +113,7 @@ export default function LandingPage() {
                 trackGa4HomeAction("food");
               }}
             >
-              <Link to="/calculator">Laske ruokamäärä <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link to="/calculator">Laske ruokamäärä <ArrowRight className="hidden min-[360px]:block" size={16} aria-hidden="true" /></Link>
             </Button>
             {!lastWeight && (
               <Button
