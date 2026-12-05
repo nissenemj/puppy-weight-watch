@@ -1,4 +1,8 @@
-type FeedingRow = { weightKg: string; gramsPerDay: readonly (number | null)[] };
+type FeedingRow = {
+  weightKg: string;
+  gramsPerDay: readonly (number | null)[];
+  sourceNote?: string;
+};
 
 export interface PuppyDogFood {
   id: string;
@@ -15,6 +19,8 @@ export interface PuppyDogFood {
 }
 
 const miniPouchGrams = 85;
+const miniWeightNote =
+  "Royal Caninin annostaulukossa on tämä paino, mutta tuotekuvauksessa aikuispainoksi ilmoitetaan 4–10 kg. Tarkista ruoan sopivuus omasta pakkauksesta tai valmistajalta.";
 
 export const PUPPY_DOG_FOODS: readonly PuppyDogFood[] = [
   {
@@ -82,18 +88,23 @@ export const PUPPY_DOG_FOODS: readonly PuppyDogFood[] = [
     name: "Royal Canin Mini Puppy Gravy, märkäruoka (85 g)",
     sourceUrl: "https://www.royalcanin.com/fi/dogs/products/retail-products/puppy---mini---chunks-in-gravy-1099",
     sourceLocale: "Suomen tuotesivu, pelkkä märkäruoka",
-    checkedAt: "2026-12-02",
+    checkedAt: "2026-12-05",
     pouchWeightG: miniPouchGrams,
     ages: ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
     rows: [
+      { weightKg: "2", sourceNote: miniWeightNote, pouches: [2.5, 2.5, 2.5, 2.5, 2.5, 2, 2, 2, 2] },
+      { weightKg: "2,5", sourceNote: miniWeightNote, pouches: [3, 3, 3, 3, 3, 2.5, 2.5, 2.5, 2.5] },
+      { weightKg: "3", sourceNote: miniWeightNote, pouches: [3, 3.5, 3.5, 3.5, 3.5, 3, 2.5, 2.5, 2.5] },
+      { weightKg: "3,5", sourceNote: miniWeightNote, pouches: [3.5, 4, 4, 4, 3.5, 3.5, 3, 3, 3] },
       { weightKg: "4", pouches: [4, 4.5, 4.5, 4.5, 4, 3.5, 3.5, 3.5, 3] },
       { weightKg: "5", pouches: [4.5, 5, 5.5, 5.5, 5, 4.5, 4, 4, 4] },
       { weightKg: "6", pouches: [5, 6, 6, 6, 6, 5.5, 5, 4.5, 4.5] },
       { weightKg: "7", pouches: [5.5, 6.5, 7, 7, 7, 6, 5.5, 5, 5] },
       { weightKg: "8", pouches: [6, 7, 7.5, 7.5, 7.5, 7, 6, 5.5, 5.5] },
       { weightKg: "10", pouches: [7, 8.5, 9, 9, 9, 8, 7.5, 6.5, 6.5] },
-    ].map(({ weightKg, pouches }) => ({
+    ].map(({ weightKg, pouches, sourceNote }) => ({
       weightKg,
+      sourceNote,
       gramsPerDay: pouches.map(count => count * miniPouchGrams),
     })),
   },

@@ -71,7 +71,11 @@ export default function Calculator() {
           <option value="aikuinen">Aikuinen, täysikasvuinen koira</option>
         </select>
       </div>
-      {adult ? <AdultFoodCalculator key={requestedFood} requestedFood={requestedFood} /> : <AdvancedFoodCalculator key={requestedFood} requestedFood={requestedFood} />}
+      {adult ? <AdultFoodCalculator key={requestedFood} requestedFood={requestedFood} /> : <AdvancedFoodCalculator
+        key={requestedFood}
+        requestedFood={requestedFood}
+        previewPackDuration={searchParams.get("pakkausvertailu") === "1"}
+      />}
       <section
         className="site-manufacturers"
         aria-labelledby="manufacturer-title"
