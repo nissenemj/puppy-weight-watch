@@ -224,7 +224,7 @@ export default function FeedingData() {
     return filtered
   }, [dogFoods, filters])
 
-  const hasPackages = dogFoods.some(food => getCatalogFeedProduct(food))
+  const hasPackages = filteredFoods.some(food => getCatalogFeedProduct(food))
 
   const toggleDetails = (foodId: string) => {
     setShowDetails(prev =>

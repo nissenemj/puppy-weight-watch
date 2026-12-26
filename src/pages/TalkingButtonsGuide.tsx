@@ -164,10 +164,10 @@ export default function TalkingButtonsGuide() {
           <h2 id="button-course">Puhenappikurssi suomeksi</h2>
           <p>
             Pawsiteamin Puhuva koira -äänipainikekurssilla harjoitellaan
-            ääninappien käyttöä oman koiran kanssa. Linkki vie syksyn 2026
-            kurssikuvaukseen. Tarkista seuraava ajankohta järjestäjältä.
+            ääninappien käyttöä oman koiran kanssa. Tarkista kurssin ajankohta ja
+            vapaat paikat järjestäjän sivulta.
           </p>
-          <a className="site-link" href="https://www.pawsiteam.fi/tuote/puhuva-koira-26/">
+          <a className="site-link" href="https://www.pawsiteam.fi/tuote/puhuva-koira-28/">
             Katso Pawsiteamin kurssikuvaus
           </a>
         </section>

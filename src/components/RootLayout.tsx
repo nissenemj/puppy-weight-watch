@@ -3,7 +3,8 @@ import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { PageLayout } from "./PageLayout";
 import Footer from "./Footer";
 import SEO from "./SEO";
-import { getAnalyticsChoice, subscribeToAnalyticsChoice, syncGa4Page } from "@/utils/ga4";
+import { AnalyticsPreferences } from "./AnalyticsPreferences";
+import { getAnalyticsChoice, subscribeToAnalyticsChoice, syncGa4Page, publicPage } from "@/utils/ga4";
 
 const PAGE_OWNS_FOOTER = new Set([
   "/",
@@ -27,6 +28,9 @@ export const RootLayout: React.FC = () => {
       <SEO key={pathname} />
       <PageLayout>
         <ScrollRestoration />
+        {publicPage(pathname) && pathname.replace(/\/+$/, "") !== "/cookies" && (
+          <AnalyticsPreferences compact />
+        )}
         <Outlet />
       </PageLayout>
       {!PAGE_OWNS_FOOTER.has(pathname.replace(/\/$/, "") || "/") && (

@@ -11,11 +11,14 @@ export function AnalyticsPreferences({ compact = false }: { compact?: boolean })
   if (compact && choice) return null;
 
   return (
-    <section className="analytics-preferences" aria-label="Analytiikka-asetukset">
+    <section className={compact ? "analytics-preferences analytics-prompt" : "analytics-preferences"} aria-label="Analytiikka-asetukset">
       <p>
-        Voit sallia Google-analytiikan, jotta tiedämme, kuinka moni saa
-        ruoka-annoksen laskettua, kirjaa painon tai tallentaa uuden muiston.
-        {compact && <> <Link to="/cookies">Evästeasetukset</Link></>}
+        {compact ? (
+          <>Saammeko mitata sivuston käyttöä Google Analyticsin evästeillä? <Link to="/cookies">Evästeasetukset</Link></>
+        ) : (
+          <>Google Analyticsin evästeillä mittaamme sivuston ja työkalujen käyttöä.
+          Valintasi ei vaikuta työkalujen toimintaan.</>
+        )}
       </p>
       <div className="analytics-preferences-actions">
         <button type="button" aria-pressed={choice === "declined"} onClick={() => setAnalyticsChoice("declined")}>

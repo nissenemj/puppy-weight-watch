@@ -982,7 +982,7 @@ const PuppyGuide = () => {
                           </div>
                           <div className="p-4 border rounded-lg">
                             <h5 className="font-semibold text-sm mb-2">Ilmoita ongelmista</h5>
-                            <p className="text-sm">Jos epäilet ruoan aiheuttavan koirallesi oireita, ole yhteydessä valmistajaan ja tee ilmoitus <a href="https://www.ruokavirasto.fi/yritykset/elintarvikeala/valvonta/ilmoitukset-ja-palautteet/" className="text-primary hover:underline" target="_blank" rel="noopener">Ruokavirastolle</a>.</p>
+                            <p className="text-sm">Jos epäilet ruoassa virhettä, ilmoita siitä myyjälle tai valmistajalle. Lue <a href="https://www.ruokavirasto.fi/elaimet/rehut/tietoa-rehuista/lemmikkielainten-ruoka/mihin-rehuissa-havaituista-virheista-voi-valittaa/" className="text-primary hover:underline" target="_blank" rel="noopener">Ruokaviraston ohje rehuvirheestä ilmoittamiseen</a>.</p>
                           </div>
                         </div>
                       </div>
@@ -1034,11 +1034,11 @@ const PuppyGuide = () => {
                 <CardContent>
                   <div className="grid md:grid-cols-2 gap-4 text-sm">
                     <div>
-                      <h4 className="font-semibold mb-2">Viralliset lähteet:</h4>
+                      <h4 className="font-semibold mb-2">Viranomaiset ja tutkimus</h4>
                       <ul className="space-y-1">
                         <li>• <a href="https://www.ruokavirasto.fi/elaimet/rehut/" className="text-primary hover:underline" target="_blank" rel="noopener">Ruokavirasto - rehut</a></li>
-                        <li>• <a href="https://www.helsinki.fi/fi/tutkimusryhmat/koiratutkimus" className="text-primary hover:underline" target="_blank" rel="noopener">DogRisk-tutkimusryhmä</a></li>
-                        <li>• <a href="https://www.balanceit.com" className="text-primary hover:underline" target="_blank" rel="noopener">BalanceIT.com</a></li>
+                        <li>• <a href="https://www.helsinki.fi/en/researchgroups/dogrisk-health-via-nutrition-epidemiology-and-disease-detection-dogs" className="text-primary hover:underline" target="_blank" rel="noopener">DogRisk-tutkimusryhmä (englanniksi)</a></li>
+                        <li>• <a href="https://www.ruokavirasto.fi/elaimet/rehut/tietoa-rehuista/lemmikkielainten-ruoka/tietoa-pakkausmerkinnoista/" className="text-primary hover:underline" target="_blank" rel="noopener">Ruokaviraston ohje pakkausmerkinnöistä</a></li>
                       </ul>
                     </div>
                     <div>

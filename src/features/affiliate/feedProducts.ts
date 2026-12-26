@@ -24,12 +24,13 @@ function feedProduct(name: string, image: string, url: string, tracking: string)
   return { name, image, url, affiliateUrl: tracking + "&url=" + url };
 }
 
-export type PetenFoodSku = keyof typeof foodPaths;
+const multipackSku = "1393421393424";
+export type PetenFoodSku = Exclude<keyof typeof foodPaths, typeof multipackSku>;
 
 export function petenFoodPackage(name: string, image: string, sku: PetenFoodSku) {
   const url = `https://www.petenkoiratarvike.com/tuote/${foodPaths[sku]}?pid=${sku}`;
-  return feedProduct(name, image, url,
-    `https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=${sku}&fid=2969`);
+  return { sku, ...feedProduct(name, image, url,
+    `https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=${sku}&fid=2969`) };
 }
 
 export const miniWetFoodName = "Royal Canin Mini Puppy Gravy";
@@ -38,7 +39,8 @@ export const miniWetPackPouches = { standard: 12, multipack: 48 } as const;
 // This multipack has its own merchant URL and SKU despite sharing a GTIN with the 12-pack.
 export const miniWetMultipack = {
   name: `${miniWetFoodName}, ${miniWetPackPouches.multipack} × 85 g (4 × 12 pussia)`,
-  url: "https://www.petenkoiratarvike.com/tuote/royal-canin-mini-puppy-48x85g-1393421393424",
+  sku: multipackSku,
+  url: `https://www.petenkoiratarvike.com/tuote/${foodPaths[multipackSku]}`,
 };
 export const miniWetMultipackTracking = "https://pin.petenkoiratarvike.com/t/t?a=1979404904&as=2131001890&t=2&tk=1&cupa_sku=1393421393424&fid=2969&url=" + miniWetMultipack.url;
 
@@ -106,7 +108,7 @@ export const FEED_PRODUCTS = {
     "Royal Canin Medium Puppy, kuivaruoka", royalCaninMediumPuppy, "001397",
   ),
   "royal-canin-mini-adult-fi": petenFoodPackage(
-    "Royal Canin Mini Adult", royalCaninMiniAdult, "207783",
+    "Royal Canin Mini Adult, 2 kg", royalCaninMiniAdult, "207783",
   ),
 } as const;
 

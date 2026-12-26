@@ -198,8 +198,8 @@ export default function PuppyStarterGuide() {
           </div>
           <aside className="affiliate-food-store mt-5" aria-label="Ruoka- ja vesikuppi Peten Koiratarvikkeessa">
             <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
-            <PartnerShopLink destination="puppy_bowl" label="Katso kupin koko ja hinta Peten Koiratarvikkeessa" />
             <AdtractionPreferences compact />
+            <PartnerShopLink destination="puppy_bowl" label="Katso kupin koko ja hinta Peten Koiratarvikkeessa" />
           </aside>
         </section>
 

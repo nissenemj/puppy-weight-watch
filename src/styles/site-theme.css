@@ -210,7 +210,35 @@
 .analytics-preferences-actions {display:flex;flex-wrap:wrap;gap:0.5rem;}
 .analytics-preferences-actions button {min-height:44px;padding:0.5rem 0.75rem;border:1px solid #81929c;border-radius:0.25rem;background:#fff;font-size:0.875rem;color:#233f50;}
 .analytics-preferences-actions button[aria-pressed=true] {background:#233f50;color:#fff;}
-.affiliate-notice {margin-bottom:1.25rem;}
+.analytics-prompt {
+  margin: 0 0 1rem;
+  padding: .65rem .85rem;
+  background: #edf2eb;
+  border-color: #cdd9ce;
+  color: #233f35;
+  align-items: center;
+}
+.analytics-prompt p { font-size: .83rem; line-height: 1.4; }
+.analytics-prompt .analytics-preferences-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+.analytics-preferences-actions button { white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+.analytics-prompt button { padding: .3rem .45rem; line-height: 1.3; font-size: .82rem; }
+@media (min-width: 850px) {
+  .analytics-prompt { grid-template-columns: 1fr auto; }
+}
+@media (max-width: 540px) {
+  .analytics-prompt { padding: .55rem .65rem; gap: .45rem; }
+  .analytics-prompt p, .analytics-prompt button { font-size: .8rem; }
+}
+.peten-unavailable { display: block; padding: .8rem; background: #f4f2eb; font-size: .92rem; color: #374b42; }
+.peten-unavailable strong { display: block; }
+
+.affiliate-notice {margin-bottom:1.25rem; min-width:0;}
+.affiliate-notice .analytics-preferences-actions { max-width: 39rem; }
+.affiliate-notice .analytics-preferences-actions button { flex: 1 1 15rem; min-width: 0; }
 p.affiliate-notice {font-size:0.875rem;line-height:1.6;}
 .affiliate-notice a {text-decoration:underline;text-underline-offset:3px;}
 .affiliate-food-store {
@@ -219,7 +247,7 @@ p.affiliate-notice {font-size:0.875rem;line-height:1.6;}
   padding-top:0.65rem;
 }
 p.affiliate-product-disclosure { margin: 0 0 0.6rem; font-size: 0.875rem; font-weight: 650; color: #495c53; }
-.affiliate-food-store .affiliate-notice { margin: 0.9rem 0 0; }
+.affiliate-food-store .affiliate-notice { margin: 0 0 0.9rem; }
 .affiliate-store-link {
   display:inline-flex;align-items:center;gap:0.5rem;min-height:44px;
   font-weight:600;text-decoration:underline;text-underline-offset:3px;
