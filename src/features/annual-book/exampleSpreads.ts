@@ -1,27 +1,8 @@
 import ballPhoto from "@/assets/editorial-ball.webp";
-import sandPhoto from "@/assets/editorial-sand.webp";
+import ballPreview from "@/assets/editorial-ball.webp?book-preview";
 import snowPhoto from "@/assets/editorial-snow.webp";
-
-export type BookPhotoMemory = {
-  src: string;
-  width: number;
-  height: number;
-  alt: string;
-  position?: string;
-  category: string;
-  title: string;
-  caption: string;
-};
-
-export const sandMemory: BookPhotoMemory = {
-  src: sandPhoto,
-  width: 640,
-  height: 853,
-  alt: "Pentu seisoo hiekalla kieli ulkona ja hiekkaa kuonossaan.",
-  category: "Ulkoilu",
-  title: "Hiekkaa kuonossa.",
-  caption: "Kieli ulkona ja tassut keskellä hiekkakasaa.",
-};
+import snowPreview from "@/assets/editorial-snow.webp?book-preview";
+import { sandMemory, type BookPhotoMemory } from "./sandMemory";
 
 export const exampleSpreads: { label: string; memory: BookPhotoMemory }[] = [
   { label: "Hiekka", memory: sandMemory },
@@ -29,6 +10,7 @@ export const exampleSpreads: { label: string; memory: BookPhotoMemory }[] = [
     label: "Pallo",
     memory: {
       src: ballPhoto,
+      preview: ballPreview,
       width: 860,
       height: 645,
       alt: "Pentu makaa lattialla vihreä pallo tassujensa välissä.",
@@ -42,6 +24,7 @@ export const exampleSpreads: { label: string; memory: BookPhotoMemory }[] = [
     label: "Lumi",
     memory: {
       src: snowPhoto,
+      preview: snowPreview,
       width: 768,
       height: 1024,
       alt: "Kaksi koiraa seisoo lumessa ulkoilutakeissa.",

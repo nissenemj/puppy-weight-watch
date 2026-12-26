@@ -5,6 +5,23 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 import site from "./src/data/sitePages.json";
 
+// Keep a small, local copy in the page bundle so turning a page never waits for the network.
+function bookPreviews(): Plugin {
+  return {
+    name: "book-previews",
+    enforce: "pre",
+    async load(id) {
+      if (!/\/editorial-(sand|ball|snow)\.webp\?book-preview$/.test(id)) return;
+      const { default: sharp } = await import("sharp");
+      const bytes = await sharp(id.split("?")[0])
+        .resize(240, 240, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 76 })
+        .toBuffer();
+      return `export default "data:image/webp;base64,${bytes.toString("base64")}";`;
+    },
+  };
+}
+
 function previewPages(): Plugin {
   const aliases: Record<string, string | undefined> = site.aliases;
   return {
@@ -46,7 +63,7 @@ export default defineConfig(({ mode }) => ({
     port: 8080,
     strictPort: false,
   },
-  plugins: [react(), previewPages(), mode === "development" && componentTagger()].filter(
+  plugins: [react(), bookPreviews(), previewPages(), mode === "development" && componentTagger()].filter(
     Boolean,
   ),
   resolve: {
