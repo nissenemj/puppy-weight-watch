@@ -12,6 +12,8 @@ type EventName =
   | "feeding_product_missing"
   | "feeding_table_row_missing"
   | "feeding_filter_empty"
+  | "retki_map_open"
+  | "retki_packing_start"
   | "partner_shop_click"
   | "scrapbook_memory_saved"
   | "first_weight_saved"
@@ -85,7 +87,7 @@ export function subscribeToAnalyticsChoice(notify: () => void) {
   };
 }
 
-function publicPage(path: string) {
+export function publicPage(path: string) {
   const route = path.replace(/\/+$/, "") || "/";
   return Object.prototype.hasOwnProperty.call(site.pages, route)
     ? site.origin + route
@@ -243,6 +245,12 @@ export function trackGa4WeightFollowUp(stage: Stage, storage: "browser" | "accou
     life_stage: stage,
     storage_type: storage,
   });
+}
+
+export function trackGa4Hike(action: "map" | "packing") {
+  const page = publicPage(window.location.pathname);
+  if (page !== site.origin + "/guides/retki") return;
+  sendEvent(action === "map" ? "retki_map_open" : "retki_packing_start", page);
 }
 
 export function trackGa4ShopClick(placement: ShopPlacement, sponsored: boolean) {

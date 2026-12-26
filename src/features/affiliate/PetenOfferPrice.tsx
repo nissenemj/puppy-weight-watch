@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 type Offer = { price: number; lowest30: number | null; perKg: number | null; validUntil: number };
-type Snapshot = { checkedAt: number; offers: Record<string, Offer> };
+type Snapshot = { checkedAt: number; stock?: Record<string, boolean>; offers: Record<string, Offer> };
 
 const currency = new Intl.NumberFormat("fi-FI", { style: "currency", currency: "EUR" });
 const euros = (cents: number) => currency.format(cents / 100);
@@ -15,7 +15,14 @@ async function fetchOffers(): Promise<Snapshot> {
   return response.json();
 }
 
-export function PetenOfferPrice({ sku }: { sku: string }) {
+// Do not advertise a package last known to be unavailable while waiting for the feed.
+const unavailableAtLaunch = new Set(["214106", "207783"]);
+
+export function PetenPackage({ sku, name, children }: {
+  sku: string;
+  name: string;
+  children: (price: ReactNode) => ReactNode;
+}) {
   const { data } = useQuery({
     queryKey: ["peten-food-offers"],
     queryFn: fetchOffers,
@@ -24,7 +31,10 @@ export function PetenOfferPrice({ sku }: { sku: string }) {
     retry: false,
   });
   const offer = data?.offers?.[sku];
-  const expires = offer && data ? Math.min(offer.validUntil, data.checkedAt + 3600) * 1000 : 0;
+  const stockExpiry = data ? (data.checkedAt + 3600) * 1000 : 0;
+  const priceExpiry = offer ? Math.min(offer.validUntil * 1000, stockExpiry) : 0;
+  const now = Date.now();
+  const expires = priceExpiry > now ? priceExpiry : stockExpiry;
   const [, updateClock] = useState(0);
   useEffect(() => {
     const delay = expires - Date.now();
@@ -33,7 +43,22 @@ export function PetenOfferPrice({ sku }: { sku: string }) {
     return () => clearTimeout(timeout);
   }, [expires]);
 
-  if (!offer || !positive(offer.price) || !(expires > Date.now())) return null;
+  const inStock = data?.stock?.[sku];
+  const knownUnavailable = inStock === false || (inStock == null && unavailableAtLaunch.has(sku));
+  if (knownUnavailable || (data?.stock && (inStock !== true || stockExpiry <= now))) {
+    return (
+      <span className="peten-unavailable">
+        <strong>{name}</strong>
+        {stockExpiry > now && inStock === false
+          ? "Tämä pakkauskoko on loppunut Peten Koiratarvikkeesta."
+          : "Tämän pakkauskoon saatavuutta ei ole vahvistettu."}
+      </span>
+    );
+  }
+  return children(offer && positive(offer.price) && priceExpiry > now ? <PetenOfferPrice offer={offer} /> : null);
+}
+
+function PetenOfferPrice({ offer }: { offer: Offer }) {
   const lowest = offer.lowest30;
   const label = positive(lowest) && offer.price < lowest ? "Tarjous" : "Hinta Petellä";
   return (

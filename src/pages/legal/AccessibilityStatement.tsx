@@ -259,7 +259,7 @@ const AccessibilityStatement = () => {
                     </a>
                   </li>
                   <li>
-                    <a href="https://www.papunet.net/tietoa/saavutettavuus" target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary-600)] hover:underline">
+                    <a href="https://papunet.net/saavutettavuus/" target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary-600)] hover:underline">
                       Papunet - Saavutettavuus
                     </a>
                   </li>

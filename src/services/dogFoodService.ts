@@ -392,7 +392,7 @@ export class DogFoodService {
       manufacturer_info: {
         country_of_origin: 'Suomi',
         website_url: 'https://mush.fi',
-        feeding_guide_url: 'https://mush.fi/koiranruoka/penturuoka/'
+        feeding_guide_url: 'https://www.mushbarf.com/raakaruoka/koiran-raakaruokinta/koiranpennun-raakaruokinta/'
       }
     })
 
@@ -459,9 +459,7 @@ export class DogFoodService {
         special_features: ['Raakaruoka', 'Tuore, pakastettu', 'Viljaton', 'Suomalaiset raaka-aineet (osittain)', 'VAROITUS: Turvallisuusongelmat 2023']
       },
       manufacturer_info: {
-        country_of_origin: 'Suomi',
-        website_url: 'https://smaak.fi',
-        feeding_guide_url: 'https://smaak.fi/koiranruoka/'
+        country_of_origin: 'Suomi'
       }
     })
 

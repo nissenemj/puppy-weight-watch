@@ -469,7 +469,7 @@ const SocializationGuide = () => {
                 <p>Ennen ilmoittautumista kysy, miten pentuja palkitaan, montako koiraa on samassa ryhmässä ja saako oma pentu katsella muita sivusta. Hyvä ohjaaja osaa kertoa, miten harjoitusta muutetaan, jos pentua jännittää.</p>
                 <ul className="list-disc space-y-2 pl-5">
                   <li><a className="site-link" href="https://www.elaintenkouluttajat.com/kouluttajat/">Etsi kouluttaja omalta alueeltasi</a></li>
-                  <li><a className="site-link" href="https://www.kennelliitto.fi/yhteystiedot/kennelpiirit">Löydä oma kennelpiirisi</a></li>
+                  <li><a className="site-link" href="https://www.kennelliitto.fi/ota-yhteytta/kennelpiirit/">Löydä oma kennelpiirisi</a></li>
                 </ul>
               </div>
             </InfoCard>

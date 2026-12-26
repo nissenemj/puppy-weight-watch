@@ -35,10 +35,10 @@ const topics = [
         url: "https://www.pawsiteam.fi/kasittely/raapimalauta-koiralle/",
       },
       {
-        title: "Miksi kouluttaa palkitsemalla?",
-        description: "Taustaa palkitsemiselle sekä esimerkkejä koiran tärkeistä arkitaidoista.",
+        title: "Koiran kouluttaminen",
+        description: "Kennelliiton opas koiran oppimiseen ja arjen taitojen harjoitteluun.",
         source: "Suomen Kennelliitto",
-        url: "https://www.kennelliitto.fi/tietoa-meista/blogi/miten-kouluttaa-koiria-tuloksekkaasti-ja-elainystavallisesti",
+        url: "https://www.kennelliitto.fi/elamaa-koiran-kanssa/koiran-kouluttaminen/",
       },
     ],
   },

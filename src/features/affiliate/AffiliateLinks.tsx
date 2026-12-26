@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PetenOfferPrice } from "./PetenOfferPrice";
+import { PetenPackage } from "./PetenOfferPrice";
 import { FEED_PRODUCTS, miniWetFoodName, getFeedProduct, miniWetMultipack, miniWetMultipackTracking, miniWetPackPouches } from "./feedProducts";
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
@@ -37,10 +37,8 @@ export function AdtractionPreferences({
       aria-label="Adtraction-seuranta"
     >
       <p>
-        {compact && <strong>Sisältää mainoksia. </strong>}
-        Adtraction voi yhdistää mainoslinkin klikkauksen ostokseen evästeiden
-        ja selaintietojen avulla. Pentulaskuri voi saada ostoksesta komission.{" "}
-        {compact && <Link to="/cookies">Lisätiedot ja evästeasetukset</Link>}
+        Luvallasi Adtraction yhdistää klikkauksen ostokseen evästeiden ja selaintietojen avulla. Pentulaskuri voi saada komission.{" "}
+        {compact && <Link to="/cookies">Evästeasetukset</Link>}
       </p>
       <div className="analytics-preferences-actions">
         <button
@@ -109,17 +107,17 @@ function MiniWetPackages({ placement, pouchesPerDay }: {
     url: string;
     trackingUrl?: string;
     pouches: number;
-    sku: string | null;
+    sku: string;
   }[] = [{
     url: miniWetProduct.url,
     trackingUrl: placement === "food_catalog" ? miniWetProduct.affiliateUrl : ADTRACTION_LINKS[miniWetId],
     pouches: miniWetPackPouches.standard,
-    sku: new URL(miniWetProduct.url).searchParams.get("pid"),
+    sku: miniWetProduct.sku,
   }];
   if (miniWetMultipackAvailable()) {
     packages.push({
       url: miniWetMultipack.url, trackingUrl: miniWetMultipackTracking,
-      pouches: miniWetPackPouches.multipack, sku: null,
+      pouches: miniWetPackPouches.multipack, sku: miniWetMultipack.sku,
     });
   }
   return (
@@ -130,16 +128,20 @@ function MiniWetPackages({ placement, pouchesPerDay }: {
       </div>
       <div className="wet-package-options">
         {packages.map(({ url, trackingUrl, pouches, sku }) => (
-          <ShopAnchor key={url} shop={{ url, placement }} trackingUrl={trackingUrl}
-            reportPlacement sponsored className="wet-package-card">
-            <strong>{pouches} × 85 g</strong>
-            <span className="sr-only"> {miniWetFoodName}. </span>
-            {pouchesPerDay != null && Number.isFinite(pouchesPerDay) && pouchesPerDay > 0 && (
-              <span className="wet-package-duration">Riittää noin <b>{days.format(pouches / pouchesPerDay)} vrk</b></span>
+          <PetenPackage key={url} sku={sku} name={`${pouches} × 85 g`}>
+            {price => (
+              <ShopAnchor shop={{ url, placement }} trackingUrl={trackingUrl}
+                reportPlacement sponsored className="wet-package-card">
+                <strong>{pouches} × 85 g</strong>
+                <span className="sr-only"> {miniWetFoodName}. </span>
+                {pouchesPerDay != null && Number.isFinite(pouchesPerDay) && pouchesPerDay > 0 && (
+                  <span className="wet-package-duration">Riittää noin <b>{days.format(pouches / pouchesPerDay)} vrk</b></span>
+                )}
+                {price}
+                <span className="wet-package-action">Katso hinta <ExternalLink size={15} aria-hidden="true" /></span>
+              </ShopAnchor>
             )}
-            {sku && <PetenOfferPrice sku={sku} />}
-            <span className="wet-package-action">Katso hinta <ExternalLink size={15} aria-hidden="true" /></span>
-          </ShopAnchor>
+          </PetenPackage>
         ))}
       </div>
     </div>
@@ -209,7 +211,7 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
 }) {
   const foodSku = product && (shop.placement === "food_result" || shop.placement === "food_catalog")
     ? new URL(product.url).searchParams.get("pid") : null;
-  return (
+  const renderLink = (price: ReactNode) => (
     <ShopAnchor shop={shop} trackingUrl={trackingUrl} reportPlacement={reportPlacement} sponsored={Boolean(product)}
       className={product ? "affiliate-store-link affiliate-product-link" : "affiliate-store-link"}>
       {children}
@@ -218,7 +220,7 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
           <img src={product.image} width={160} height={160} loading="lazy" decoding="async" alt="" />
           <span className="affiliate-product-copy">
             <strong>{product.name}</strong>
-            {foodSku && <PetenOfferPrice sku={foodSku} />}
+            {price}
             <span>{label}</span>
             {shop.name === "Partioaitta" && <small>Mainos · {shop.name}</small>}
           </span>
@@ -229,6 +231,9 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
       <ExternalLink size={16} aria-hidden="true" />
     </ShopAnchor>
   );
+  return foodSku && product
+    ? <PetenPackage sku={foodSku} name={product.name}>{renderLink}</PetenPackage>
+    : renderLink(null);
 }
 
 export function FoodShopLink({ foodId, pouchesPerDay }: { foodId: string; pouchesPerDay?: number }) {
@@ -236,10 +241,10 @@ export function FoodShopLink({ foodId, pouchesPerDay }: { foodId: string; pouche
   return (
     <div className="affiliate-food-store">
       <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
+      <AdtractionPreferences compact />
       {foodId === miniWetId ? <MiniWetPackages placement="food_result" pouchesPerDay={pouchesPerDay} /> : (
         <PartnerShopLink destination={foodId} label="Katso hinta ja pakkauskoot Peten Koiratarvikkeessa" />
       )}
-      <AdtractionPreferences compact />
     </div>
   );
 }

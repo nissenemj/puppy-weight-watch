@@ -24,7 +24,7 @@ def cents(value):
     return int(Decimal(match[1].replace(",", ".")) * 100) if match else None
 
 
-def sale_candidates(stream, now):
+def sale_candidates(stream, now, stock=None):
     found = {}
     for _, item in ET.iterparse(stream, events=("end",)):
         if item.tag != "item":
@@ -32,10 +32,21 @@ def sale_candidates(stream, now):
         def field(name):
             return (item.findtext(NAMESPACE + name) or item.findtext(name) or "").strip()
         sku = field("id")
-        if sku in PATHS and field("availability") == "in_stock":
+        if sku not in PATHS:
+            item.clear()
+            continue
+        url = f"https://www.petenkoiratarvike.com/tuote/{PATHS[sku]}"
+        if sku != "1393421393424":
+            url += f"?pid={sku}"
+        tracked = parse_qs(urlsplit(field("link")).query)
+        if tracked.get("cupa_sku") != [sku] or tracked.get("url") != [url]:
+            item.clear()
+            continue
+        availability = field("availability")
+        if stock is not None and availability in ("in_stock", "out_of_stock"):
+            stock[sku] = availability == "in_stock"
+        if availability == "in_stock":
             normal, sale = cents(field("price")), cents(field("sale_price"))
-            url = f"https://www.petenkoiratarvike.com/tuote/{PATHS[sku]}?pid={sku}"
-            tracked = parse_qs(urlsplit(field("link")).query)
             until = now + TTL
             window = field("sale_price_effective_date")
             if window:
@@ -44,8 +55,7 @@ def sale_candidates(stream, now):
                     until = min(until, int(end.timestamp())) if start.tzinfo and end.tzinfo and start.timestamp() <= now else 0
                 except (ValueError, OverflowError):
                     until = 0
-            if (normal and sale and 0 < sale < normal and until > now
-                    and tracked.get("cupa_sku") == [sku] and tracked.get("url") == [url]):
+            if normal and sale and 0 < sale < normal and until > now:
                 found[sku] = (url, sale, until)
         item.clear()
     return found
@@ -104,11 +114,12 @@ def snapshot():
     feed_url = os.environ["PETEN_PRODUCT_FEED_URL"]
     if urlsplit(feed_url).hostname != "secure.adtraction.com" or not feed_url.startswith("https://"):
         raise ValueError("Invalid feed host")
+    stock = {}
     with urlopen(Request(feed_url, headers={"User-Agent": USER_AGENT}), timeout=12) as response:
-        candidates = sale_candidates(response, now)
+        candidates = sale_candidates(response, now, stock)
     with ThreadPoolExecutor(max_workers=6) as pool:
         offers = {sku: offer for sku, offer in pool.map(verified_offer, candidates.items()) if offer}
-    return {"checkedAt": now, "offers": offers}
+    return {"checkedAt": now, "stock": stock, "offers": offers}
 
 
 class handler(BaseHTTPRequestHandler):
