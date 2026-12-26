@@ -11,10 +11,14 @@ const { origin, pages } = JSON.parse(
 if (process.argv.includes("--html")) {
   const dist = path.join(root, "dist");
   const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
+  for (const [route, photo] of [["/", "editorial-home.webp"], ["/puppy-book-landing", "editorial-book-hero.webp"]]) {
+    fs.copyFileSync(path.join(root, "src/assets", photo), path.join(dist, pages[route].shareImage.path));
+  }
 
   function writePage(file, { heading, description, type, shareImage }, url, links = []) {
     const { document } = parseHTML(template);
-    const title = heading === "Pentulaskuri" ? heading : `${heading} | Pentulaskuri`;
+    const title = url === origin + "/" ? "Ruokalaskuri, painonseuranta ja pentukirja | Pentulaskuri"
+      : heading === "Pentulaskuri" ? heading : `${heading} | Pentulaskuri`;
     document.title = title;
     const meta = (selector, value) =>
       document.head.querySelector(selector)?.setAttribute("content", value);
@@ -61,6 +65,11 @@ if (process.argv.includes("--html")) {
     const paragraph = document.createElement("p");
     paragraph.textContent = description;
     intro.append(h1, paragraph);
+    if (url === origin + "/guides/royal-canin-mini-puppy") {
+      const note = document.createElement("p");
+      note.textContent = "Kukin ruokintatapa kattaa koko päivän. Yhdistelmäohjeessa yksi 85 gramman märkäruokapussi korvaa osan nappuloista. Tarkista annos omasta pakkauksesta.";
+      intro.append(note);
+    }
     if (file === "index.html") {
       intro.className = "homepage-fallback";
       const styles = document.createElement("style");
@@ -102,7 +111,10 @@ if (process.argv.includes("--html")) {
   const mainLinks = ["/calculator", "/weight-tracker", "/guides", "/puppy-book-landing"];
   const guideLinks = Object.keys(pages).filter((route) => route.startsWith("/guides/"));
   for (const [route, page] of Object.entries(pages)) {
-    const links = route === "/guides" || route === "/info" ? guideLinks : mainLinks;
+    const links = route === "/guides" || route === "/info" ? guideLinks
+      : route === "/guides/puppy-guide" ? ["/guides/royal-canin-mini-puppy", ...mainLinks]
+      : route === "/guides/royal-canin-mini-puppy" ? ["/guides/puppy-guide", ...mainLinks]
+      : mainLinks;
     writePage(route === "/" ? "index.html" : `.${route}.html`, page, origin + route,
       links.filter((link) => link !== route));
   }

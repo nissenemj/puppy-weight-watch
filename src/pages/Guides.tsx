@@ -41,6 +41,11 @@ const guideGroups = [
         href: "/guides/puppy-guide",
       },
       {
+        title: "Royal Canin Mini Puppy – annostelu",
+        description: "Vertaa nappuloita, annospusseja ja niiden yhdistelmää.",
+        href: "/guides/royal-canin-mini-puppy",
+      },
+      {
         title: "Ruokintaohjeet",
         description: "Katso, mitä ruokamäärän arvioimiseen tarvitaan.",
         href: "/guides/feeding",

@@ -11,9 +11,6 @@
 .journal-book-landing .journal-button {border-radius:0.25rem;font-size:0.875rem;}
 .journal-book-landing .journal-button:hover {background:#182e3c;}
 .book-landing-free {font-size:0.875rem;color:var(--journal-muted);margin-top:1rem;}
-.book-landing-product {margin:0;}
-.book-landing-product img {display:block;width:100%;height:auto;}
-.book-landing-product figcaption {max-width:42ch;margin:0.5rem auto 0;text-align:center;font-size:0.875rem;line-height:1.65;color:var(--journal-muted);}
 .book-landing-story {scroll-margin-block-start:5rem;display:grid;gap:3rem;align-items:center;padding-block:3rem 5rem;padding-inline:clamp(1.25rem,3.5vw,3rem);border-top:1px solid var(--journal-line);}
 .book-landing-memory {position:relative;margin:0;padding:12px 12px 0;border:1px solid var(--journal-line);background:#fff;box-shadow:6px 6px 0 #eef3f5;}
 .book-landing-memory::before {content:"";position:absolute;top:-8px;left:35%;width:84px;height:24px;background:#f2dc91c9;transform:rotate(-8deg);}

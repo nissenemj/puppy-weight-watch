@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import compactBanner from "@/assets/partioaitta/retkeily-kompakti.jpg";
 import wideBanner from "@/assets/partioaitta/retkeily-levea.jpg";
-import { trackGa4ShopClick } from "@/utils/ga4";
+import { useShopMetrics } from "./useShopMetrics";
 import { useAdtractionChoice } from "./choice";
 
 const compactMedia = "(max-width: 767px)";
@@ -27,6 +27,7 @@ export function PartioaittaBanner() {
   const href = affiliate
     ? `https://in.partioaitta.fi/t/t?a=${id}&as=2131001890&t=2&tk=1`
     : "https://www.partioaitta.fi/";
+  const metrics = useShopMetrics("outdoor_banner", affiliate, href);
 
   return (
     <aside aria-label="Mainos · Partioaitta" className="mt-5 text-sm">
@@ -35,7 +36,7 @@ export function PartioaittaBanner() {
         href={href}
         target="_blank"
         rel="sponsored noopener noreferrer"
-        onClick={() => trackGa4ShopClick("outdoor_banner", affiliate)}
+        {...metrics}
       >
         <span className="font-semibold">Mainos · Partioaitta</span>
         <img
