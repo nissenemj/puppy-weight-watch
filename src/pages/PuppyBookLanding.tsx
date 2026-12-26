@@ -1,4 +1,4 @@
-import { PhotoCredit } from "@/components/PhotoCredit";
+import { OpeningBook } from "@/features/annual-book/OpeningBook";
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Camera, ChartNoAxesCombined, PenLine } from "lucide-react";
@@ -7,7 +7,6 @@ import { BookCoverTrial } from "@/features/annual-book/BookCoverTrial";
 import { BookJourney } from "@/features/annual-book/BookJourney";
 import { BookSpreadPicker } from "@/features/annual-book/BookSpreadPicker";
 import { MobileOptimizedLayout } from "@/components/MobileOptimizedLayout";
-import puppyGrass from "@/assets/editorial-book-hero.webp";
 import shoreIllustration from "@/assets/puppy-journal-shore.webp";
 import "@/styles/puppy-journal.css";
 import "@/styles/puppy-book-landing.css";
@@ -72,8 +71,7 @@ export default function PuppyBookLanding() {
               <em>Teidän tarinanne.</em>
             </h1>
             <p className="journal-lead">
-              Kuvat, kasvun hetket ja hassut tavat. Tallenna ne omaan
-              pentukirjaan ja kokoa niistä kirja, johon haluat palata.
+              Valitse kuva ja kirjoita yksi lause. Siitä alkaa oma pentukirjasi.
             </p>
             <div className="book-landing-actions">
               <a href="#kokeile-kantta" className="journal-button">
@@ -91,17 +89,7 @@ export default function PuppyBookLanding() {
               Ensimmäistä sivua voi kokeilla ilman kirjautumista.
             </p>
           </div>
-          <figure className="book-landing-product">
-            <img
-              src={puppyGrass}
-              width={1000}
-              height={750}
-              alt="Pentu makaa nurmikolla pienten kukkien keskellä."
-              fetchPriority="high"
-              decoding="async"
-            />
-            <figcaption><PhotoCredit /></figcaption>
-          </figure>
+          <OpeningBook />
         </section>
 
         <section

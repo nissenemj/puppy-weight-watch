@@ -1,0 +1,27 @@
+.site-frame:has(.mini-guide) { background: var(--editorial-cream); }
+.mini-guide {
+  max-width: 46rem;
+  margin: 0 auto 3rem;
+  color: var(--editorial-ink);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.mini-guide :is(h1,h2) { color: var(--editorial-deep); font: 400 clamp(1.7rem, 3vw, 2.4rem)/1.12 Georgia,serif; letter-spacing: -.03em; margin: 1.75rem 0 .75rem; }
+.mini-guide h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); margin-top: .75rem; }
+.mini-guide p { color: var(--editorial-muted); margin: .75rem 0; }
+.mini-guide a { text-decoration: underline; text-underline-offset: .22em; }
+.mini-guide section { background: var(--editorial-paper); padding: clamp(.85rem, 3vw, 2rem); margin-top: 1.5rem; border: 1px solid var(--editorial-edge); }
+.mini-guide section h2 { margin-top: 0; }
+.mini-guide label { display: block; font-weight: 650; margin: 1.25rem 0 .5rem; }
+.mini-guide select { padding: .6rem; width: min(100%, 22rem); min-height: 48px; background: white; border: 1px solid #798274; border-radius: .25rem; font-size: 1rem; }
+.mini-guide #mini-note { font-size: .9rem; }
+.mini-guide table { width: 100%; font-size: clamp(.85rem, 2.8vw, 1rem); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.mini-guide caption { text-align: left; font-weight: 650; padding: 1rem 0 .75rem; }
+.mini-guide thead { background: var(--editorial-forest); color: white; }
+.mini-guide :is(td, th) { padding: .65rem .23rem; text-align: center; border-bottom: 1px solid var(--editorial-edge); }
+.mini-guide th { hyphens: auto; }
+.mini-guide tbody :is(tr:hover, tr:nth-child(even)) { background: var(--editorial-tint); }
+.mini-guide .mini-options { display: flex; flex-wrap: wrap; gap: .55rem; }
+.mini-guide .mini-options a { flex: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; background: var(--editorial-forest); color: white; padding: .7rem 1rem; font-weight: 600; text-decoration: none; }
+.mini-guide .mini-options a:hover { background: var(--editorial-deep); }
+.mini-guide button { min-height: 44px; }

@@ -96,6 +96,7 @@ const PuppyGuide = () => {
                       onClick={() => trackGa4FoodGuideLink("wet_food_example")}>
                       Laske Mini Puppy Gravyn annos ja pakkauksen riittävyys
                     </Link>
+                    <Link className="site-link" to="/guides/royal-canin-mini-puppy">Vertaa Mini Puppyn kolmea ruokintatapaa</Link>
                     <a className="site-link" href={exampleFood.sourceUrl}>Tarkista Royal Caninin annostaulukko</a>
                   </div>
                 </section>

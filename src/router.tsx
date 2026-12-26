@@ -24,6 +24,7 @@ const AuthCallbackPage = lazy(() => import("./pages/auth/AuthCallback"));
 const Guides = lazy(() => import("./pages/Guides"));
 const ReadingGuide = lazy(() => import("./pages/ReadingGuide"));
 const PuppyGuide = lazy(() => import("./pages/PuppyGuide"));
+const MiniPuppyGuide = lazy(() => import("./pages/MiniPuppyGuide"));
 const TalkingButtonsGuide = lazy(() => import("./pages/TalkingButtonsGuide"));
 const RetkiGuide = lazy(() => import("./pages/OutdoorDogGuide"));
 const SafetyPage = lazy(() => import("./pages/SafetyPage"));
@@ -145,6 +146,10 @@ const router = createBrowserRouter([
       {
         path: "/guides/puppy-guide",
         element: withSuspense(PuppyGuide),
+      },
+      {
+        path: "/guides/royal-canin-mini-puppy",
+        element: withSuspense(MiniPuppyGuide),
       },
       {
         path: "/guides/socialization",

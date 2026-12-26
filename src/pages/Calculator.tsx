@@ -36,6 +36,7 @@ const MANUFACTURER_LINKS = {
 export default function Calculator() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedFood = searchParams.get("ruoka");
+  const mixedRequested = requestedFood === "royal-canin-mini-puppy-gravy" && searchParams.get("tapa") === "seka";
   const adult = searchParams.get("vaihe") === "aikuinen";
   useEffect(() => {
     trackPageViewed("Calculator", "/calculator");
@@ -60,6 +61,7 @@ export default function Calculator() {
           onChange={(event) => {
             const next = new URLSearchParams(searchParams);
             next.delete("ruoka");
+            next.delete("tapa");
             if (event.target.value === "aikuinen")
               next.set("vaihe", "aikuinen");
             else next.delete("vaihe");
@@ -71,7 +73,8 @@ export default function Calculator() {
         </select>
       </div>
       {adult ? <AdultFoodCalculator key={requestedFood} requestedFood={requestedFood} /> : <AdvancedFoodCalculator
-        key={requestedFood}
+        key={`${requestedFood}-${mixedRequested}`}
+        mixedRequested={mixedRequested}
         requestedFood={requestedFood}
       />}
       <section

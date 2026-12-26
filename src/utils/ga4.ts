@@ -15,6 +15,7 @@ type EventName =
   | "retki_map_open"
   | "retki_packing_start"
   | "partner_shop_click"
+  | "partner_offer_view"
   | "scrapbook_memory_saved"
   | "first_weight_saved"
   | "weight_follow_up_saved";
@@ -32,6 +33,8 @@ const preferenceEvent = "pentulaskuri-analytics-change";
 const measurementId = "G-0JW9PEKLDZ";
 let sessionChoice: AnalyticsChoice | null = null;
 let loadedTag: string | undefined;
+let measurementFrame: HTMLIFrameElement | undefined;
+let send: GoogleTag | undefined;
 let lastPage: string | undefined;
 const startedFoodStages = new Set<Stage>();
 
@@ -63,9 +66,7 @@ export function setAnalyticsChoice(choice: AnalyticsChoice) {
   } catch {
     // The choice still applies to this page.
   }
-  if (choice === "declined" && loadedTag) {
-    window[`ga-disable-${loadedTag}`] = true;
-  }
+  if (choice === "declined") stopMeasurement();
   window.dispatchEvent(new Event(preferenceEvent));
 }
 
@@ -73,9 +74,7 @@ export function subscribeToAnalyticsChoice(notify: () => void) {
   const onStorage = (event: StorageEvent) => {
     if (event.key === preferenceKey || event.key === null) {
       sessionChoice = null;
-      if (loadedTag && getAnalyticsChoice() !== "allowed") {
-        window[`ga-disable-${loadedTag}`] = true;
-      }
+      if (getAnalyticsChoice() !== "allowed") stopMeasurement();
       notify();
     }
   };
@@ -94,6 +93,61 @@ export function publicPage(path: string) {
     : undefined;
 }
 
+function stopMeasurement() {
+  if (!loadedTag) return;
+  const flag = `ga-disable-${loadedTag}` as const;
+  window[flag] = true;
+  if (measurementFrame?.contentWindow) measurementFrame.contentWindow[flag] = true;
+  measurementFrame?.remove();
+  measurementFrame = undefined;
+  loadedTag = undefined;
+  send = undefined;
+  lastPage = undefined;
+  startedFoodStages.clear();
+}
+
+function searchOrigin() {
+  if (!document.referrer) return "";
+  const source = new URL(document.referrer);
+  return /^https:\/\/(?:www\.)?(?:google\.(?:fi|com|se)|bing\.com|duckduckgo\.com)$/.test(source.origin)
+    ? source.origin + "/"
+    : "";
+}
+
+// Enhanced measurement observes History, forms and URL search terms even with
+// send_page_view:false. Keep the tag in its own document with a fixed, clean URL.
+// Only our allowlisted queue sees router events. No changes to the site's history.
+function startMeasurement(id: string) {
+  const queue: unknown[] = [];
+  window.dataLayer = queue;
+  const frame = document.createElement("iframe");
+  frame.title = "Suostumukseen perustuva kävijämittaus";
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  frame.inert = true;
+  frame.style.cssText = "position:fixed;visibility:hidden;width:1px;height:1px;left:0;top:0;border:0";
+  frame.referrerPolicy = "no-referrer";
+  frame.src = "/analytics-frame";
+  measurementFrame = frame;
+  loadedTag = id;
+  frame.addEventListener("load", () => {
+    const doc = frame.contentDocument;
+    if (frame !== measurementFrame || !doc?.defaultView || getAnalyticsChoice() !== "allowed" ||
+        doc.location.pathname !== "/analytics-frame" || !publicPage(window.location.pathname)) return;
+    doc.defaultView.dataLayer = queue;
+    const script = doc.createElement("script");
+    script.async = true;
+    script.referrerPolicy = "no-referrer";
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    doc.head.append(script);
+  }, { once: true });
+  document.body.append(frame);
+  return function () {
+    // eslint-disable-next-line prefer-rest-params -- The Google tag queue expects an Arguments object.
+    queue.push(arguments);
+  } as GoogleTag;
+}
+
 function sendEvent(
   name: EventName,
   page: string,
@@ -103,15 +157,9 @@ function sendEvent(
   if (!id || getAnalyticsChoice() !== "allowed") return false;
 
   window[`ga-disable-${id}`] = false;
-  const queue = (window.dataLayer ??= []);
-  window.gtag ??= function () {
-    // eslint-disable-next-line prefer-rest-params -- The Google tag queue expects an Arguments object.
-    queue.push(arguments);
-  };
-  const send = window.gtag;
-
-  if (!loadedTag) {
-    loadedTag = id;
+  const referrer = !send ? searchOrigin() : "";
+  if (!send) {
+    send = startMeasurement(id);
     send("consent", "default", {
       analytics_storage: "denied",
       ad_storage: "denied",
@@ -125,20 +173,19 @@ function sendEvent(
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       page_location: page,
-      page_referrer: "",
+      page_referrer: referrer,
     });
-    const script = document.createElement("script");
-    script.async = true;
-    script.referrerPolicy = "no-referrer";
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-    document.head.append(script);
   }
 
+  if (name === "page_view") {
+    const route = page.slice(site.origin.length) as keyof typeof site.pages;
+    send("set", { page_title: site.pages[route].heading });
+  }
   send("event", name, {
     ...parameters,
     send_to: id,
     page_location: page,
-    page_referrer: "",
+    page_referrer: referrer,
   });
   return true;
 }
@@ -146,7 +193,7 @@ function sendEvent(
 export function syncGa4Page(path: string) {
   const page = publicPage(path);
   if (!page || getAnalyticsChoice() !== "allowed") {
-    if (loadedTag) window[`ga-disable-${loadedTag}`] = true;
+    stopMeasurement();
     lastPage = undefined;
     startedFoodStages.clear();
     return;
@@ -157,14 +204,14 @@ export function syncGa4Page(path: string) {
   sendEvent("page_view", page);
 }
 
-export function trackGa4HomeAction(tool: "food" | "weight") {
+export function trackGa4HomeAction(tool: "food" | "weight" | "book" | "book_preview" | "retki") {
   if (window.location.pathname === "/") {
     sendEvent("home_tool_click", site.origin + "/", { tool });
   }
 }
 
-export function trackGa4FoodGuideLink(entry: "own_food" | "wet_food_example") {
-  const path = "/guides/puppy-guide";
+export function trackGa4FoodGuideLink(entry: "own_food" | "wet_food_example" | "mini_dry" | "mini_wet" | "mini_mixed") {
+  const path = entry.startsWith("mini_") ? "/guides/royal-canin-mini-puppy" : "/guides/puppy-guide";
   if (publicPage(window.location.pathname) === site.origin + path) {
     sendEvent("feeding_guide_calculator_click", site.origin + path, { entry_point: entry });
   }
@@ -253,11 +300,11 @@ export function trackGa4Hike(action: "map" | "packing") {
   sendEvent(action === "map" ? "retki_map_open" : "retki_packing_start", page);
 }
 
-export function trackGa4ShopClick(placement: ShopPlacement, sponsored: boolean) {
+export function trackGa4ShopLink(event: "partner_shop_click" | "partner_offer_view", placement: ShopPlacement, sponsored: boolean) {
   const { path, retailer } = SHOP_PLACEMENTS[placement];
   const page = placement === "food_result" ? foodPage() : window.location.pathname === path ? site.origin + path : undefined;
   if (!page) return;
-  sendEvent("partner_shop_click", page, {
+  return sendEvent(event, page, {
     placement,
     retailer,
     link_type: sponsored ? "sponsored" : "direct",

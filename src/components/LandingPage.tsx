@@ -2,13 +2,14 @@ import { PhotoCredit } from "@/components/PhotoCredit";
 import { GuestMemory } from "@/components/GuestMemory";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ShoppingBag, Shield, HeartHandshake, MessageCircle, Plus } from "lucide-react";
+import { ArrowRight, BookOpen, PawPrint, ShoppingBag, Shield, HeartHandshake, MessageCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import { useGuestAuth } from "@/contexts/GuestAuthContext";
 import puppyHome from "@/assets/editorial-home.webp";
 import puppyHomeSmall from "@/assets/editorial-home-small.webp";
+import sunsetPhoto from "@/assets/guide-photos/ilta-kalliolla.webp";
 import { BookPhotoSpread } from "@/components/BookPhotoSpread";
 import { day, formatDay } from "@/features/annual-book/model";
 import { compareMeasurements, type WeightMeasurement } from "@/features/weight-tracking/measurements";
@@ -66,7 +67,7 @@ export default function LandingPage() {
   return (
     <div className="site-page site-home">
       <SEO
-        title="Pentulaskuri: pennun kasvu, ruokinta ja oma pentukirja"
+        title="Ruokalaskuri, painonseuranta ja pentukirja"
         siteName="Pentulaskuri"
         description="Seuraa pennun painoa, arvioi ruokamäärää ja tallenna yhteiset hetket omaan pentukirjaan. Työkaluja ja oppaita pennun arkeen."
         structuredData={createWebApplicationSchema()}
@@ -77,7 +78,7 @@ export default function LandingPage() {
             Pennun arki, <em>päivä kerrallaan.</em>
           </h1>
           <p className="site-home-lead">
-            Laske oman ruoan päiväannos ja seuraa pentusi kasvua ilman tiliä.
+            Laske päiväannos, seuraa pennun kasvua ja tallenna päivän muisto. Voit aloittaa ilman tiliä.
           </p>
           {lastWeight && (
             <section className="site-home-weighing" aria-labelledby="home-last-weighing">
@@ -132,6 +133,9 @@ export default function LandingPage() {
           <GuestMemory onHasMemory={setHasMemory} />
         </div>
         <figure className="site-home-photo">
+          <div className="home-paw-trail" aria-hidden="true">
+            <PawPrint /><PawPrint />
+          </div>
           <img
             src={puppyHome}
             srcSet={`${puppyHomeSmall} 624w, ${puppyHome} 1152w`}
@@ -142,7 +146,7 @@ export default function LandingPage() {
             fetchPriority="high"
             decoding="async"
           />
-          <figcaption><PhotoCredit /></figcaption>
+          <figcaption><span>Ensimmäinen kesä</span><PhotoCredit /></figcaption>
         </figure>
       </section>
       <section className="site-book-feature" aria-labelledby="home-book-title">
@@ -153,9 +157,16 @@ export default function LandingPage() {
             Hiekkaa kuonossa. Pallo tassujen välissä. Kokoa pennun ensimmäisen
             vuoden kuvat ja muistot omaksi kirjaksi. {!hasMemory && "Ensimmäistä sivua voi kokeilla ilman tiliä."}
           </p>
-          <Button asChild className="editorial-primary">
-            <Link to="/puppy-book-landing#kokeile-kantta">{hasMemory ? "Avaa pentukirjani" : "Tee ensimmäinen kirjasivu"}</Link>
-          </Button>
+          <div className="home-book-links">
+            <Button asChild className="editorial-primary">
+              <Link to="/puppy-book-landing#kokeile-kantta" onClick={() => trackGa4HomeAction("book")}>
+                {hasMemory ? "Avaa pentukirjani" : "Tee ensimmäinen kirjasivu"}
+              </Link>
+            </Button>
+            <Link to="/puppy-book-landing" className="site-link" onClick={() => trackGa4HomeAction("book_preview")}>
+              <BookOpen size={17} aria-hidden="true" /> Kurkista Ludon ja Frodon kirjaan
+            </Link>
+          </div>
         </div>
         <BookPhotoSpread />
       </section>
@@ -178,6 +189,20 @@ export default function LandingPage() {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+      <section className="home-outing" aria-labelledby="home-outing-title">
+        <figure>
+          <img src={sunsetPhoto} width="800" height="1067" loading="lazy" decoding="async"
+            alt="Ludo ja Frodo seisovat vierekkäin kalliolla ilta-auringossa." />
+          <figcaption><PhotoCredit /></figcaption>
+        </figure>
+        <div>
+          <h2 id="home-outing-title">Ludon ja Frodon retkellä.</h2>
+          <p>Polku alkaa kotiovelta. Valitse retkikohde kartalta ja merkitse mukaan pakatut tavarat listaan.</p>
+          <Link to="/guides/retki" onClick={() => trackGa4HomeAction("retki")}>
+            Lähde retkelle <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
       </section>
       <Footer />

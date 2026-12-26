@@ -20,7 +20,7 @@ function previewPages(): Plugin {
           res.writeHead(308, { Location: (alias ?? route) + url.search });
           return res.end();
         }
-        if (Object.hasOwn(site.pages, route)) {
+        if (Object.hasOwn(site.pages, route) || route === "/analytics-frame") {
           req.url = (route === "/" ? "/index.html" : `${route}.html`) + url.search;
           return next();
         }

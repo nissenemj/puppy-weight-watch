@@ -12,7 +12,7 @@ import {
   type ShopDestination,
   type ShopPlacement,
 } from "./links";
-import { trackGa4ShopClick } from "@/utils/ga4";
+import { useShopMetrics } from "./useShopMetrics";
 
 export function AdtractionPreferences({
   compact = false,
@@ -182,18 +182,20 @@ function ShopAnchor({ shop, trackingUrl, reportPlacement, sponsored, className, 
     url.searchParams.set("epi", shop.placement);
     affiliateHref = url.href;
   }
+  const href = affiliateHref ?? shop.url;
+  const metrics = useShopMetrics(shop.placement, Boolean(affiliateHref), href);
   return (
     <a
       className={className}
       data-catalog-package={shop.placement === "food_catalog" ? true : undefined}
-      href={affiliateHref ?? shop.url}
+      href={href}
       target="_blank"
       rel={
         sponsored || trackingUrl || shop.placement === "car_travel"
           ? "sponsored noopener noreferrer"
           : "noopener noreferrer"
       }
-      onClick={() => trackGa4ShopClick(shop.placement, Boolean(affiliateHref))}
+      {...metrics}
     >
       {children}
       <span className="sr-only"> (avautuu uuteen välilehteen)</span>

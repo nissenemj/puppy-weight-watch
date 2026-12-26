@@ -47,7 +47,8 @@ function MealSplit({ dailyGrams, wetPouchGrams }: { dailyGrams: number; wetPouch
 
 export default function AdvancedFoodCalculator({
   requestedFood = null,
-}: { requestedFood?: string | null } = {}) {
+  mixedRequested = false,
+}: { requestedFood?: string | null; mixedRequested?: boolean } = {}) {
   const id = useId();
   const resultRegion = useRef<HTMLDivElement>(null);
   const { remembered, remember, notice } = useRememberedFood("puppy", PUPPY_DOG_FOODS);
@@ -56,7 +57,7 @@ export default function AdvancedFoodCalculator({
   );
   const [weightKg, setWeightKg] = useState("");
   const [age, setAge] = useState("");
-  const [mixWithKibble, setMixWithKibble] = useState(false);
+  const [mixWithKibble, setMixWithKibble] = useState(mixedRequested);
   const [submitted, setSubmitted] = useState(false);
   const [stale, setStale] = useState(false);
   const food = PUPPY_DOG_FOODS.find((item) => item.id === foodId);
