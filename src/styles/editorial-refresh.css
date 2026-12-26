@@ -282,6 +282,8 @@
   );
 }
 .editorial-print {
+  display: grid;
+  min-width: 0;
   padding: 0.35rem 0.35rem 0.63rem;
   background: #fffffa;
   box-shadow:
@@ -289,12 +291,17 @@
     0 0.28rem 0.55rem #51423026;
 }
 .editorial-print img {
+  grid-area: 1 / 1;
+  min-width: 0;
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1.03;
   object-fit: cover;
   object-position: 68% 49%;
+}
+.editorial-print img[aria-hidden="true"]:not(.editorial-original-ready) {
+  opacity: 0;
 }
 .editorial-spread figcaption {
   min-width: 0;
