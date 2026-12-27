@@ -114,7 +114,6 @@ export function reviewFoodCatalog(
   const result: DogFood[] = [];
   const reviewedRows = new Map<string, DogFood>();
   for (const food of stored) {
-    if (!showLegacy && food.product_code === "DM_VIMVELI" && food.manufacturer === "Dagsmark") continue;
     // These placeholders lack a recipe identity and conflict with a specific sourced product.
     if (
       !showLegacy &&
@@ -139,11 +138,26 @@ export function reviewFoodCatalog(
               item.manufacturer === food.manufacturer &&
               item.foodType === food.food_type,
           );
+    // Replace the known misspelling in the public view, but don't surface an
+    // unverified variant or overwrite the raw row in the admin legacy view.
+    if (food.product_code === "DM_VIMVELI" && food.manufacturer === "Dagsmark") {
+      if (showLegacy) {
+        result.push(food);
+        continue;
+      }
+      if (!recipe) continue;
+    }
     if (!recipe) {
       result.push(food);
       continue;
     }
     const reviewed = applyRecipe(food, recipe);
+    if (recipe.code === "DM_VIMVELI") {
+      // The former seed row's energy and provenance don't describe this label.
+      reviewed.energy_content = undefined;
+      reviewed.country_of_origin = undefined;
+      reviewed.ingredient_origin = undefined;
+    }
     if (showLegacy) {
       result.push(reviewed);
       continue;
@@ -171,7 +185,11 @@ export function reviewFoodCatalog(
   }
   result.push(...reviewedRows.values());
   for (const recipe of reviewedFoods) {
-    if (!recipe.matches.length && !codes.has(recipe.code))
+    if (
+      (!recipe.matches.length && !codes.has(recipe.code)) ||
+      // Reviewed Dagsmark data remains available even if the old row is absent.
+      (recipe.code === "DM_VIMVELI" && !showLegacy && !reviewedRows.has(recipe.code))
+    )
       result.push(newCatalogFood(recipe));
   }
   return result.sort(

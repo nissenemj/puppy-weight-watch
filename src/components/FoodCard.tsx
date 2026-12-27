@@ -434,8 +434,8 @@ export function FoodCard({ food, storedFood = food, onSelect, isSelected = false
               )}
             </div>
 
-            {/* Linked dosage images indicator */}
-            {!food.id.startsWith("recipe:") && <LinkedDosageImages foodId={food.id} relatedIds={food.catalogRowIds} />}
+            {/* Do not reuse the original Vimpeli label for the revised recipe. */}
+            {!food.id.startsWith("recipe:") && food.review?.code !== "DM_VIMVELI" && <LinkedDosageImages foodId={food.id} relatedIds={food.catalogRowIds} />}
             </>
             )}
           </div>

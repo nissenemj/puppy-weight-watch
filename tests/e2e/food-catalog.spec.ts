@@ -17,10 +17,23 @@ test("vehnättömät tuotetiedot, pakkauskuva ja suostumus toimivat mobiilissa",
   } }));
   await page.setViewportSize({width:390,height:844});
   await page.goto("/guides/feeding");
-  await expect(page.getByText("Näytetään 7 / 7 tuotetta")).toBeVisible();
+  await expect(page.getByText("Näytetään 9 / 9 tuotetta")).toBeVisible();
   await page.getByRole("checkbox",{name:"Vehnätön",exact:true}).check();
-  await expect(page.getByText("Näytetään 4 / 7 tuotetta")).toBeVisible();
+  await expect(page.getByText("Näytetään 6 / 9 tuotetta")).toBeVisible();
   await expect(page.getByText("Puuttuvat tiedot",{exact:true})).toHaveCount(0);
+  for (const [energy, gtin] of [[375, "6430066386727"], [403, "6430066383887"]] as const) {
+    const heading = page.getByRole("heading", {
+      name: new RegExp(`^Dagsmark Pentu & Juniori.*\\(${energy} kcal`),
+    });
+    await expect(heading).toBeVisible();
+    const card = heading.locator("xpath=../../../../..");
+    await card.getByRole("button", { name: "Näytä ainesosatiedot" }).click();
+    const details = card.getByRole("region", { name: "Tarkistetut tuotetiedot" });
+    await expect(details).toContainText(gtin);
+    await expect(details).toContainText(`${energy} kcal / 100 g`);
+    await expect(card.getByRole("link", { name: /Katso pakkaus/ })).toHaveCount(0);
+    await expect(card.getByRole("button", { name: "Näytä annostustaulukko" })).toHaveCount(0);
+  }
   const pkg=page.getByRole("link",{name:/Acana Dog Puppy Junior.*Katso pakkaus/});
   await expect(pkg).toContainText(/Tarjous 18,00\s*€/);
   await expect(pkg).toContainText(/Alin hinta 30 päivän aikana 20,00\s*€/);
