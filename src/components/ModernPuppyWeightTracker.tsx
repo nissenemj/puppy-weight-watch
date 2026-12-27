@@ -20,7 +20,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useGuestAuth } from "@/contexts/GuestAuthContext";
-import { BookGrowthChart } from "@/features/annual-book/BookGrowthChart";
+import { BookWeightTable } from "@/features/annual-book/BookGrowthChart";
 import AdvancedFoodCalculator from "./AdvancedFoodCalculator";
 import AdultFoodCalculator from "./AdultFoodCalculator";
 import SafetyNewsFeed from "./SafetyNewsFeed";
@@ -61,6 +61,7 @@ import heroIllustration from "@/assets/hero-3d.png";
 import emptyStateIllustration from "@/assets/empty-state-3d.png";
 
 const GrowthDevelopmentSection = lazy(() => import("./GrowthDevelopmentSection"));
+const HistoryPlot = lazy(() => import("@/features/weight-tracking/GrowthExplorer").then(module => ({ default: module.HistoryPlot })));
 const GROWTH_ANCHOR = "#kasvukayra";
 
 export default function ModernPuppyWeightTracker({
@@ -76,6 +77,8 @@ export default function ModernPuppyWeightTracker({
   const measurementDate = dateOverride ?? today;
   const [weightError, setWeightError] = useState("");
   const [weightNotice, setWeightNotice] = useState("");
+  const savedDay = useRef<string>();
+  const [inspectDay, setInspectDay] = useState<string>();
   const [isSavingWeight, setSavingWeight] = useState(false);
   const savingWeight = useRef(false);
   const weightInput = useRef<HTMLInputElement>(null);
@@ -94,7 +97,8 @@ export default function ModernPuppyWeightTracker({
   const [historyLoadFailed, setHistoryLoadFailed] = useState(false);
   const loadSequence = useRef(0);
   const pendingInsert = useRef<{ key: string; id: string } | null>(null);
-  const { hash, search } = useLocation();
+  const location = useLocation();
+  const { hash, search } = location;
   const navigate = useNavigate();
   const focusEntry = useCallback((section: HTMLDivElement | null) => {
     if (section && hash === "#uusi-punnitus") {
@@ -108,16 +112,17 @@ export default function ModernPuppyWeightTracker({
   const [tab, setTab] = useState("weight-tracking");
   const activeTab = !isAdult && hash === GROWTH_ANCHOR ? "growth-chart" : tab;
   const focusGrowth = useCallback((section: HTMLDivElement | null) => {
-    if (section && hash === GROWTH_ANCHOR) {
+    if (section && location.hash === GROWTH_ANCHOR) {
       section.focus({ preventScroll: true });
       section.scrollIntoView({ block: "start" });
     }
-  }, [hash]);
+  }, [location]);
   useEffect(() => {
     if (isAdult && tab === "growth-chart") setTab("weight-tracking");
   }, [isAdult, tab]);
   const selectTab = (value: string) => {
     setTab(value);
+    setInspectDay(undefined);
     if (hash === GROWTH_ANCHOR && value !== "growth-chart") {
       navigate({ search, hash: "" }, { replace: true, preventScrollReset: true });
     }
@@ -133,7 +138,6 @@ export default function ModernPuppyWeightTracker({
   const [birthDate, setBirthDate] = useState<Date | undefined>(undefined);
   const { toast } = useToast();
   const isMobile = useIsMobile();
-  const chartRef = useRef<HTMLDivElement>(null);
 
   // Guest auth context
   const {
@@ -170,7 +174,7 @@ export default function ModernPuppyWeightTracker({
           });
         }
       },
-      disabled: false, // Allow refresh for both authenticated and guest users
+      disabled: activeTab === "growth-chart" || activeTab === "weight-tracking",
     });
 
   useEffect(() => {
@@ -344,6 +348,7 @@ export default function ModernPuppyWeightTracker({
     setWeightError("");
     const now = new Date();
     const saveDay = measurementDate;
+    setInspectDay(undefined);
     if (!isMeasurementDay(saveDay, localDay(now))) {
       setDateError("Anna kelvollinen punnituspäivä. Päivä voi olla tänään tai aiemmin.");
       dateInput.current?.focus();
@@ -373,6 +378,7 @@ export default function ModernPuppyWeightTracker({
           trackGa4WeightFollowUp(stage, "browser");
         }
         if (!guestDogProfile) updateGuestDogProfile({ name: "Pentuni" });
+        savedDay.current = saveDay;
         setWeightNotice(
           `${new Intl.NumberFormat("fi-FI").format(weight)} kg ${editingEntry ? "päivitetty" : "tallennettu"} tähän selaimeen. Punnituspäivä ${formatDay(saveDay)}.`,
         );
@@ -419,6 +425,7 @@ export default function ModernPuppyWeightTracker({
         else if (followUp) trackGa4WeightFollowUp(stage, "account");
       }
       await fetchWeightEntries();
+      savedDay.current = saveDay;
       setWeightNotice(
         `${new Intl.NumberFormat("fi-FI").format(weight)} kg ${existingEntry ? "päivitetty" : "tallennettu"}. Punnituspäivä ${formatDay(saveDay)}.`,
       );
@@ -694,7 +701,7 @@ export default function ModernPuppyWeightTracker({
           {/* Weight Entry Section - Always Visible */}
           {(selectedDog || isGuest) && (
             <div id="uusi-punnitus" ref={focusEntry} tabIndex={-1} className="mb-6">
-              <Card className="backdrop-blur-sm bg-white/80 border-0 shadow-xl animate-scale-in">
+              <Card className="bg-white/80">
                 <CardHeader className="pb-3">
                   <h2 className="weight-entry-title flex flex-wrap items-center gap-2">
                     <Scale className="h-6 w-6 text-primary" />
@@ -830,6 +837,16 @@ export default function ModernPuppyWeightTracker({
                     >
                       {weightNotice}
                     </p>
+                    {activeTab === "growth-chart" && weightNotice && (
+                      <button type="button" className="gx-return" onClick={() => {
+                        setInspectDay(savedDay.current);
+                        const section = document.getElementById("kasvukayra");
+                        section?.focus({ preventScroll: true });
+                        section?.scrollIntoView({ block: "start" });
+                      }}>
+                        <TrendingUp size={18} aria-hidden /> Näytä punnitus käyrällä
+                      </button>
+                    )}
                   </form>
                 </CardContent>
               </Card>
@@ -839,7 +856,7 @@ export default function ModernPuppyWeightTracker({
         <Tabs
           value={activeTab}
           onValueChange={selectTab}
-          onSwipe={handleTabSwipe}
+          onSwipe={activeTab === "growth-chart" || (activeTab === "weight-tracking" && entries.length) ? undefined : handleTabSwipe}
           className="space-y-6"
         >
           <TabsList
@@ -902,7 +919,7 @@ export default function ModernPuppyWeightTracker({
 
           <TabsContent
             value="weight-tracking"
-            className="space-y-6 animate-fade-in"
+            className="space-y-6"
           >
             {selectedDog || isGuest ? (
               <>
@@ -949,7 +966,7 @@ export default function ModernPuppyWeightTracker({
                 </dl>
 
                 {entries.length > 0 ? (
-                  <Card className="weight-history-chart">
+                  <Card className="weight-history-chart gx-history">
                     <CardHeader>
                       <h2 className="food-panel-title">Omat painomittaukset</h2>
                     </CardHeader>
@@ -968,19 +985,22 @@ export default function ModernPuppyWeightTracker({
                               ...entry,
                               dog_id: selectedDog.id,
                             }))}
-                            chartRef={chartRef}
                           />
                         </div>
                       )}
-                      <div ref={chartRef}>
-                        <BookGrowthChart
-                          emphasizeLatest
-                          title={isAdult ? "Painokäyrä omista mittauksista" : undefined}
-                          weights={entries.map((entry) => ({
-                            ...entry,
-                            kg: entry.weight,
-                          }))}
-                          renderWeightAction={(entry) => (
+                      <div>
+                        <Suspense fallback={<p role="status">Ladataan painokäyrää.</p>}>
+                          <HistoryPlot key={dogScope} weights={entries} adult={isAdult} />
+                        </Suspense>
+                      </div>
+                      {!isAdult && <button type="button" className="site-link gx-open" onClick={()=>{
+                        setTab("growth-chart");
+                        navigate({ search, hash:GROWTH_ANCHOR }, {preventScrollReset:true});
+                      }}>Avaa kasvuvertailu <TrendingUp aria-hidden size={18}/></button>}
+                      <details className="annual-chart-data">
+                        <summary>Näytä tarkat mittaukset</summary>
+                        <BookWeightTable weights={entries.map(entry=>({...entry,kg:entry.weight}))}
+                          renderAction={(entry) => (
                             <button
                               type="button"
                               className="site-link"
@@ -992,7 +1012,7 @@ export default function ModernPuppyWeightTracker({
                             </button>
                           )}
                         />
-                      </div>
+                      </details>
                       {!isAdult && birthDatePicker && (
                         <div className="mt-4">
                           <p className="site-field-hint mb-3">
@@ -1048,17 +1068,25 @@ export default function ModernPuppyWeightTracker({
           </TabsContent>
 
           {!isAdult && (
-            <TabsContent value="growth-chart" className="animate-fade-in">
-              <div id="kasvukayra" ref={focusGrowth} tabIndex={-1} className="scroll-mt-24">
-                <Suspense fallback={<p role="status">Ladataan kasvuvertailua.</p>}>
+            <TabsContent value="growth-chart" className="gx-tab">
+              <div id="kasvukayra" ref={focusGrowth} tabIndex={-1}>
+                {user && !accountHistory ? (
+                  <p role="status">{historyLoadFailed ? "Punnituksia ei voitu ladata. Yritä uudelleen punnituslomakkeelta." : selectedDog ? "Haetaan punnituksia…" : "Valitse koira punnituslomakkeelta."}</p>
+                ) : <Suspense fallback={<p role="status">Ladataan kasvuvertailua.</p>}>
                   <GrowthDevelopmentSection
                     key={dogScope}
+                    name={isGuest ? guestDogProfile?.name : selectedDog?.name}
+                    inspectDay={weightNotice ? inspectDay : undefined}
+                    onWeigh={selectedDog || isGuest ? () => {
+                      weightInput.current?.focus({ preventScroll: true });
+                      weightInput.current?.scrollIntoView({ block: "center" });
+                    } : undefined}
                     weightData={entries}
                     birthDate={selectedDogBirthDate || undefined}
                     sex={isGuest ? guestDogProfile?.gender : undefined}
                     storageKey={dogScope ? `pentulaskuri-growth-reference:${dogScope}` : undefined}
                   />
-                </Suspense>
+                </Suspense>}
               </div>
             </TabsContent>
           )}

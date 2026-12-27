@@ -15,12 +15,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Loader2, Dog, AlertCircle } from "lucide-react";
+import { Loader2, Dog, AlertCircle, ArrowRight, ChartSpline } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PageIntro } from "@/components/PageIntro";
 import SEO from "@/components/SEO";
 import "@/styles/adult-food.css";
+import "@/features/weight-tracking/growth.css";
 
 const WeightTrackerPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -260,11 +261,13 @@ const WeightTrackerPage = () => {
             </p>
           )}
           <Link
-            className="site-link inline-flex min-h-11 items-center"
+            className="gx-shortcut"
             to="/weight-tracker#kasvukayra"
             preventScrollReset
           >
+            <ChartSpline size={22} aria-hidden />
             {isAdult ? "Avaa pentuajan kasvukäyrä" : "Avaa kasvukäyrä"}
+            <ArrowRight size={20} aria-hidden />
           </Link>
           <ModernPuppyWeightTracker isAdult={isAdult} />
 
