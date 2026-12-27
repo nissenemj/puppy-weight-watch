@@ -58,7 +58,7 @@ const mobileLinks: PrimaryLink[] = [...primaryLinks, {
   icon: Images,
 }];
 
-const NavigationWithRouter: React.FC = () => {
+const NavigationWithRouter: React.FC<React.PropsWithChildren> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -403,7 +403,9 @@ const NavigationWithRouter: React.FC = () => {
         </nav>
       </header>
 
+      {location.pathname === '/guides/retki' && children}
       <BottomNavigation bookPath={bookPath} />
+      {location.pathname !== '/guides/retki' && children}
     </>
   );
 };
@@ -438,8 +440,16 @@ export const Navigation: React.FC<{ children?: React.ReactNode }> = ({ children 
 
   return (
     <>
-      {inRouter ? <NavigationWithRouter /> : <NavigationStatic />}
-      <NavigationContext.Provider value={true}>{children}</NavigationContext.Provider>
+      {inRouter ? (
+        <NavigationWithRouter>
+          <NavigationContext.Provider value={true}>{children}</NavigationContext.Provider>
+        </NavigationWithRouter>
+      ) : (
+        <>
+          <NavigationStatic />
+          <NavigationContext.Provider value={true}>{children}</NavigationContext.Provider>
+        </>
+      )}
     </>
   );
 };
