@@ -1,77 +1,1152 @@
-.socialization-photos {
-  max-width: 62rem;
-  margin-inline: auto;
-  padding: clamp(1rem, 3vw, 2.5rem);
-  scroll-margin-top: 6rem;
-  background: #f3f0e7;
-  color: #233f35;
+.site-frame:has(.so-guide) {
+  background: #faf6eb;
 }
-
-.site-frame .socialization-photos h2 {
-  margin: 0;
-  font: 400 clamp(1.8rem, 4vw, 2.75rem)/1.12 Georgia, serif;
-  letter-spacing: -0.035em;
+.site-frame:has(.so-guide) #main-content {
+  padding-top: 0.6rem;
+  padding-bottom: 1.75rem;
 }
-
-.socialization-photos > p {
-  margin: 0.75rem 0 1.5rem;
-  line-height: 1.6;
+.so-guide,
+.so-dim {
+  --so-ink: #123b32;
+  --so-mute: #4a6259;
+  --so-rust: #99412b;
+  --so-line: #c8caba;
+  --so-gold: #ffda8e;
+  --so-pale: #e7eddf;
+  --so-ivory: #faf6eb;
+  color: var(--so-ink);
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.006em;
 }
-
-.socialization-photo-grid {
-  display: grid;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
+.so-guide {
+  max-width: 65rem;
+  margin: auto;
 }
-
-.socialization-photo-grid figure {
+.so-guide,
+.so-guide :is(section, details),
+.so-diary {
+  scroll-margin-top: 6.25rem;
+}
+.so-guide :is([tabindex="-1"], .so-diary):focus,
+.so-guide:focus,
+.so-sheet:focus {
+  outline: none;
+}
+.so-guide *,
+.so-sheet * {
   min-width: 0;
+}
+.site-frame .so-guide :is(h1, h2, h3),
+.so-sheet h2 {
+  color: inherit;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.044em;
+  line-height: 1.06;
+  text-wrap: balance;
   margin: 0;
 }
-
-.socialization-photo-grid img {
+.site-frame .so-guide h2,
+.so-sheet h2 {
+  font-size: clamp(2rem, 4vw, 3.35rem);
+}
+.site-frame .so-guide h3 {
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  line-height: 1.15;
+}
+.so-guide p,
+.so-sheet p {
+  margin: 0;
+  text-wrap: pretty;
+}
+:is(.so-guide, .so-sheet) :is(button, a, summary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  cursor: pointer;
+  line-height: 1.35;
+  font-weight: 600;
+  touch-action: manipulation;
+  white-space: normal;
+}
+:is(.so-guide, .so-sheet) :is(svg) {
+  flex: none;
+}
+:is(.so-guide, .so-sheet) :is(a, .so-plain, summary) {
+  color: inherit;
+}
+:is(.so-guide, .so-sheet) :is(a, .so-plain) {
+  font-size: 0.92rem;
+  text-underline-offset: 0.25em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+:is(.so-guide, .so-sheet) :is(button, a):disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+:is(.so-guide, .so-sheet) :is(button, a):focus-visible,
+.so-sheet :is(input, textarea):focus-visible {
+  outline: 3px solid #215e77;
+  outline-offset: 3px;
+}
+.site-frame
+  .so-guide
+  :is(.so-response, .so-local)
+  :is(button, a):focus-visible {
+  outline-color: var(--so-gold) !important;
+}
+.so-guide .so-back,
+.so-section-title,
+.so-lesson-head,
+.so-foot,
+.so-sheet-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+.so-guide .so-back {
+  border-bottom: 1px solid var(--so-line);
+  padding-bottom: 0.35rem;
+}
+.so-guide .so-back a,
+.so-guide .so-index a {
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.so-guide .so-back a:last-child {
+  color: var(--so-rust);
+}
+.so-intro {
+  text-align: center;
+}
+.site-frame .so-intro h1 {
+  font-size: clamp(2.6rem, 6.1vw, 4.95rem);
+  line-height: 1.04;
+  letter-spacing: -0.056em;
+  margin: clamp(1.05rem, 3vw, 2rem) 0 0.75rem;
+}
+.so-intro h1 em {
+  color: var(--so-rust);
+}
+.so-intro > p {
+  font-size: clamp(1.02rem, 1.9vw, 1.16rem);
+  line-height: 1.43;
+  color: var(--so-mute);
+  text-wrap: balance;
+}
+.so-drawing {
   display: block;
+  aspect-ratio: 1;
+  background: url("../assets/pennun-eleet.webp") no-repeat 0 0/300% 100%;
+  mix-blend-mode: multiply;
+}
+.so-posture-1 {
+  background-position: 50% 0;
+}
+.so-posture-2 {
+  background-position: 100% 0;
+}
+.so-choices {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  border-bottom: 1px solid var(--so-line);
+}
+.so-choices button {
+  flex: 1 1 0;
+  gap: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: var(--so-mute);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.25;
+  border-radius: 0.25rem;
+  padding: 0.45rem 0.22rem 0.65rem;
+}
+.so-choices button[aria-checked="true"] {
+  color: var(--so-ink);
+  font-weight: 700;
+}
+.so-choices .so-track {
+  position: absolute;
+  height: 3px;
+  bottom: -1px;
+  left: 0;
+  pointer-events: none;
+  background: var(--so-rust);
+}
+.so-portraits {
+  border: 0;
+  margin: 1.2rem auto 0;
+}
+.so-portraits button {
+  padding: 0 0 1.15rem;
+  font-size: 1.1rem;
+}
+.so-portraits button > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.5rem;
+}
+.so-portraits button > span:last-child::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 1.5px solid #6c8177;
+}
+.so-portraits button[aria-checked="true"] > span:last-child::before {
+  background: var(--so-rust);
+  box-shadow: inset 0 0 0 2.5px var(--so-ivory);
+  border-color: var(--so-rust);
+}
+.so-portraits .so-drawing {
   width: 100%;
-  aspect-ratio: 1.15;
-  object-fit: cover;
+  max-width: clamp(10rem, 21vw, 16.75rem);
+  mask-image: radial-gradient(ellipse 66% 64%, #000 73%, transparent 100%);
 }
-
-.site-frame .socialization-photo-grid h3 {
-  margin: 0.85rem 0 0.3rem;
-  font: 400 1.35rem/1.2 Georgia, serif;
+.so-portraits .so-track {
+  height: 14px;
+  bottom: -1px;
+  background: none;
 }
-
-.socialization-photo-grid p {
+.so-portraits .so-track::before {
+  display: block;
+  content: "";
+  margin: 0 auto;
+  width: 28px;
+  height: 14px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--so-ink);
+}
+.so-response {
+  background: var(--so-ink);
+  color: var(--so-ivory);
+  text-align: left;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 2rem;
+  padding: clamp(1.45rem, 3vw, 2.3rem) clamp(1.65rem, 4.3vw, 3rem);
+  align-items: center;
+  border-radius: 0.5rem;
+}
+.site-frame .so-response h2 {
+  color: var(--so-gold);
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+}
+.so-response p {
+  max-width: 63ch;
+  margin-top: 0.7rem;
+  line-height: 1.55;
+}
+.so-read-actions {
+  display: grid;
+  justify-items: stretch;
+  gap: 0.4rem;
+}
+.so-guide .so-read-actions a {
+  text-decoration: none;
+}
+:is(.so-guide, .so-sheet) :is(.so-gold, .so-main) {
+  font-size: 0.98rem;
+  min-height: 48px;
+  line-height: 1.3;
+  padding: 0.75rem 1.2rem;
+  border-radius: 0.4rem;
+  gap: 0.55rem;
+  white-space: normal;
+}
+.so-guide .so-gold {
+  background: var(--so-gold);
+  color: #152f26;
+}
+:is(.so-guide, .so-sheet) .so-main {
+  background: var(--so-ink);
+  color: white;
+}
+.so-index {
+  display: flex;
+  gap: 0.15rem 2rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--so-line);
+}
+.so-index a svg {
+  color: var(--so-rust);
+}
+.so-practice,
+.so-cases,
+.so-faq {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+.so-lesson-head,
+.so-section-title {
+  margin-bottom: 1.45rem;
+}
+.so-lesson-head .so-plain {
+  padding: 0.6rem 1rem;
+  text-decoration: none;
+  border: 1px solid #778d7f;
+  border-radius: 3rem;
+}
+.so-rest,
+.so-guide .so-caution {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+.so-rest {
+  padding: 1rem 1.2rem;
+  background: #ffe5bd;
+  border-left: 3px solid var(--so-rust);
+  color: #5d3523;
+}
+.so-rest svg,
+.so-caution svg {
+  margin-top: 0.19em;
+}
+.so-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  padding: clamp(1.65rem, 4vw, 2.5rem);
+  background: var(--so-pale);
+  border-radius: 0.5rem;
+}
+.so-rest + .so-lesson {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.so-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.81rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  color: var(--so-rust);
+}
+.site-frame .so-lesson h3 {
+  font-size: clamp(1.85rem, 3.7vw, 2.9rem);
+  line-height: 1.07;
+  margin: 0.67rem 0 1.2rem;
+}
+.so-guide .so-lesson .so-choices {
+  max-width: 23rem;
+  border-color: #96ab97;
+}
+.so-guide .so-caution {
+  margin-top: 1.1rem;
+  font-size: 0.93rem;
+}
+.so-guide .so-caution a,
+.so-diary p a {
+  display: inline;
+  white-space: normal;
+}
+.so-steps {
+  counter-reset: step;
+  list-style: none;
+  padding: 0;
   margin: 0;
-  color: #42534a;
-  line-height: 1.6;
+  align-self: center;
 }
-
-@media (min-width: 640px) {
-  .socialization-photo-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.so-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.97rem;
+  font-size: 1.02rem;
+  line-height: 1.53;
+}
+.so-steps li::before {
+  flex: none;
+  white-space: nowrap;
+  counter-increment: step;
+  content: counter(step, decimal-leading-zero);
+  color: var(--so-rust);
+  font:
+    italic 1.45rem/1.1 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+.so-steps li + li {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #bdcbbb;
+}
+.so-record {
+  padding: 1.65rem 0 0;
+}
+.so-results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 1rem auto 0.7rem;
+}
+.so-guide .so-results button,
+.so-guide .so-answers button {
+  font-size: 0.96rem;
+  line-height: 1.35;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 0.8rem 0.85rem;
+  gap: 0.65rem;
+  border-radius: 0.33rem;
+  border: 1px solid #81948a;
+  min-height: 52px;
+  font-weight: 550;
+}
+.so-results button span,
+.so-answers button span {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  border: 1px solid #748a7f;
+}
+.so-guide :is(.so-results, .so-answers) button[aria-pressed="true"] {
+  background: var(--so-ink);
+  color: white;
+  border-color: var(--so-ink);
+}
+.so-guide :is(.so-results, .so-answers) button[aria-pressed="true"] span {
+  background: var(--so-gold);
+  color: var(--so-ink);
+  border-color: var(--so-gold);
+}
+.so-guide .so-muted {
+  color: var(--so-mute);
+  font-size: 0.92rem;
+}
+.so-advice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 1.1rem;
+}
+.so-advice p + p {
+  margin-top: 0.55rem;
+}
+.so-answer-actions,
+.so-confirm,
+.so-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.so-answer-actions {
+  flex-direction: column;
+  justify-content: center;
+}
+.so-confirm {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.so-guide .so-trouble {
+  margin-top: 1rem;
+}
+.so-guide details > summary,
+.so-diary h2 button {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 55px;
+  gap: 1rem;
+  text-align: left;
+  list-style: none;
+}
+.so-guide details > summary::-webkit-details-marker {
+  display: none;
+}
+.so-guide details[open] summary svg,
+.so-diary button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.so-guide details[open]:not(.so-trouble) summary svg {
+  transform: rotate(45deg);
+}
+.so-guide details p {
+  padding: 0 0 1.25rem;
+  max-width: 65ch;
+}
+.so-trouble summary {
+  font-size: 0.96rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.so-diary {
+  border-block: 1px solid #aeb8a6;
+  padding: 0.9rem 0;
+}
+.so-diary h2 button {
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0.45rem 0;
+}
+.so-diary h2 button span {
+  font: 500 1rem/1 system-ui;
+  letter-spacing: normal;
+  color: var(--so-rust);
+  margin-right: auto;
+}
+.so-diary #so-log {
+  padding-block: 0.8rem;
+}
+.so-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 1.5rem 0;
+}
+.so-filters label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.so-filters select {
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  border: 1px solid #698072;
+  background: #fffcf6;
+  min-height: 44px;
+  font-size: 1rem;
+  max-width: 100%;
+}
+.so-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.so-history li {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 1.8rem;
+  padding: 1.4rem 0 1rem;
+  border-top: 1px solid var(--so-line);
+}
+.site-frame .so-history h3 {
+  margin: 0.4rem 0;
+}
+.so-history blockquote {
+  margin: 0.7rem 0 0.1rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--so-rust);
+  white-space: pre-line;
+}
+.so-history .so-buttons {
+  margin-top: 0.65rem;
+}
+.so-history .so-buttons button:last-child {
+  margin-left: auto;
+  color: var(--so-rust);
+}
+.so-cycle {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+.so-cycle button,
+.so-sheet-title button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #87978b;
+}
+.so-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(1.7rem, 4vw, 3rem);
+  align-items: start;
+}
+.so-case figure {
+  position: relative;
+  margin: 0;
+}
+.so-case img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.42rem;
+}
+.so-case figcaption {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.6rem;
+  line-height: 1;
+  font-size: 0.81rem;
+  padding: 0.28rem 0.5rem;
+  background: #0d2d24de;
+  border-radius: 0.25rem;
+  color: white;
+}
+.so-case .owner-photo-credit {
+  margin: 0;
+  color: white;
+  font-size: 0.78rem;
+}
+.site-frame .so-case h3 {
+  margin: 0.65rem 0 1.15rem;
+  line-height: 1.23;
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  text-wrap: pretty;
+}
+.so-answers {
+  display: grid;
+  gap: 0.65rem;
+}
+.so-guide .so-answers button {
+  font-size: 1rem;
+}
+.so-guide .so-answers button span {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.83rem;
+  color: var(--so-rust);
+  border: 0;
+  background: #f0e2d2;
+}
+.so-guide .so-reason,
+.so-now {
+  border-left: 3px solid var(--so-rust);
+  padding: 0.8rem 1rem;
+  margin-top: 1rem;
+  background: var(--so-pale);
+}
+.so-faq,
+.so-local {
+  display: grid;
+  grid-template-columns: 0.8fr 1.25fr;
+  gap: clamp(1.4rem, 5vw, 4.5rem);
+  border-top: 1px solid var(--so-line);
+}
+.so-faq details {
+  border-bottom: 1px solid var(--so-line);
+}
+.so-faq summary {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  padding: 0.95rem 0;
+}
+.so-faq details:first-child summary {
+  padding-top: 0.2rem;
+}
+.so-faq details[open] summary {
+  color: var(--so-rust);
+}
+.so-local {
+  padding: clamp(1.8rem, 4vw, 2.75rem);
+  background: var(--so-ink);
+  color: var(--so-ivory);
+  border: none;
+  border-radius: 0.5rem;
+}
+.so-local .so-kicker {
+  color: var(--so-gold);
+  margin-bottom: 1rem;
+}
+.site-frame .so-local h2 {
+  font-size: clamp(1.88rem, 3.3vw, 2.62rem);
+  line-height: 1.12;
+}
+.so-local p {
+  margin-bottom: 1rem;
+}
+.so-local a,
+.so-sources a {
+  width: 100%;
+  justify-content: space-between;
+  text-decoration: none;
+  padding: 0.6rem 0;
+  border-top: 1px solid #597365;
+}
+.so-sources a {
+  border-color: var(--so-line);
+}
+.so-sources {
+  margin-top: 1rem;
+}
+.so-foot {
+  border-top: 1px solid var(--so-line);
+  padding-top: 0.8rem;
+}
+.so-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: #081e18ad;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(0.5rem, env(safe-area-inset-top))
+    max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom))
+    max(0.5rem, env(safe-area-inset-left));
+}
+.so-sheet {
+  width: 100%;
+  max-width: 34rem;
+  max-height: min(100%, 94dvh);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--so-ivory);
+  border: 1px solid var(--so-line);
+  border-radius: 0.7rem;
+}
+.so-sheet-title {
+  flex-wrap: nowrap;
+}
+.so-sheet-title button {
+  flex: none;
+}
+.so-sheet h2 {
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+}
+.so-sheet > p,
+.so-sheet small {
+  display: block;
+  color: var(--so-mute);
+  font-size: 0.92rem;
+  margin: 0.75rem 0 1.2rem;
+}
+.so-sheet small {
+  font-size: 0.82rem;
+  margin-bottom: 0;
+}
+.so-sheet .so-choices {
+  margin-top: 0.65rem;
+}
+.so-zoom {
+  position: relative;
+  width: min(100%, 34dvh, 19rem);
+  min-width: min(100%, 210px);
+  margin: 0.35rem auto;
+}
+.so-zoom button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 100%;
+}
+.so-zoom button span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: 0.87rem;
+  border-radius: 100%;
+  background: #fffcf5;
+  color: var(--so-ink);
+  border: 2px solid var(--so-ink);
+  box-shadow: 0 1px 5px #3416014a;
+}
+.so-zoom button[aria-pressed="true"] span {
+  background: var(--so-ink);
+  color: white;
+  border-color: white;
+}
+.so-annotations button,
+.so-pick button {
+  width: 100%;
+  gap: 0.85rem;
+  padding: 0.8rem 0.2rem;
+  line-height: 1.38;
+  color: var(--so-ink);
+  border-block-start: 1px solid var(--so-line);
+  justify-content: flex-start;
+  text-align: left;
+}
+.so-annotations button {
+  font-weight: 400;
+  font-size: 0.93rem;
+  line-height: 1.43;
+}
+.so-annotations b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid #9cad9d;
+  border-radius: 50%;
+  font-size: 0.86rem;
+}
+.so-annotations button[aria-pressed="true"] {
+  background: var(--so-pale);
+}
+.so-annotations button[aria-pressed="true"] b {
+  color: white;
+  background: var(--so-ink);
+}
+.so-annotations strong {
+  font-weight: 700;
+  margin-right: 0.45rem;
+}
+.so-groups {
+  display: flex;
+  gap: 0.48rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.so-groups button {
+  font-size: 0.92rem;
+  padding: 0.57rem 0.8rem;
+  border: 1px solid #81948a;
+  border-radius: 2rem;
+}
+.so-groups button[aria-pressed="true"] {
+  color: white;
+  background: var(--so-ink);
+  border-color: var(--so-ink);
+}
+.so-pick button {
+  min-height: 60px;
+  justify-content: space-between;
+}
+.so-pick button[aria-current="true"] {
+  color: var(--so-rust);
+}
+.so-form {
+  display: grid;
+  gap: 1rem;
+}
+.so-form label {
+  display: grid;
+  font-size: 0.94rem;
+  font-weight: 600;
+  gap: 0.4rem;
+}
+.so-form :is(input, textarea) {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.69rem 0.7rem;
+  min-height: 48px;
+  font: 400 1rem/1.4 system-ui;
+  background: white;
+  border-radius: 0.3rem;
+  border: 1px solid #748c7f;
+}
+.so-form input[type="file"] {
+  font-size: 0.9rem;
+}
+.so-form input::file-selector-button {
+  color: var(--so-ink);
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+.so-form p {
+  font-size: 0.93rem;
+}
+.so-form [role="alert"] {
+  color: #92381c;
+}
+@media (hover: hover) {
+  :is(.so-guide, .so-sheet) :is(.so-plain, a):hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+    text-decoration-thickness: 2px;
+  }
+  :is(.so-guide, .so-sheet)
+    :is(.so-results, .so-pick, .so-answers, .so-groups)
+    button:not([aria-pressed="true"]):hover {
+    background: #e5e9d8;
+  }
+  .so-choices button:hover,
+  .so-guide summary:hover {
+    color: var(--so-rust);
+  }
+  .so-guide .so-gold:hover {
+    background: #ffe5b2;
+  }
+  :is(.so-guide, .so-sheet) .so-main:hover {
+    background: #225444;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .site-frame .so-intro h1 {
+    font-size: 3.4rem;
+  }
+  .so-response {
+    gap: 1rem;
+    padding: 1.75rem 1.5rem;
+  }
+  .so-results {
+    grid-template-columns: 1fr 1fr;
+  }
+  .so-lesson,
+  .so-local {
+    padding: 1.5rem;
+    gap: 1.4rem;
+  }
+  .so-case img {
+    aspect-ratio: 3/4;
+  }
+}
+@media (max-width: 767px) {
+  html:has(.so-guide) {
+    scroll-padding-block: 0 calc(env(safe-area-inset-bottom, 0px) + 1rem);
+  }
+  .site-frame:has(.so-guide) > :is(header, .bottom-tabs) {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+  }
+  .site-frame:has(.so-guide) #main-content {
+    padding-top: 0.15rem;
+  }
+  .so-guide,
+  .so-guide :is(section, details),
+  .so-diary {
+    scroll-margin-top: 0.75rem;
+  }
+  .so-guide .so-back {
+    gap: 0.15rem 0.5rem;
+    padding: 0;
+  }
+  .so-guide .so-back a,
+  .so-guide .so-index a {
+    gap: 0.28rem;
+    font-size: 0.81rem;
+  }
+  .so-guide .so-index {
+    padding: 0.32rem 0;
+    justify-content: space-around;
+    gap: 0 0.4rem;
+  }
+  .site-frame .so-intro h1 {
+    font-size: clamp(2rem, 11.55vw, 3.4rem);
+    line-height: 0.98;
+    margin: 1.15rem 0 0.76rem;
+  }
+  .so-intro h1 em {
+    display: block;
+  }
+  .so-intro > p {
+    font-size: 1rem;
+    line-height: 1.37;
+  }
+  .so-portraits {
+    margin: 1rem -0.6rem 0;
+  }
+  .so-portraits button {
+    padding-bottom: 0.82rem;
+    font-size: 0.96rem;
+  }
+  .so-portraits button > span:last-child {
+    gap: 0.35rem;
+    min-height: 2.1rem;
+  }
+  .so-portraits button > span:last-child::before {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+  .so-response {
+    margin: 0 -1rem;
+    border-radius: 0;
+    padding: 1.25rem 1.3rem 0.96rem;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  .so-response p {
+    font-size: 1rem;
+    margin-top: 0.53rem;
+    line-height: 1.45;
+  }
+  .so-read-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem 0.95rem;
+    flex-wrap: wrap;
+  }
+  .so-guide .so-read-actions :is(a, button) {
+    padding-inline: 0.75rem;
+    font-size: 0.94rem;
+  }
+  .so-guide .so-read-actions a {
+    padding-inline: 0;
+  }
+  .so-index a svg {
+    display: none;
+  }
+  .so-practice,
+  .so-cases,
+  .so-faq {
+    padding-block: 2rem;
+  }
+  .so-lesson-head,
+  .so-section-title {
+    margin-bottom: 1.12rem;
+    gap: 0.42rem 0.5rem;
+  }
+  .site-frame .so-guide :is(.so-lesson-head, .so-section-title) h2 {
+    font-size: clamp(1.52rem, 6.9vw, 2.25rem);
+  }
+  .so-lesson-head .so-plain {
+    padding: 0.4rem 0.57rem;
+    gap: 0.32rem;
+    font-size: 0.83rem;
+  }
+  .so-lesson,
+  .so-case,
+  .so-history li,
+  .so-local,
+  .so-faq,
+  .so-advice {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+  .so-lesson,
+  .so-local,
+  .so-guide .so-rest {
+    margin-inline: -1rem;
+    border-radius: 0;
+    padding: 1.3rem 1.12rem;
+  }
+  .site-frame .so-lesson h3 {
+    font-size: 1.92rem;
+    margin: 0.49rem 0 0.72rem;
+  }
+  .so-guide .so-lesson .so-choices {
+    max-width: none;
+  }
+  .so-steps li {
+    gap: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.44;
+  }
+  .so-steps li + li {
+    margin-top: 0.7rem;
+    padding-top: 0.7rem;
+  }
+  .so-steps li::before {
+    font-size: 1.28rem;
+  }
+  .so-results {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+  .so-guide .so-results button {
+    font-size: 0.92rem;
+    padding: 0.57rem 0.61rem;
+    gap: 0.45rem;
+  }
+  .so-record {
+    padding-top: 1.4rem;
+  }
+  .so-advice {
+    padding: 0.65rem 0 0;
+  }
+  .so-answer-actions {
+    align-items: flex-start;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.25rem 0.8rem;
+  }
+  .so-guide .so-plain {
+    font-size: 0.88rem;
+  }
+  .so-filters label {
+    flex: 1 1 11rem;
+  }
+  .so-history .so-buttons button:last-child {
+    margin-left: 0;
+  }
+  .so-cycle {
+    gap: 0.4rem;
+    font-size: 0.85rem;
+  }
+  .so-case img {
+    aspect-ratio: 1.4;
+  }
+  .so-faq summary {
+    font-size: 1rem;
+  }
+  .so-sheet {
+    max-height: min(100%, 96dvh);
+  }
+  .so-sheet-title {
+    gap: 0.25rem;
+  }
+  .so-zoom {
+    width: min(100%, 32dvh, 17rem);
+  }
+  .so-annotations button {
+    padding: 0.55rem 0.15rem;
+    font-size: 0.9rem;
+    gap: 0.65rem;
+  }
+  .so-choices:not(.so-portraits) button {
+    font-size: 0.87rem;
+  }
+}
+@media (max-width: 365px) {
+  .so-guide .so-back a,
+  .so-guide .so-index a {
+    font-size: 0.79rem;
+  }
+  .so-guide .so-read-actions :is(a, button) {
+    font-size: 0.865rem;
+  }
+  .so-response {
+    padding-inline: 1rem;
+  }
+  .so-read-actions {
+    column-gap: 0.6rem;
+  }
+  .so-guide .so-results button {
+    font-size: 0.895rem;
+    padding: 0.62rem 0.4rem;
+  }
+  .so-results button span {
+    width: 1rem;
+    height: 1rem;
+  }
+  .so-cycle {
+    gap: 0.28rem;
+  }
+  .so-lesson-head button svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.so-guide, .so-dim) * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .so-choices button[aria-checked="true"],
+  .so-guide [aria-pressed="true"],
+  .so-sheet [aria-pressed="true"] {
+    outline: 2px solid Highlight;
   }
 }
 
-.socialization-intro {
-  display: grid;
-  align-items: center;
-  gap: clamp(1.25rem, 3vw, 3rem);
-  max-width: 62rem;
-  margin-inline: auto;
-  padding: clamp(1rem, 3vw, 2.5rem);
-  background: #f3f0e7;
-  color: #233f35;
-}
-.site-frame .socialization-intro h1 {
-  margin: 0.6em 0;
-  font: 400 clamp(2rem, 4vw, 3.5rem)/1.08 Georgia, serif;
-  letter-spacing: -0.035em;
-}
-.socialization-intro h2 { font-size: 1.25rem; }
-.socialization-intro p { margin-top: .5rem; line-height: 1.6; }
-.socialization-intro img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.socialization-intro figcaption { margin-top: .5rem; font-size: .9rem; }
-@media (min-width: 768px) {
-  .socialization-intro { grid-template-columns: 1fr 1fr; }
-  .socialization-photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.so-advice b,
+.so-next strong {
+  display: block;
+  color: var(--so-rust);
+  font-size: 0.94rem;
 }

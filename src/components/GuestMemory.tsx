@@ -3,10 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { BookOpen, Plus } from "lucide-react";
 import { formatDay } from "@/features/annual-book/model";
-import { encodeBookImage } from "@/features/annual-book/imageEncoding";
+import { withMemory } from "@/features/annual-book/withMemory";
+import { readPhoto } from "@/features/annual-book/readPhoto";
 import {
   isPersonalMemory,
-  SCRAPBOOK_TOPICS,
   newScrapbookDraft,
   newScrapbookPage,
   type ScrapbookPage,
@@ -16,57 +16,18 @@ import {
   ScrapbookConflict,
   writeScrapbook,
 } from "@/features/annual-book/scrapbookStorage";
-import {
-  PUPPY_IMAGE_ACCEPT,
-  validatePuppyImage,
-} from "@/services/puppyBookStorage";
+import { PUPPY_IMAGE_ACCEPT } from "@/services/puppyBookStorage";
 import { localDay } from "@/utils/localDay";
 
 const bookUrl = "/puppy-book-landing#kokeile-kantta";
-
-async function readPhoto(file: File) {
-  const invalid = validatePuppyImage(file);
-  if (invalid) throw new Error(invalid);
-  const url = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode().catch(() => {
-      throw new Error("Kuvaa ei voitu avata. Valitse toinen kuva.");
-    });
-    return encodeBookImage(image);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 async function appendMemory(page: ScrapbookPage) {
   for (let attempt = 0; ; attempt++) {
     const saved = await readScrapbook();
     const draft = saved?.draft ?? newScrapbookDraft();
-    const first = draft.pages[0];
-    const empty =
-      draft.pages.length === 1 &&
-      first.topic === "moment" &&
-      first.title === SCRAPBOOK_TOPICS.moment.title &&
-      first.layout === "polaroid" &&
-      first.sticker === "none" &&
-      !first.image &&
-      !first.caption &&
-      !first.quote &&
-      !first.date &&
-      !first.imageDescription;
-    if (!empty && draft.pages.length >= 24) {
-      throw new Error(
-        "Kirjan kaikki 24 sivua ovat käytössä. Avaa kirja ja vapauta sivu uudelle muistolle.",
-      );
-    }
-    const pages = empty ? [page] : [...draft.pages, page];
+    const next = withMemory(draft,page);
     try {
-      await writeScrapbook(
-        { ...draft, selectedPageId: page.id, pages },
-        saved?.revision ?? 0,
-      );
+      await writeScrapbook(next, saved?.revision ?? 0);
       return;
     } catch (error) {
       if (!(error instanceof ScrapbookConflict) || attempt >= 1) throw error;
