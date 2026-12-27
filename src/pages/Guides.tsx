@@ -1,4 +1,5 @@
 import { PhotoCredit } from "@/components/PhotoCredit";
+import { TrailMapLink } from "@/components/TrailMapLink";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import outdoorPhoto from "@/assets/editorial-snow.webp";
@@ -103,10 +104,13 @@ export default function Guides() {
         </figure>
         <div>
           <h2 id="outdoor-guide">Retki koiran kanssa</h2>
-          <p>Suunnittele reitti, pakkaa tarpeellinen ja etsi lähin koirametsä.</p>
-          <Link to="/guides/retki" className="site-link" aria-label="Avaa opas: Retki koiran kanssa">
-            Avaa retkiopas <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          <p>Lähde Ludon ja Frodon matkaan. Valitse tarinakartalta etappi tai lue koko retkiopas.</p>
+          <div className="outing-links">
+            <Link to="/guides/retki" className="site-link" aria-label="Avaa opas: Retki koiran kanssa">
+              Avaa retkiopas <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <TrailMapLink />
+          </div>
         </div>
       </section>
       {guideGroups.map(({ title, guides }, index) => (

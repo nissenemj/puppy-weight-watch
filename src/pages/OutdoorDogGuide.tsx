@@ -10,11 +10,13 @@ import {
   Compass,
   Map,
   Moon,
+  PawPrint,
   Trees,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Dialog,
   DialogContent,
@@ -56,6 +58,8 @@ type RetkiScene = {
   id: SceneId;
   number: string;
   label: string;
+  shortName: string;
+  daylight: string;
   title: string;
   accent: string;
   icon: LucideIcon;
@@ -123,56 +127,56 @@ function PackingList() {
   );
 }
 
-const shortNames = ["Lähtö", "Reppu", "Polku", "Paluu"];
-
-function RetkiStage({ scene, id, onSelect, controls, moving = false }: {
+function RetkiStage({ scene, id, onSelect, controls, moving = false, compact = false }: {
   scene: RetkiScene;
   id?: string;
+  compact?: boolean;
   onSelect?: (event: MouseEvent<HTMLAnchorElement>, id: SceneId) => void;
   controls?: ReactNode;
   moving?: boolean;
 }) {
   const StageIcon = scene.icon;
   const activeIndex = retkiScenes.indexOf(scene);
+  const trail = compact ? panoramaTrail : mapTrail;
 
   return (
-    <aside id={id} className="retki-stage" aria-label="Retken eteneminen" data-moving={moving}>
+    <aside id={id} className="retki-stage" aria-label="Retken eteneminen"
+      data-moving={moving} data-scene={scene.id}>
       {controls}
       <div className="retki-stage-field">
-        <div className="retki-stage-window">
-          <div className="retki-stage-art">
+        <div className="retki-stage-art" aria-hidden="true">
+          <div className="retki-terrain">
             <img src={retkiLandscape} alt="" width={768} height={960} loading="lazy" decoding="async" />
-            <svg className="retki-map-trail" viewBox="0 0 100 100" preserveAspectRatio="none"
-              aria-hidden="true" focusable="false">
-              <path className="retki-map-trail-shadow" d={mapTrail.join(" ")} />
-              <path className="retki-map-trail-guide" d={mapTrail.join(" ")} />
-              {mapTrail.map((segment, index) => (
-                <path key={segment} className="retki-map-trail-travelled" d={segment}
-                  pathLength="1" strokeOpacity={index < activeIndex ? 1 : 0} />
-              ))}
-            </svg>
-            {moving && (
-              <>
-                {retkiScenes.map((step, index) => (
-                  <span key={step.id} className="retki-waypoint" aria-hidden="true"
-                    style={{ left: `${step.mapPoint[0]}%`, top: `${step.mapPoint[1]}%` }}>
-                    {index + 1}
-                  </span>
-                ))}
-                <span className="retki-map-light" aria-hidden="true" />
-              </>
-            )}
+            <span className="retki-dusk" />
           </div>
+          <div className="retki-sunbeams" />
+          <div className="retki-fireflies" />
+          <svg className="retki-compass" viewBox="0 0 64 64" fill="none" focusable="false">
+            <circle cx="32" cy="32" r="22" stroke="currentColor" strokeDasharray="1 3.32" strokeWidth="3" />
+            <circle cx="32" cy="32" r="19" stroke="currentColor" strokeWidth=".8" />
+            <path d="M32 1 36 28 59 32 36 36 32 63 28 36 5 32 28 28Z" stroke="currentColor" />
+            <path d="M32 1V32L28 28ZM59 32H32L36 28ZM32 63V32L36 36ZM5 32H32L28 36Z" fill="currentColor" />
+          </svg>
+          <svg className="retki-map-trail" viewBox={compact ? "0 0 400 100" : "0 0 100 100"}
+            preserveAspectRatio="none" focusable="false">
+            <path className="retki-map-trail-shadow" d={trail.join(" ")} />
+            <path className="retki-map-trail-guide" d={trail.join(" ")} />
+            {trail.map((segment, index) => (
+              <path key={segment} className="retki-map-trail-travelled" d={segment}
+                pathLength="1" strokeOpacity={index < activeIndex ? 1 : 0} />
+            ))}
+          </svg>
+          {moving && <span className="retki-map-light"><PawPrint size={15} fill="currentColor" /></span>}
         </div>
         <ol className="retki-map-stops" role="list" aria-label="Retken vaiheet">
-          {retkiScenes.map((step, index) => (
-            <li key={step.id} style={{ left: `${step.mapPoint[0]}%`, top: `${step.mapPoint[1]}%` }}>
+          {retkiScenes.map(step => (
+            <li key={step.id} data-stop={step.id} style={{ left: `${step.mapPoint[0]}%`, top: `${step.mapPoint[1]}%` }}>
               <a href={`#retki-${step.id}`}
                 onClick={onSelect && ((event) => onSelect(event, step.id))}
                 aria-label={`${step.number}: ${step.label}`}
                 aria-current={step.id === scene.id ? "step" : undefined} title={step.label}>
-                <span aria-hidden="true">{step.number}</span>
-                <b aria-hidden="true">{shortNames[index]}</b>
+                <span aria-hidden="true" />
+                <b aria-hidden="true">{step.number} {step.shortName}</b>
               </a>
             </li>
           ))}
@@ -183,8 +187,8 @@ function RetkiStage({ scene, id, onSelect, controls, moving = false }: {
           <StageIcon size={22} strokeWidth={1.5} aria-hidden="true" />
         </div>
         <div>
-          <p>{scene.label}</p>
-          <strong>{scene.title}</strong>
+          <p>Etappi {scene.number} / {String(retkiScenes.length).padStart(2, "0")} · {scene.daylight}</p>
+          <strong>{scene.label}</strong>
         </div>
       </div>
     </aside>
@@ -196,6 +200,8 @@ const retkiScenes: RetkiScene[] = [
     id: "alku",
     number: "01",
     label: "Ennen kuin lähdetään",
+    shortName: "Lähtö",
+    daylight: "Aamu",
     title: "Lähdetään pienelle retkelle.",
     accent: "#d8b35d",
     icon: Compass,
@@ -205,6 +211,8 @@ const retkiScenes: RetkiScene[] = [
     id: "reppu",
     number: "02",
     label: "Reppu mukaan",
+    shortName: "Reppu",
+    daylight: "Aamupäivä",
     title: "Vielä vesikuppi.",
     accent: "#75986d",
     icon: Backpack,
@@ -214,6 +222,8 @@ const retkiScenes: RetkiScene[] = [
     id: "polku",
     number: "03",
     label: "Polulla",
+    shortName: "Polku",
+    daylight: "Iltapäivä",
     title: "Kuono määrää tahdin.",
     accent: "#6f9aaa",
     icon: Trees,
@@ -223,6 +233,8 @@ const retkiScenes: RetkiScene[] = [
     id: "paluu",
     number: "04",
     label: "Takaisin kotiin",
+    shortName: "Paluu",
+    daylight: "Iltahämärä",
     title: "Mikä jäi mieleen?",
     accent: "#b77b5b",
     icon: Moon,
@@ -233,12 +245,20 @@ const retkiScenes: RetkiScene[] = [
 const mapTrail = [
   "M 21 79 C 27 84 35 82 44 74 C 50 68 57 69 62 61",
   "M 62 61 C 67 51 50 53 39 49 C 31 46 27 43 32 39",
-  "M 32 39 C 39 34 47 44 57 34 C 64 27 65 23 76 20",
+  "M 32 39 C 39 34 47 44 55 31 C 61 22 63 20 76 20",
+];
+
+// On phones each landmark sits in the middle of its own touch target.
+const panoramaTrail = [
+  "M50 50 C88 86 108 14 150 50",
+  "M150 50 C180 82 224 85 250 50",
+  "M250 50 C288 4 308 82 350 50",
 ];
 
 export default function OutdoorDogGuide() {
   const { hash } = useLocation();
   const navigate = useNavigate();
+  const compact = useIsMobile();
   const startsAtPack = hash === "#retki-reppu" || hash === "#lahiretki";
   const [moving, setMoving] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
@@ -266,24 +286,31 @@ export default function OutdoorDogGuide() {
     }));
     const stage = document.getElementById("retkikartta");
     const trail = Array.from(stage?.querySelectorAll<SVGPathElement>(".retki-map-trail-travelled") ?? []);
+    const viewBox = trail[0]?.ownerSVGElement?.viewBox.baseVal;
     const lengths = moving ? trail.map(path => path.getTotalLength()) : [];
     let frame: number | undefined;
     function updateScene() {
       frame = undefined;
-      const readingPosition = Math.max(window.innerHeight * 0.45,
-        window.innerWidth < 768 && stage ? stage.offsetHeight + 84 : 120);
+      // Allow for the sticky header, safe area and browser scrolling a focused control into view.
+      const readingPosition = Math.max(window.innerHeight * 0.45, compact && stage
+        ? Math.min(stage.getBoundingClientRect().bottom + 56, window.innerHeight - 80)
+        : 120);
       const tops = sections.map(section => section.element?.getBoundingClientRect().top ?? Infinity);
       const index = tops.reduce((current, top, i) => top <= readingPosition ? i : current, 0);
       setActiveScene(sections[index].id);
-      if (!stage || !moving || !trail.length) return;
+      if (!stage || !moving || !viewBox) return;
 
       // Follow each curve between the two corresponding headings, even for long sections.
       const segment = Math.min(index, trail.length - 1);
       const distance = Math.max(1, tops[segment + 1] - tops[segment]);
       const progress = Math.max(0, Math.min(1, (readingPosition - tops[segment]) / distance));
+      // One reversible scroll timeline for the terrain, light, paw and drawn line.
+      const journey = (segment + progress) / trail.length;
+      stage.style.setProperty("--journey", String(journey));
+      stage.style.setProperty("--dusk", String(Math.max(0, (journey - 0.6) / 0.4)));
       const point = trail[segment].getPointAtLength(progress * lengths[segment]);
-      stage.style.setProperty("--trail-x", `${point.x}%`);
-      stage.style.setProperty("--trail-y", `${point.y}%`);
+      stage.style.setProperty("--trail-x", `${100 * point.x / viewBox.width}%`);
+      stage.style.setProperty("--trail-y", `${100 * point.y / viewBox.height}%`);
       trail.forEach((path, i) => {
         path.style.setProperty("--remaining", String(i < segment ? 0 : i > segment ? 1 : 1 - progress));
       });
@@ -303,7 +330,7 @@ export default function OutdoorDogGuide() {
       window.removeEventListener("resize", scheduleUpdate);
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [moving]);
+  }, [moving, compact]);
 
   function selectStop(event: MouseEvent<HTMLAnchorElement>, id: SceneId) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -371,7 +398,7 @@ export default function OutdoorDogGuide() {
       </header>
 
       <div className="retki-story-layout">
-        <RetkiStage scene={active} id="retkikartta" moving={moving} controls={
+        <RetkiStage scene={active} id="retkikartta" moving={moving} compact={compact} controls={
           <div className="retki-stage-topline">
             <span>Tarinakartta</span>
             <Dialog open={mapOpen} onOpenChange={(open) => {
@@ -385,12 +412,12 @@ export default function OutdoorDogGuide() {
                 </Button>
               </DialogTrigger>
               <DialogContent
-                className="w-[calc(100%-1rem)] max-w-[26rem] rounded-xl p-4"
+                className="retki-map-dialog w-[calc(100%-1rem)] max-w-[26rem] rounded-xl p-4"
                 onCloseAutoFocus={focusSelectedStop}
               >
                 <DialogHeader className="pr-10 text-left">
                   <DialogTitle>Retken etapit</DialogTitle>
-                  <DialogDescription>Valitse vaihe, johon haluat siirtyä retkioppaassa.</DialogDescription>
+                  <DialogDescription>Valitse kartalta, mihin kohtaan tarinaa siirryt.</DialogDescription>
                 </DialogHeader>
                 <RetkiStage scene={active} onSelect={selectStop} />
               </DialogContent>

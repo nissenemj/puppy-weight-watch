@@ -108,34 +108,34 @@
 }
 
 .retki-stage {
-  position: sticky;
-  top: 5.5rem;
-  scroll-margin-top: 5.5rem;
+  --journey: 0;
+  --dusk: 0;
+  --retki-gold: #ffda84;
   min-width: 0;
-  padding: 0.875rem;
-  border: 1px solid #355347;
-  border-radius: 1rem;
-  background: #142b24;
-  color: #fff4de;
-  box-shadow: 0 18px 38px rgb(19 42 34 / 21%);
+  border: 1px solid #375446;
+  border-radius: 1.15rem;
+  padding: .8rem;
+  color: #fff5e0;
+  background: linear-gradient(150deg, #213f34, #102720 80%);
+  box-shadow: 0 16px 38px #142c2329;
 }
-
+#retkikartta { position: sticky; top: 5.5rem; scroll-margin-top: .5rem; }
 .retki-stage-topline {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: .25rem;
-  padding-bottom: .35rem;
+  padding-bottom: .45rem;
   font-size: .8rem;
 }
-.retki-stage-topline > span { font: 400 1.15rem Georgia, serif; }
+.retki-stage-topline > span { font: 400 1.1rem Georgia, serif; }
 @media (min-width: 768px) and (max-width: 1279px) { .retki-stage-topline > span { display: none; } }
 .retki-stage-topline :is(button, a) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .2rem;
+  gap: .25rem;
   min-height: 44px;
   padding: .2rem .35rem;
   border-radius: 2rem;
@@ -143,143 +143,174 @@
   font: inherit;
 }
 .retki-stage-topline .retki-mobile-map { display: none; }
-.retki-stage-topline .retki-motion { padding-inline: .6rem; border: 1px solid #87958a; }
-.retki-stage-topline :is(button, a):hover { background: #31503f; }
+.retki-stage-topline .retki-motion { padding-inline: .62rem; border: 1px solid #94ac9c; }
+.retki-stage-topline :is(button, a):hover { background: #355a47; }
 .retki-stage-topline a { color: #ffe3a3; }
 .retki-stage-field { position: relative; }
-.retki-stage-window { overflow: hidden; border-radius: .6rem; }
-.retki-map-stops b { display: none; }
 .retki-stage-art {
   position: relative;
   isolation: isolate;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 0.7rem;
+  border-radius: .75rem;
   background: #344936;
+  pointer-events: none;
 }
-
-.retki-stage-art > img,
-.retki-map-trail {
+.retki-stage-art::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+  box-shadow: inset 0 0 30px #0f201c88, inset 0 0 0 1px #fff3d545;
+}
+.retki-terrain, .retki-terrain img, .retki-dusk, .retki-sunbeams, .retki-fireflies, .retki-map-trail {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-
-.retki-stage-art > img { object-fit: cover; }
-.retki-stage-art::after {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  box-shadow: inset 0 0 25px rgb(12 24 20 / 48%);
-  content: "";
-  pointer-events: none;
+.retki-terrain img { object-fit: cover; }
+.retki-sunbeams {
+  background:
+    radial-gradient(ellipse at 63% 0, #ffdb8a9e, transparent 56%),
+    linear-gradient(122deg, transparent 28%, #ffe1a433 32%, transparent 36% 41%, #ffde9e30 42%, transparent 51%);
+  transform: translateX(calc(29% - var(--journey) * 55%));
+  opacity: calc(.85 - var(--dusk));
 }
-
-.retki-waypoint { display: none; }
+.retki-dusk {
+  background:
+    radial-gradient(circle at 88% 17%, #ffd576 0%, #ffa83966 2%, transparent 10%),
+    linear-gradient(165deg, #153061ba, #17274688 52%, #0c1932bf);
+  opacity: var(--dusk);
+}
+.retki-fireflies {
+  opacity: var(--dusk);
+  background:
+    radial-gradient(circle at 7% 67%, #fff8ac 1px, #ffb93d5c 2px, transparent 7px),
+    radial-gradient(circle at 57% 29%, #fff9ab 1px, #ffcc5359 2px, transparent 7px),
+    radial-gradient(circle at 38% 89%, #fff7c0 1px, #ffcd5354 2px, transparent 5px),
+    radial-gradient(circle at 83% 75%, #fffbdb 1px, #ffc63c6b 2px, transparent 9px),
+    radial-gradient(circle at 76% 79%, #fff8ad 1px, transparent 4px),
+    radial-gradient(circle at 16% 26%, #fff8ad 1px, transparent 5px);
+  transform: translateY(calc(10% - var(--dusk) * 10%));
+}
+.retki-compass {
+  position: absolute;
+  top: 4%;
+  left: 5%;
+  width: 16%;
+  height: auto;
+  color: #fff0cb;
+  filter: drop-shadow(0 1px 3px #142a24);
+}
 .retki-map-light {
   position: absolute;
   left: var(--trail-x, 21%);
   top: var(--trail-y, 79%);
-  z-index: 4;
-  width: 1.1rem;
-  height: 1.1rem;
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
   border-radius: 50%;
-  border: 2px solid #183126;
-  transform: translate(-50%, -50%);
-  background: #ffda84;
-  box-shadow: 0 0 0 3px #fff3d9, 0 0 20px 6px #ffcf74;
-  pointer-events: none;
+  border: 1px solid #fff4d8;
+  transform: translate(-50%, -50%) rotate(18deg);
+  color: #263c30;
+  background: var(--retki-gold);
+  box-shadow: 0 0 0 2px #122d24, 0 0 17px 5px #ffd373;
 }
 .retki-stage[data-moving=true] .retki-map-trail-travelled {
   stroke-dasharray: 1;
   stroke-dashoffset: var(--remaining, 1);
   stroke-opacity: 1;
 }
-.retki-map-trail { z-index: 3; pointer-events: none; }
 .retki-map-trail path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* The drawn stroke and its normalized dash length must scale together. */
 .retki-map-trail :is(.retki-map-trail-shadow, .retki-map-trail-guide) {
   vector-effect: non-scaling-stroke;
 }
-.retki-map-trail-shadow { stroke: rgb(12 29 23 / 78%); stroke-width: 6; }
-.retki-map-trail-guide { stroke: #fff0ce; stroke-width: 2.5; stroke-dasharray: 2.5 5; }
-.retki-map-trail-travelled {
-  stroke: #ffda84;
-  stroke-width: 0.9;
-  filter: drop-shadow(0 0 3px #edac51);
-}
-
+.retki-map-trail-shadow { stroke: #081e19ad; stroke-width: 7; }
+.retki-map-trail-guide { stroke: #fff3d9; stroke-width: 2.5; stroke-dasharray: 2 6; }
+.retki-map-trail-travelled { stroke: var(--retki-gold); stroke-width: 1; }
 .retki-map-stops {
   position: absolute;
-  z-index: 5;
   inset: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-  pointer-events: none;
 }
 .retki-map-stops li { position: absolute; transform: translate(-50%, -50%); }
 .retki-map-stops a {
   display: grid;
-  width: 44px;
-  height: 44px;
   place-items: center;
+  position: relative;
   border-radius: 50%;
-  color: #183126;
-  font-size: 0.8rem;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
   text-decoration: none;
-  pointer-events: auto;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
 }
 .retki-map-stops a > span {
-  display: grid;
-  width: 35px;
-  height: 35px;
-  place-items: center;
-  border: 2px solid #233c31;
+  width: clamp(44px, 4vw, 56px);
+  aspect-ratio: 1;
+  border: 2px solid #203e30;
   border-radius: 50%;
-  background: #fff3d9;
-  box-shadow: 0 2px 6px #142a24;
-  transition: transform 250ms ease, background-color 250ms ease, box-shadow 250ms ease;
+  background: #fff5dd var(--landmark) center / 72% 72% no-repeat;
+  box-shadow: 0 0 0 1px #fff3d9bb, 0 4px 10px #0e201c88;
 }
-.retki-map-stops a:is(:hover, [aria-current="step"]) > span {
-  transform: scale(1.17);
-  background: #ffd280;
+.retki-map-stops [data-stop=alku] { --landmark: url('../assets/retki/sign.svg'); }
+.retki-map-stops [data-stop=reppu] { --landmark: url('../assets/retki/pack.svg'); }
+.retki-map-stops [data-stop=polku] { --landmark: url('../assets/retki/pines.svg'); }
+.retki-map-stops [data-stop=paluu] { --landmark: url('../assets/retki/lantern.svg'); }
+.retki-map-stops b {
+  position: absolute;
+  top: calc(100% + .26rem);
+  border-radius: 1rem;
+  padding: .18rem .54rem;
+  white-space: nowrap;
+  line-height: 1.35;
+  color: #fff5df;
+  background: #112a23f5;
 }
-.retki-map-stops [aria-current="step"] > span {
-  box-shadow: 0 0 0 3px #ffe8ac, 0 0 18px 4px #e49f58;
+.retki-map-stops a[aria-current=step] > span {
+  background-color: var(--retki-gold);
+  box-shadow: 0 0 0 3px #ffecb6, 0 0 19px 6px #f4ae47c9;
 }
-.site-frame .retki-map-stops a:focus-visible {
-  outline-color: #fff3d9 !important;
+.retki-map-stops a[aria-current=step] b { background: var(--retki-gold); color: #172f25; }
+.retki-map-stops [data-stop=polku] b { top: auto; bottom: calc(100% + .26rem); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .retki-stage[data-moving=true] .retki-map-stops a > span { transition: transform 180ms ease-out; }
+  .retki-stage[data-moving=true] .retki-map-stops a:hover > span { transform: translateY(-3px) rotate(-5deg); }
+}
+.retki-stage :is(button,a):focus-visible {
+  outline: 3px solid #fff !important;
   outline-offset: 3px !important;
 }
-
 .retki-stage-caption {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  min-height: 5.25rem;
-  padding: 0.85rem 0.15rem 0.3rem;
+  gap: .75rem;
+  padding: .9rem .15rem .25rem;
 }
-
 .retki-stage-icon {
   display: grid;
-  flex: 0 0 auto;
-  width: 2.65rem;
+  flex: 0 0 2.65rem;
   height: 2.65rem;
   place-items: center;
   border-radius: 50%;
   color: #f8d498;
   background: #2e473b;
 }
+.retki-stage-caption p { margin: 0 0 .2rem; color: #edcc91; font-size: .82rem; }
+.retki-stage-caption strong { display: block; color: #fff4de; font: 400 1.2rem/1.18 Georgia, serif; }
+.retki-map-dialog { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.retki-map-dialog .retki-stage-field { max-width: 43svh; margin-inline: auto; }
 
-.retki-stage-caption p { margin: 0 0 0.2rem; color: #e7cca0; font-size: 0.875rem; }
-.retki-stage-caption strong { display: block; color: #fff4de; font: 400 1.18rem/1.2 Georgia, serif; }
+/* Still mode keeps every stop in reach and advances only on a chapter change. */
+.retki-stage[data-moving=false] .retki-stage-art { --journey: .42; --dusk: 0; }
+.retki-stage[data-moving=false][data-scene=paluu] .retki-stage-art { --dusk: 1; }
 
 .retki-story { min-width: 0; }
 .retki-gear { margin-top: 1.6rem; }
@@ -424,7 +455,9 @@
 }
 
 @media (max-width: 767px) {
-  .retki-page { --map-height: clamp(5rem, 16svh, 10rem); }
+  /* Match the fixed header so focusing a sticky control cannot scroll the story backwards. */
+  html:has(.retki-page) { scroll-padding-top: calc(4rem + env(safe-area-inset-top)); }
+  .retki-page { --map-height: clamp(4.5rem, 12svh, 7.5rem); }
   .retki-back-row { gap: .15rem; padding: 0 0 .25rem; }
   .retki-back-row .site-link { font-size: .8rem; gap: .25rem; }
   .retki-hero { gap: 1.1rem; padding: .8rem 0 1.5rem; }
@@ -450,77 +483,56 @@
     border-radius: .6rem;
     box-shadow: 0 8px 18px rgb(19 42 34 / 14%);
   }
-  .retki-stage-topline > span { display: none; }
+  .retki-stage-topline > span, #retkikartta :is(.retki-stage-caption, .retki-compass) { display: none; }
   .retki-stage-topline .retki-mobile-map { display: inline-flex; background: transparent; }
-  .retki-stage-topline { font-size: .78rem; padding-bottom: .25rem; }
-  #retkikartta .retki-stage-window { height: var(--map-height); }
-  #retkikartta .retki-stage-art {
-    transform: translateY(clamp(calc(var(--map-height) - 100%), calc(var(--map-height) / 2 - var(--trail-y, 79%)), 0px));
-  }
-  #retkikartta[data-moving=false] .retki-stage-window { height: 0; }
-  #retkikartta .retki-stage-caption { display: none; }
-  .retki-waypoint {
-    position: absolute;
-    z-index: 4;
-    display: grid;
-    place-items: center;
-    width: 1.45rem;
-    height: 1.45rem;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background: #19382d;
-    border: 1px solid #fff4de;
-    font: 600 .7rem system-ui, sans-serif;
-    pointer-events: none;
-  }
-  #retkikartta .retki-map-light {
-    width: .9rem;
-    height: .9rem;
-    box-shadow: 0 0 0 2px #fff3d9, 0 0 15px 4px #ffcf74;
-    z-index: 3;
+  .retki-stage-topline { font-size: .79rem; padding-bottom: .15rem; }
+  #retkikartta .retki-stage-art { height: var(--map-height); aspect-ratio: auto; }
+  #retkikartta .retki-map-trail-travelled { stroke-width: 3.6; }
+  #retkikartta .retki-terrain {
+    height: auto;
+    bottom: auto;
+    aspect-ratio: 4 / 5;
+    transform: translateY(calc((var(--map-height) - 100%) * (.9 - .85 * var(--journey))));
   }
   #retkikartta .retki-map-stops {
-    display: grid; position: relative; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: relative;
+    margin-top: calc(-1 * var(--map-height));
   }
   #retkikartta .retki-map-stops li { position: static; transform: none; }
   #retkikartta .retki-map-stops a {
-    display: flex; width: auto; gap: .3rem; margin-top: .35rem; min-height: 44px;
-    color: #fff4de; border-radius: 0; border-top: 2px solid #718479; font-size: .77rem;
+    grid-template-rows: var(--map-height) auto;
+    border-radius: .4rem;
   }
-  #retkikartta .retki-map-stops a[aria-current=step] { border-color: currentColor; color: #ffda84; }
-  #retkikartta .retki-map-stops b { display: inline; }
-  #retkikartta .retki-map-stops span {
-    display: inline; background: transparent; border: 0; width: auto; height: auto; transform: none; box-shadow: none;
+  #retkikartta .retki-map-stops b {
+    position: static;
+    background: transparent;
+    color: #f7f3df;
+    font-size: clamp(.72rem, 3.2vw, .87rem);
+    padding: .5rem 0 .6rem;
   }
-  .retki-stage:not(#retkikartta) { position: relative; top: auto; }
-  .retki-stage:not(#retkikartta) .retki-stage-field { max-width: 43svh; margin-inline: auto; }
+  #retkikartta .retki-map-stops a[aria-current=step] b { color: var(--retki-gold); }
   .retki-scene { display: block; min-height: 0; padding-bottom: 2.2rem; }
   .retki-scene-marker { display: none; }
   .retki-scene, .retki-map-card, .retki-car-story, .retki-story :is(a, button, input) {
-    scroll-margin-top: calc(5.3rem + var(--map-height));
+    scroll-margin-top: calc(6.5rem + var(--map-height));
   }
-  .retki-story-layout:has(#retkikartta[data-moving=false]) { --map-height: 0px; }
   .retki-map-card { grid-template-columns: 1fr; }
   .retki-map-card-icon { width: 2.5rem; height: 2.5rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .retki-map-stops a > span { transition: none; }
-  .retki-hero-photo { animation: none; }
 }
 
 @media (max-width: 360px) {
   .retki-stage-topline { font-size: .73rem; gap: .1rem; }
   .retki-stage-topline :is(button, a) { padding-inline: .2rem; }
   .retki-anchor-nav a { font-size: .78rem; }
-  #retkikartta .retki-map-stops span { display: none; }
 }
 @media (max-width: 767px) and (max-height: 560px) {
-  .retki-page { --map-height: 0px; }
-  #retkikartta .retki-motion { display: none; }
+  #retkikartta { position: relative; top: 0; }
+  .retki-page :is(.retki-scene, .retki-map-card, .retki-car-story, .retki-story a, .retki-story button, .retki-story input) { scroll-margin-top: .75rem; }
 }
 @media (min-width: 768px) {
-  #retkikartta .retki-stage-field { width: min(100%, max(12rem, calc((100svh - 20rem) * .8))); margin: auto; }
+  #retkikartta .retki-stage-field { width: min(100%, max(12rem, calc((100svh - 17rem) * .8))); margin: auto; }
 }
 @media (min-width: 768px) and (max-height: 570px) {
   #retkikartta { position: relative; top: 0; }

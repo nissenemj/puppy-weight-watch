@@ -1,0 +1,20 @@
+<svg width="146" height="294" viewBox="0 0 146 294" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Kitbitz · Directional Signpost (CC0-1.0), simplified for the trail map.
+https://assets.kitbitz.art/kits/medieval-kit/Sign-Wood-H-M-Brown700.svg -->
+<circle cx="71" cy="276" r="18" fill="black" fill-opacity="0.2"/>
+<path d="M55 20C55 18.3 56.3 17 58 17H84C85.6 17 87 18.3 87 20V276C87 284.8 79.8 292 71 292C62.1 292 55 284.8 55 276V20Z" fill="#9A7858"/>
+<rect x="55" width="32" height="32" rx="16" fill="#C8A078"/>
+<path opacity="0.2" d="M80 134.5C80 138.1 79.3 142 77.8 142C76.3 142 76 139.0 76 135.5C76 131.9 76.3 129 77.8 129C79.3 129 80 130.9 80 134.5Z" fill="white"/>
+<path opacity="0.2" d="M67 151.5C67 155.1 66.1 159 64.2 159C62.3 159 62 156.0 62 152.5C62 148.9 62.3 146 64.2 146C66.1 146 67 147.9 67 151.5Z" fill="#1C1917"/>
+<path opacity="0.2" d="M74 193.4C74 195.6 73.1 198 71.2 198C69.3 198 69 196.2 69 194C69 191.7 69.3 190 71.2 190C73.1 190 74 191.2 74 193.4Z" fill="#1C1917"/>
+<path opacity="0.2" d="M67 113.4C67 115.6 66.1 118 64.2 118C62.3 118 62 116.2 62 114C62 111.7 62.3 110 64.2 110C66.1 110 67 111.2 67 113.4Z" fill="white"/>
+<path d="M55 44C65.0 49.0 76.9 49.0 87 44V136C87 143.1 81.1 149 74 149H68C60.8 149 55 143.1 55 136V44Z" fill="black" fill-opacity="0.1"/>
+<path d="M55 47C65.0 52.0 76.9 52.0 87 47V142C87 149.1 81.1 155 74 155H68C60.8 155 55 149.1 55 142V47Z" fill="black" fill-opacity="0.1"/>
+<rect x="144" y="122" width="143" height="16" rx="4" transform="rotate(-180 144 122)" fill="#C8A078"/>
+<path d="M140 114C142.2 114 144 115.7 144 118L144 142C144 144.2 142.2 146 140 146L5.0 146C2.7 146 1.0 144.2 1.0 142L1.0 118C1.0 115.7 2.7 114 5.0 114L140 114Z" fill="#9A7858"/>
+<rect x="143" y="89" width="143" height="16" rx="4" transform="rotate(-180 143 89)" fill="#C8A078"/>
+<path d="M139 81C141.2 81 143 82.7 143 85L143 109C143 111.2 141.2 113 139 113L4.0 113C1.7 113 1.1e-05 111.2 1.2e-05 109L1.4e-05 85C1.5e-05 82.7 1.7 81 4.0 81L139 81Z" fill="#9A7858"/>
+<rect x="146" y="56" width="143" height="16" rx="4" transform="rotate(-180 146 56)" fill="#C8A078"/>
+<path d="M142 48C144.2 48 146 49.7 146 52L146 76C146 78.2 144.2 80 142 80L7.0 80C4.7 80 3.0 78.2 3.0 76L3.0 52C3.0 49.7 4.7 48 7.0 48L142 48Z" fill="#9A7858"/>
+<path d="M37 67h68m-17-16 17 16-17 16" stroke="#fff7d3" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

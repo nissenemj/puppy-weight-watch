@@ -238,6 +238,16 @@
 .site-frame .home-outing p { color: #f0eedf; line-height: 1.65; margin: 1rem 0; max-width: 44ch; }
 .home-outing a { display: inline-flex; gap: .6rem; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: .3em; }
 .site-frame .home-outing a:focus-visible { outline-color: #fff !important; }
+.outing-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .1rem 1.5rem;
+  margin-top: .65rem;
+}
+.outing-links .site-link { min-height: 44px; }
+.site-frame .home-outing .trail-map-link { color: #ffda84; }
+.outing-links .trail-map-link > svg { width: 3.375rem; height: 1.75rem; }
 @media (min-width: 800px) {
   .home-outing { grid-template-columns: 1fr 1.05fr; }
   .home-outing figure, .home-outing img { height: 100%; }

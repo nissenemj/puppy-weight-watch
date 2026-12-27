@@ -1,4 +1,5 @@
 import { PhotoCredit } from "@/components/PhotoCredit";
+import { TrailMapLink } from "@/components/TrailMapLink";
 import { GuestMemory } from "@/components/GuestMemory";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -199,10 +200,13 @@ export default function LandingPage() {
         </figure>
         <div>
           <h2 id="home-outing-title">Ludon ja Frodon retkellä.</h2>
-          <p>Polku alkaa kotiovelta. Valitse retkikohde kartalta ja merkitse mukaan pakatut tavarat listaan.</p>
-          <Link to="/guides/retki" onClick={() => trackGa4HomeAction("retki")}>
-            Lähde retkelle <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+          <p>Seuraa tassunjälkiä kotiovelta metsään ja takaisin. Matkan varrelta löydät pakkauslistan ja Suomen koirametsät.</p>
+          <div className="outing-links">
+            <Link to="/guides/retki" onClick={() => trackGa4HomeAction("retki")}>
+              Lähde retkelle <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <TrailMapLink onClick={() => trackGa4HomeAction("retki")} />
+          </div>
         </div>
       </section>
       <Footer />

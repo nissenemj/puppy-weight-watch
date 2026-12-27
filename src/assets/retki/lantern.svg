@@ -1,0 +1,21 @@
+<svg width="110" height="155" viewBox="51 8 118 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Kitbitz · Lantern (CC0-1.0), simplified for the trail map.
+https://assets.kitbitz.art/kits/western-kit/Lantern%201.svg -->
+<path d="M89.1 143L83 75H136L129.8 143H89.1Z" fill="#FEF08A"/>
+<path d="M89.1 143L83 75H136L129.8 143H89.1Z" stroke="#334155" stroke-width="4.1" stroke-linejoin="round"/>
+<path d="M88 125L104.8 142.0" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+<path d="M131 125L114.1 142.0" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+<path d="M110 77.0L86.0 101.1" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+<path d="M109 77.0L132.9 101.1" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+<rect x="77" y="23" width="66" height="58" rx="10.9" fill="#334155"/>
+<rect x="77" y="23" width="66" height="50" rx="10.9" fill="#64748B"/>
+<path d="M85 34.4C85 32.3 85.5 30.1 86.4 28.2L89.1 23H130.8L133.5 28.2C134.4 30.1 135 32.3 135 34.4V58.5C135 61.5 132.5 64 129.5 64H90.4C87.4 64 85 61.5 85 58.5V34.4Z" fill="#334155"/>
+<rect x="89" y="19" width="41" height="25" rx="5.4" fill="#64748B"/>
+<ellipse cx="109.5" cy="26" rx="9.5" ry="10" fill="#64748B"/>
+<path d="M115 33C115 35.2 112.7 37 110 37C107.2 37 105 35.2 105 33C105 30.7 107.2 29 110 29C112.7 29 115 30.7 115 33Z" fill="#0F172A"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M127.8 52.2C142.8 55.3 157.0 48.3 159.6 36.6C162.1 24.8 152.0 12.8 137.0 9.7C126.6 7.5 116.6 10.2 110.6 16.0C113.6 16.4 116.1 18.2 117.6 20.8C121.8 17.6 128.4 16.2 135.3 17.7C145.8 19.8 153.0 26.6 151.4 33.9C149.8 41.2 140.0 46.4 129.6 44.2C121.6 42.6 115.6 37.8 113.8 32.3C113.3 31.0 112.2 29.9 110.7 29.9H109.3C106.9 29.9 105.0 31.9 105.7 34.1C108.2 42.6 116.6 49.9 127.8 52.2Z" fill="#64748B"/>
+<g opacity="0.2">
+<circle cx="110" cy="110" r="60" fill="#FEFCE8"/>
+</g>
+<circle opacity="0.5" cx="110" cy="110" r="11" fill="#FEFCE8"/>
+</svg>
