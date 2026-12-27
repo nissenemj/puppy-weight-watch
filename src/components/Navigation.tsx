@@ -61,7 +61,7 @@ const mobileLinks: PrimaryLink[] = [...primaryLinks, {
 const NavigationWithRouter: React.FC<React.PropsWithChildren> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const bottomAfterContent = ['/guides/retki', '/weight-tracker'].includes(location.pathname);
+  const bottomAfterContent = ['/guides/retki', '/weight-tracker', '/puppy-book', '/muistokirja'].includes(location.pathname);
   const { toast } = useToast();
 
   // Use global contexts instead of local state

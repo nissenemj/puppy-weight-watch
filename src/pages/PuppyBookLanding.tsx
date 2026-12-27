@@ -20,7 +20,8 @@ const stories = [
   {
     icon: ChartNoAxesCombined,
     title: "Kasvu osana tarinaa",
-    text: "Painonseurannan omat mittaukset muuttuvat kasvukäyräksi. Valitse halutessasi käyrä ja tarkat mittaukset kirjaan.",
+    text: "Pyyhkäise kuvaa ja katso sen päivän tai sitä edeltävä punnitus. Voit myös valita kasvukäyrän ja punnitukset tulostettavaan kirjaan.",
+    example: "/muistokirja?tila=kasvutarina",
   },
   {
     icon: PenLine,
@@ -102,12 +103,18 @@ export default function PuppyBookLanding() {
           <div className="book-landing-story-copy">
             <h2 id="book-story-title">Kuvasta kirjan sivuksi.</h2>
             <div className="book-landing-stories">
-              {stories.map(({ icon: Icon, title, text }) => (
+              {stories.map(({ icon: Icon, title, text, example }) => (
                 <div className="book-landing-story-row" key={title}>
                   <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
                   <div>
                     <h3>{title}</h3>
                     <p>{text}</p>
+                    {example && (
+                      <Link to={example} className="book-landing-text-link">
+                        Katso Nupun kasvutarina{" "}
+                        <ArrowRight size={18} aria-hidden />
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))}

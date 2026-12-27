@@ -1,4 +1,8 @@
 import {
+  StoryButton,
+  type StorySource,
+} from "@/features/growth-story/StoryButton";
+import {
   useId,
   useMemo,
   useState,
@@ -44,6 +48,7 @@ interface Props {
   reference?: Reference | null;
   name?: string;
   inspectDay?: string;
+  storySource?: StorySource;
   demo?: boolean;
   onClose?: () => void;
   onWeigh?: () => void;
@@ -66,6 +71,7 @@ export function GrowthExplorer({
   reference = null,
   name,
   inspectDay,
+  storySource,
   demo,
   onClose,
   onWeigh,
@@ -375,6 +381,27 @@ export function GrowthExplorer({
           </div>
         )}
       </div>
+      {storySource && (
+        <div className="gs-entry">
+          <StoryButton
+            source={storySource}
+            initialDate={current?.date}
+            onOpen={() => setPlaying(false)}
+            onDay={(date) => {
+              const i = entries.findIndex((e) => e.date === date);
+              if (i < 0) return;
+              reset();
+              setPeriod(0);
+              setOnlyOwn(
+                onlyOwn ||
+                  Boolean(reference && entries[i].ageDays > MAX_REFERENCE_AGE),
+              );
+              setSelection(i);
+            }}
+          />
+          <span>Kuvat ja punnitukset yhdessä</span>
+        </div>
+      )}
       {current && (
         <div className="gx-notes">
           {Number.isFinite(current.ageDays) && (
