@@ -1,3 +1,5 @@
+import { motion, useReducedMotion } from "framer-motion";
+import { PackingList } from "./retki/PackingList";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { trackGa4Hike } from "@/utils/ga4";
@@ -11,6 +13,8 @@ import {
   Map,
   Moon,
   PawPrint,
+  Play,
+  Pause,
   Trees,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -95,38 +99,6 @@ function StoryScene({
   );
 }
 
-const packItems = [
-  "Vettä molemmille ja koiran kuppi",
-  "Talutin ja sopivat valjaat",
-  "Kakkapussit",
-  "Hämärällä valo ja heijastimet",
-];
-
-function PackingList() {
-  const [packed, setPacked] = useState<string[]>([]);
-  const started = useRef(false);
-
-  return (
-    <fieldset className="retki-pack-checklist">
-      <legend>Oma pakkauslista</legend>
-      <span role="status">{packed.length === packItems.length ? "Kaikki mukana" : `${packed.length} / ${packItems.length} mukana`}</span>
-      {packItems.map(item => (
-        <label key={item}>
-          <input type="checkbox" checked={packed.includes(item)} onChange={event => {
-            const checked = event.currentTarget.checked;
-            if (checked && !started.current) {
-              started.current = true;
-              trackGa4Hike("packing");
-            }
-            setPacked(items => checked ? [...items, item] : items.filter(value => value !== item));
-          }} />
-          {item}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
 function RetkiStage({ scene, id, onSelect, controls, moving = false, compact = false }: {
   scene: RetkiScene;
   id?: string;
@@ -135,6 +107,7 @@ function RetkiStage({ scene, id, onSelect, controls, moving = false, compact = f
   controls?: ReactNode;
   moving?: boolean;
 }) {
+  const reduced = useReducedMotion();
   const StageIcon = scene.icon;
   const activeIndex = retkiScenes.indexOf(scene);
   const trail = compact ? panoramaTrail : mapTrail;
@@ -176,7 +149,13 @@ function RetkiStage({ scene, id, onSelect, controls, moving = false, compact = f
                 aria-label={`${step.number}: ${step.label}`}
                 aria-current={step.id === scene.id ? "step" : undefined} title={step.label}>
                 <span aria-hidden="true" />
-                <b aria-hidden="true">{step.number} {step.shortName}</b>
+                <b aria-hidden="true"><span>{step.number} </span>{step.shortName}</b>
+                {compact && step.id === scene.id && (
+                  <motion.i aria-hidden="true" className="trail-cursor"
+                    layoutId={moving && !reduced ? "trail-stage" : undefined}
+                    initial={false}
+                    transition={{ type: "tween", duration: moving && !reduced ? 0.19 : 0, ease: [0.2, 0, 0, 1] }} />
+                )}
               </a>
             </li>
           ))}
@@ -260,10 +239,15 @@ export default function OutdoorDogGuide() {
   const navigate = useNavigate();
   const compact = useIsMobile();
   const startsAtPack = hash === "#retki-reppu" || hash === "#lahiretki";
-  const [moving, setMoving] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [enabled, setEnabled] = useState(!reduced);
+  const moving = enabled && !reduced;
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setMoving(!preference.matches);
+    const change = () => {
+      setReduced(preference.matches);
+      setEnabled(!preference.matches);
+    };
     preference.addEventListener("change", change);
     return () => preference.removeEventListener("change", change);
   }, []);
@@ -291,10 +275,9 @@ export default function OutdoorDogGuide() {
     let frame: number | undefined;
     function updateScene() {
       frame = undefined;
-      // Allow for the sticky header, safe area and browser scrolling a focused control into view.
-      const readingPosition = Math.max(window.innerHeight * 0.45, compact && stage
-        ? Math.min(stage.getBoundingClientRect().bottom + 56, window.innerHeight - 80)
-        : 120);
+      // Use the rendered toolbar height, including the iOS safe area and enlarged text.
+      const readingPosition = Math.max(window.innerHeight * 0.4,
+        compact && stage ? stage.offsetHeight + 36 : 120);
       const tops = sections.map(section => section.element?.getBoundingClientRect().top ?? Infinity);
       const index = tops.reduce((current, top, i) => top <= readingPosition ? i : current, 0);
       setActiveScene(sections[index].id);
@@ -319,13 +302,19 @@ export default function OutdoorDogGuide() {
       if (frame === undefined) frame = requestAnimationFrame(updateScene);
     }
     updateScene();
-    const observer = new ResizeObserver(scheduleUpdate);
+    const observer = new ResizeObserver(() => {
+      if (stage && compact) {
+        document.documentElement.style.setProperty("--trail-toolbar", `${stage.offsetHeight}px`);
+      }
+      scheduleUpdate();
+    });
     if (stage) observer.observe(stage);
     for (const section of sections) if (section.element) observer.observe(section.element);
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
     return () => {
       observer.disconnect();
+      document.documentElement.style.removeProperty("--trail-toolbar");
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
       if (frame !== undefined) cancelAnimationFrame(frame);
@@ -374,17 +363,23 @@ export default function OutdoorDogGuide() {
       </div>
       <header className="retki-hero">
         <div className="retki-hero-copy">
-          <p className="retki-kicker"><span /> Retkiopas · Ludo ja Frodo</p>
+          <svg className="retki-contours" viewBox="0 0 400 320" fill="none" stroke="currentColor"
+            strokeWidth="1" focusable="false" aria-hidden="true">
+            {Array.from({ length: 16 }, (_, i) => (
+              <path key={i} transform={`translate(${i * 13} ${i * -10})`}
+                d="M -90 27 C 10 -110 165 -35 173 60 S 138 210 260 219 S 379 305 323 414" />
+            ))}
+          </svg>
+          <p className="retki-kicker"><Compass size={18} strokeWidth={1.5} aria-hidden /> Retkiopas · Ludo ja Frodo</p>
           <h1>Kaksi kuonoa, <em>yksi polku.</em></h1>
           <p className="retki-hero-lead">
-            Kuinka pitkälle pääsee, jos jokaisen kannon saa haistella?
-            Pakkaa reppu ja lähde Ludon ja Frodon kanssa lähimetsään.
+            Mitä lähtee mukaan metsään? Pakkaa oma retkireppu ja tallenna lista puhelimeesi kuvana.
           </p>
           <nav className="retki-anchor-nav" aria-label="Retken vaiheet">
             <a href="#retki-alku" aria-label="Lähde retkelle · 01 Ennen kuin lähdetään">
               Lähde retkelle <ArrowDown size={16} aria-hidden="true" />
             </a>
-            <a href="#retki-reppu" aria-label="Avaa pakkauslista · 02 Reppu mukaan">Avaa pakkauslista</a>
+            <a href="#retki-reppu" aria-label="Avaa pakkauslista · 02 Reppu mukaan"><Backpack size={17} aria-hidden /> Avaa pakkauslista</a>
             <a href="#retki-polku">03 Polulla</a>
             <a href="#retki-paluu">04 Takaisin kotiin</a>
           </nav>
@@ -406,9 +401,9 @@ export default function OutdoorDogGuide() {
               setMapOpen(open);
             }}>
               <DialogTrigger asChild>
-                <Button ref={mapTrigger} type="button" className="retki-mobile-map">
-                  <Map size={17} aria-hidden="true" />
-                  Etapit {retkiScenes.indexOf(active) + 1}/{retkiScenes.length}
+                <Button ref={mapTrigger} type="button" className="retki-mobile-map" title="Avaa etappikartta">
+                  <Map size={19} aria-hidden="true" />
+                  <span><span className="sr-only">Etapit </span>{retkiScenes.indexOf(active) + 1}/{retkiScenes.length}</span>
                 </Button>
               </DialogTrigger>
               <DialogContent
@@ -417,16 +412,18 @@ export default function OutdoorDogGuide() {
               >
                 <DialogHeader className="pr-10 text-left">
                   <DialogTitle>Retken etapit</DialogTitle>
-                  <DialogDescription>Valitse kartalta, mihin kohtaan tarinaa siirryt.</DialogDescription>
+                  <DialogDescription>Valitse etappi kartalta. Nykyinen etappi on merkitty keltaisella.</DialogDescription>
                 </DialogHeader>
                 <RetkiStage scene={active} onSelect={selectStop} />
               </DialogContent>
             </Dialog>
-            <button type="button" className="retki-motion" onClick={() => setMoving(value => !value)}>
-              {moving ? "Liike pois" : "Liike päälle"}
+            <button type="button" className="retki-motion" title={reduced ? "Liike on estetty laitteen asetuksissa" : enabled ? "Liike pois" : "Liike päälle"} onClick={() => setEnabled(value => !value)}>
+              {enabled ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+              <span>{enabled ? "Liike pois" : "Liike päälle"}</span>
             </button>
-            <a href={dogForestMap} target="_blank" rel="noreferrer" onClick={() => trackGa4Hike("map")}>
-              Koirametsät <ArrowUpRight size={14} aria-hidden="true" />
+            <a href={dogForestMap} title="Avaa koirametsät" target="_blank" rel="noreferrer" onClick={() => trackGa4Hike("map")}>
+              <Trees className="trail-forest-icon" size={19} aria-hidden="true" />
+              <span>Koirametsät</span> <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           </div>
         } />
@@ -490,8 +487,7 @@ export default function OutdoorDogGuide() {
           </StoryScene>
 
           <StoryScene scene={retkiScenes[1]}>
-            <p>Rastita varusteet sitä mukaa kuin pakkaat. Lyhyelle lähiretkelle kelpaa tuttu reppu.</p>
-            <PackingList />
+            <PackingList moving={moving} />
             <aside className="retki-gear" aria-label="Retkivarusteet Partioaitasta">
               {startsAtPack && <AdtractionPreferences compact />}
               <PartnerShopLink destination="partioaitta_pack" label="Päiväreppu" />
@@ -505,9 +501,8 @@ export default function OutdoorDogGuide() {
 
           <StoryScene scene={retkiScenes[2]}>
             <p>
-              Retken tärkein mittari ei ole kilometrit. Se on se, miltä koirasta
-              tuntuu kulkea. Anna pennun pysähtyä, katsoa ja nuuhkia — ja seuraa,
-              milloin keli alkaa tuntua liian kylmältä tai raskaalta.
+              Anna pennun pysähtyä, katsoa ja nuuhkia. Seuraa, milloin keli
+              alkaa tuntua liian kylmältä tai matka raskaalta.
             </p>
             <ul>
               <li>
@@ -569,7 +564,7 @@ export default function OutdoorDogGuide() {
                 </p>
                 <div className="retki-map-actions">
                   <Button asChild>
-                    <a href={dogForestMap} target="_blank" rel="noreferrer" onClick={() => trackGa4Hike("map")}>
+                    <a href={dogForestMap} title="Avaa koirametsät" target="_blank" rel="noreferrer" onClick={() => trackGa4Hike("map")}>
                       Avaa koirametsäkartta <ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   </Button>
