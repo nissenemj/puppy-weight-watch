@@ -23,7 +23,7 @@ const guideGroups = [
     guides: [
       {
         title: "Pennun sosiaalistaminen",
-        description: "Auta pentua tutustumaan uusiin ihmisiin, paikkoihin ja ääniin.",
+        description: "Lue pennun eleitä, valitse pieni harjoitus ja kirjaa, mikä auttoi.",
         href: "/guides/socialization",
       },
       {
