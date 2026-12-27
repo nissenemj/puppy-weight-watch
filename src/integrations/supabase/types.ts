@@ -1243,6 +1243,39 @@ export type Database = {
           },
         ]
       }
+      socialization_observations: {
+        Row: {
+          activity: string
+          created_at: string
+          day: string
+          dog_id: string
+          easy: boolean
+          id: string
+          note: string
+          response: number
+          user_id: string
+        }
+        Insert: {
+          activity: string
+          day: string
+          dog_id: string
+          easy: boolean
+          id: string
+          note?: string
+          response: number
+          user_id: string
+        }
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: "socialization_observations_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       socialization_progress: {
         Row: {
           achievements: string[] | null

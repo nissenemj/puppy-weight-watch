@@ -1,3 +1,7 @@
+import { useAccount } from "./useGuideAccount";
+import { Confirmed, JumpToDog, ProfileBar } from "./AccountPanel";
+import { bookUrl } from "./observations";
+import { Link } from "react-router-dom";
 import { useRef, useState, type FormEvent } from "react";
 import {
   ArrowDown,
@@ -115,14 +119,18 @@ function Save({
 }: Pick<Props, "session" | "names" | "onSave">) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const account = useAccount();
+  const [id] = useState(() => crypto.randomUUID());
+  const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [note, setNote] = useState("");
   const [date, setDate] = useState(localDay);
   const [who, setWho] = useState(session.name);
   const title = exerciseFor(session.id).title;
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
-    if (saved || session.feedback === null) return;
+    if (busy || saved || session.feedback === null || (account && !account.dog))
+      return;
     const valid = day.safeParse(date);
     if (!valid.success || date > localDay()) {
       setError(
@@ -131,33 +139,59 @@ function Save({
       return;
     }
     try {
-      const data = addEntry({
+      setError("");
+      setBusy(true);
+      const data = {
         activity: session.id,
         easy: session.easy,
         response: session.feedback,
-        note,
+        note: note.trim(),
         date,
-        name: who,
-      });
+      };
+      if (account) await account.log.save({ ...data, id });
+      else addEntry({ ...data, name: who });
       setSaved(true);
       setOpen(false);
-      onSave(data.name);
+      onSave(who.trim());
       requestAnimationFrame(() =>
         document
           .querySelector<HTMLAnchorElement>(".so-confirm a")
           ?.focus({ preventScroll: true }),
       );
-    } catch {
+    } catch (cause) {
       setError(
-        "Tallennus ei onnistunut. Tarkista selaimen tallennustila. Kirjoittamasi teksti on tallella tässä ikkunassa.",
+        account
+          ? (cause instanceof Error
+              ? cause.message
+              : "Tallennus ei onnistunut.") + " Teksti säilyy tässä ikkunassa."
+          : "Tallennus ei onnistunut. Tarkista selaimen tallennustila. Kirjoittamasi teksti on tallella tässä ikkunassa.",
       );
+    } finally {
+      setBusy(false);
     }
   }
+  if (account && !account.dog) return <JumpToDog />;
+  if (
+    saved &&
+    account &&
+    !account.log.loading &&
+    !account.log.fetching &&
+    !account.log.failed &&
+    !account.log.rows.some((row) => row.id === id)
+  )
+    return <p role="status">Havainto on poistettu päiväkirjasta.</p>;
   if (saved)
     return (
       <div className="so-confirm" role="status">
-        <Check size={18} aria-hidden />
-        Havainto tallennettu.{" "}
+        <Confirmed />
+        {account
+          ? "Tallennettu tilille · " + account.label
+          : "Havainto tallennettu."}
+        {account?.book && (
+          <Link to={bookUrl(account.book.id, "kasvu", id)}>
+            Näytä kasvutarinassa
+          </Link>
+        )}
         <a href="#merkinnat">
           Avaa päiväkirja <ArrowDown size={16} aria-hidden />
         </a>
@@ -169,6 +203,7 @@ function Save({
       description={title + " · " + outcomes[session.feedback!]}
       open={open}
       onOpenChange={(v) => {
+        if (busy) return;
         setOpen(v);
         setError("");
       }}
@@ -180,35 +215,46 @@ function Save({
       }
     >
       <form className="so-form" onSubmit={submit}>
+        {account && (
+          <p className="so-target">
+            Oma koira <strong>{account.label}</strong>
+          </p>
+        )}
         <label>
           Päivä
           <input
             required
             type="date"
+            disabled={busy}
             value={date}
             onChange={(e) => setDate(e.target.value)}
             max={localDay()}
           />
         </label>
-        <label>
-          Pennun nimi (valinnainen)
-          <input
-            autoComplete="off"
-            maxLength={40}
-            value={who}
-            list="so-pets"
-            onChange={(e) => setWho(e.target.value)}
-            placeholder="Oma pentu"
-          />
-        </label>
-        <datalist id="so-pets">
-          {names.filter(Boolean).map((n) => (
-            <option key={n} value={n} />
-          ))}
-        </datalist>
+        {!account && (
+          <>
+            <label>
+              Pennun nimi (valinnainen)
+              <input
+                autoComplete="off"
+                maxLength={40}
+                value={who}
+                list="so-pets"
+                onChange={(e) => setWho(e.target.value)}
+                placeholder="Oma pentu"
+              />
+            </label>
+            <datalist id="so-pets">
+              {names.filter(Boolean).map((n) => (
+                <option key={n} value={n} />
+              ))}
+            </datalist>
+          </>
+        )}
         <label>
           Mikä auttoi? (valinnainen)
           <textarea
+            disabled={busy}
             rows={3}
             maxLength={140}
             value={note}
@@ -216,13 +262,20 @@ function Save({
             placeholder="Esim. Pensasaidan takana pentu rentoutui."
           />
         </label>
-        <p>
-          Tallentuu vain tähän selaimeen. Muut saman selaimen käyttäjät voivat
-          nähdä merkinnän.
-        </p>
+        {!account && (
+          <p>
+            Tallentuu vain tähän selaimeen. Muut saman selaimen käyttäjät voivat
+            nähdä merkinnän.
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
-        <button type="submit" className="so-main">
-          Tallenna päiväkirjaan <Check size={18} aria-hidden />
+        <button type="submit" className="so-main" disabled={busy}>
+          {busy
+            ? "Tallennetaan…"
+            : account
+              ? "Tallenna tilille"
+              : "Tallenna päiväkirjaan"}{" "}
+          <Check size={18} aria-hidden />
         </button>
       </form>
     </Sheet>
@@ -230,6 +283,7 @@ function Save({
 }
 export function Practice({ session, onChange, pose, names, onSave }: Props) {
   const { id, feedback, easy, name } = session;
+  const account = useAccount();
   const item = exerciseFor(id);
   const result = feedback !== null ? followUp(id, feedback, easy) : null;
   const select = (next: ExerciseId) =>
@@ -241,6 +295,7 @@ export function Practice({ session, onChange, pose, names, onSave }: Props) {
       tabIndex={-1}
       aria-labelledby="so-today"
     >
+      <ProfileBar onSwitch={() => onChange(openPractice(id, "", easy))} />
       <div className="so-lesson-head">
         <h2 id="so-today">{pose === 0 ? "Kokeile tänään" : "Ensi kerralla"}</h2>
         <Picker active={id} choose={select} />
@@ -258,7 +313,7 @@ export function Practice({ session, onChange, pose, names, onSave }: Props) {
           <p className="so-kicker">
             <Footprints aria-hidden size={17} />
             {item.group}
-            {name && " · " + name}
+            {name && !account && " · " + name}
           </p>
           <h3 aria-live="polite">{item.title}</h3>
           <Choices
@@ -326,7 +381,7 @@ export function Practice({ session, onChange, pose, names, onSave }: Props) {
             </div>
             <div className="so-answer-actions">
               <Save
-                key={id + "-" + easy + "-" + feedback + "-" + name}
+                key={[id, easy, feedback, name, account?.dog?.id].join("-")}
                 session={session}
                 names={names}
                 onSave={onSave}

@@ -1150,3 +1150,171 @@
   color: var(--so-rust);
   font-size: 0.94rem;
 }
+
+.so-account {
+  scroll-margin-top: 6rem;
+  padding: 0.9rem 0 1rem;
+  border-block: 1px solid var(--so-line);
+  margin: 0 auto 1.6rem;
+}
+.so-account-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.7rem;
+}
+.so-account-line label,
+.so-book-links label {
+  display: flex;
+  align-items: center;
+  flex: 1 1 11rem;
+  gap: 0.8rem;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.so-account-line label span {
+  flex: none;
+}
+.so-guide :is(.so-account, .so-book-links) select {
+  flex: 1;
+  padding: 0.58rem 0.66rem;
+  max-width: 19rem;
+  min-height: 44px;
+  border: 1px solid #708a79;
+  border-radius: 0.35rem;
+  font-size: 1rem;
+  background: #fffdf6;
+  color: var(--so-ink);
+}
+.so-enroll {
+  max-width: 32rem;
+}
+.so-guide .so-account .so-update {
+  color: #224e41;
+  opacity: 1;
+  font-size: 0.87rem;
+}
+.so-guide .so-account p {
+  font-size: 0.91rem;
+  line-height: 1.5;
+  margin-top: 0.4rem;
+  color: var(--so-mute);
+}
+.so-cloud-info,
+.so-book-links {
+  margin: 0.35rem 0;
+}
+.so-cloud-info strong,
+.so-target strong {
+  color: var(--so-ink);
+  font:
+    normal clamp(1.6rem, 3vw, 2.15rem) / 1.15 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+.so-book-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+.so-book-links label {
+  flex: 1 1 100%;
+}
+.so-cloud-info .so-book-links a,
+.so-guide a.so-login {
+  color: #8f3925;
+}
+.so-target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: var(--so-pale);
+}
+.so-move fieldset {
+  margin: 0.9rem 0;
+  padding: 0;
+  border: 0;
+}
+.so-move label {
+  cursor: pointer;
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--so-line);
+  padding: 0.75rem 0;
+}
+.so-move label input {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  accent-color: var(--so-ink);
+}
+.so-move span {
+  display: block;
+  line-height: 1.5;
+  font-size: 0.96rem;
+}
+.so-move b {
+  color: #843d28;
+}
+.so-move p,
+.so-new-book p {
+  margin-block: 0.75rem;
+}
+.so-guide :is(.so-new-book, .so-cloud-info, .so-enroll) [role="alert"],
+.so-move [role="alert"] {
+  color: #8c381f;
+}
+.so-guide .so-confirm {
+  max-width: 21rem;
+  justify-content: flex-start;
+  gap: 0.25rem 0.85rem;
+}
+.so-guide .so-confirm a {
+  color: var(--so-rust);
+}
+@media (max-width: 570px) {
+  .so-account-line label {
+    flex: 1 1 9rem;
+    display: grid;
+    gap: 0.1rem;
+  }
+  .so-account-line label span {
+    font-size: 0.82rem;
+  }
+  .so-account-line:has(label) {
+    align-items: flex-end;
+  }
+  .so-account-line label select {
+    width: 100%;
+  }
+  .so-book-links label {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .so-guide :is(.so-account, .so-book-links) select {
+    max-width: 100%;
+  }
+  .so-guide .so-confirm {
+    max-width: 100%;
+  }
+}
+
+.so-sheet .so-form:has(.so-target) {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+@media (max-height: 640px) {
+  .so-sheet:has(.so-target) .so-form {
+    gap: 0.65rem;
+  }
+  .so-sheet:has(.so-target) > p {
+    margin: 0.25rem 0 0.75rem;
+  }
+}

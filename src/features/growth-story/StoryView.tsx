@@ -11,6 +11,7 @@ import { animate, motion } from "framer-motion";
 import {
   ArrowRight,
   ChartSpline,
+  Footprints,
   BookOpen,
   Check,
   ChevronLeft,
@@ -147,7 +148,9 @@ const Thumb = memo(function Thumb({
         ) : null
       ) : (
         <>
-          {frame.moment ? (
+          {frame.moment?.observation ? (
+            <Footprints size={17} aria-hidden />
+          ) : frame.moment ? (
             <BookOpen size={17} aria-hidden />
           ) : (
             <Scale size={17} aria-hidden />
@@ -296,7 +299,13 @@ function MomentPhoto({
         </motion.div>
       ) : (
         <div className="gs-paper" aria-hidden>
-          {frame.moment ? <BookOpen /> : <Scale />}
+          {frame.moment?.observation ? (
+            <Footprints />
+          ) : frame.moment ? (
+            <BookOpen />
+          ) : (
+            <Scale />
+          )}
         </div>
       )}
       <div className="gs-toolbar">
@@ -444,11 +453,13 @@ function Reader({
   story,
   input,
   initialDate,
+  observation,
   onDay,
 }: {
   story: Story;
   input: StoryInput;
   initialDate?: string;
+  observation?: string;
   onDay?: (d: string) => void;
 }) {
   const { frames, pictures, points } = story;
@@ -457,12 +468,16 @@ function Reader({
     () => window.matchMedia(reduce).matches,
     () => true,
   );
-  const [index, setIndex] = useState(() =>
-    Math.max(
-      0,
-      frames.findIndex((f) => f.date === initialDate),
-    ),
+  // Keep the moment in view if another device inserts an earlier observation.
+  const [chosen, setChosen] = useState<string>();
+  const initial = observation
+    ? frames.find((f) => f.moment?.observation === observation)
+    : frames.find((f) => f.date === initialDate);
+  const index = Math.max(
+    0,
+    frames.findIndex((f) => f.id === (chosen ?? initial?.id ?? frames[0].id)),
   );
+  const nextId = frames[index + 1]?.id;
   const [playing, setPlaying] = useState(false);
   const [positions, setPositions] = useState<[number, number] | null>(null);
   const pair: [Frame, Frame] | undefined = positions
@@ -473,7 +488,7 @@ function Reader({
   const stop = () => setPlaying(false);
   const choose = (i: number) => {
     stop();
-    setIndex(Math.max(0, Math.min(last, i)));
+    setChosen(frames[Math.max(0, Math.min(last, i))].id);
   };
   useEffect(() => {
     if (!playing) return;
@@ -484,22 +499,67 @@ function Reader({
     const hide = () => {
       if (document.hidden) setPlaying(false);
     };
-    const id = window.setTimeout(() => setIndex(index + 1), 4000);
+    const id = window.setTimeout(() => setChosen(nextId), 4000);
     document.addEventListener("visibilitychange", hide);
     return () => {
       window.clearTimeout(id);
       document.removeEventListener("visibilitychange", hide);
     };
-  }, [quiet, index, last, playing]);
+  }, [quiet, index, last, playing, nextId]);
   const toggle = () => {
-    if (index === last) setIndex(0);
+    if (index === last) setChosen(frames[0].id);
     setPlaying(!playing);
   };
   const options = { story, index, quiet, choose };
   const photoPage = frame.moment?.page;
   const count = pad(index + 1) + " / " + pad(frames.length);
+  const inlineObservation =
+    !pair && !points.length && !!frame.moment?.observation;
+  const caption = !pair && (
+    <div className="gs-caption">
+      <div className="gs-stamp">
+        <time dateTime={frame.date}>{formatDay(frame.date)}</time>
+        {frame.moment?.observation && (
+          <small className="gs-observed">
+            <Footprints size={15} aria-hidden /> Sosiaalistaminen
+          </small>
+        )}
+        {frame.moment?.added ? (
+          <small>Kuvan tai muiston lisäyspäivä</small>
+        ) : null}
+      </div>
+      <div>
+        {title(frame).length > 45 && frame.moment?.text && (
+          <strong>{title(frame)}</strong>
+        )}
+        <p>
+          {frame.moment?.text ||
+            (frame.moment
+              ? title(frame)
+              : "Punnitus " + kgText(frame.reading!.weight))}
+        </p>
+        {onDay && frame.reading && (
+          <button type="button" onClick={() => onDay(frame.reading!.date)}>
+            <ChartSpline size={17} aria-hidden /> Näytä{" "}
+            {formatDay(frame.reading.date)} käyrällä
+          </button>
+        )}
+        {photoPage && input.demo && (
+          <Link to={photoPage}>
+            Avaa kirjan sivu <ArrowRight size={16} aria-hidden />
+          </Link>
+        )}
+      </div>
+    </div>
+  );
   return (
     <>
+      {observation && !initial && (
+        <p role="status" className="gs-tip">
+          Valittua havaintoa ei löytynyt tämän kirjan kasvutarinasta. Tarkista
+          päiväkirja ja kirjan syntymäaika.
+        </p>
+      )}
       <div className="gs-album">
         {pair ? (
           <Reveal pair={pair} />
@@ -533,35 +593,45 @@ function Reader({
               </button>
             )}
           </div>
-          <div
-            className="gs-value"
-            aria-live={playing ? "off" : "polite"}
-            aria-atomic="true"
-          >
-            <span className="sr-only">
-              {!pair ? formatDay(frame.date) + " " + title(frame) : "Vertailu"}
-            </span>
-            {points.length || pair ? (
-              <Weight frame={frame} pair={pair} />
-            ) : (
-              <div className="gs-without">
-                <h3>{title(frame)}</h3>
-                <span>{formatDay(frame.date)}</span>
-              </div>
-            )}
-          </div>
-          {points.length > 0 ? (
-            <>
-              <StoryPlot {...options} pair={pair} />
-              <div className="gs-key">
-                <span>Paino (kg)</span>
-                {pictures.length > 0 && <span>Kuvapäivä</span>}
-              </div>
-            </>
+          {inlineObservation ? (
+            <div aria-live={playing ? "off" : "polite"} aria-atomic="true">
+              {caption}
+            </div>
           ) : (
-            <p className="gs-first">
-              Ensimmäinen punnitus tuo kasvukäyrän kuvien rinnalle.
-            </p>
+            <>
+              <div
+                className="gs-value"
+                aria-live={playing ? "off" : "polite"}
+                aria-atomic="true"
+              >
+                <span className="sr-only">
+                  {!pair
+                    ? formatDay(frame.date) + " " + title(frame)
+                    : "Vertailu"}
+                </span>
+                {points.length || pair ? (
+                  <Weight frame={frame} pair={pair} />
+                ) : (
+                  <div className="gs-without">
+                    <h3>{title(frame)}</h3>
+                    <span>{formatDay(frame.date)}</span>
+                  </div>
+                )}
+              </div>
+              {points.length > 0 ? (
+                <>
+                  <StoryPlot {...options} pair={pair} />
+                  <div className="gs-key">
+                    <span>Paino (kg)</span>
+                    {pictures.length > 0 && <span>Kuvapäivä</span>}
+                  </div>
+                </>
+              ) : (
+                <p className="gs-first">
+                  Ensimmäinen punnitus tuo kasvukäyrän kuvien rinnalle.
+                </p>
+              )}
+            </>
           )}
         </div>
         {positions && pair ? (
@@ -614,39 +684,7 @@ function Reader({
         </p>
       ) : (
         <>
-          <div className="gs-caption">
-            <div className="gs-stamp">
-              <time dateTime={frame.date}>{formatDay(frame.date)}</time>
-              {frame.moment?.added ? (
-                <small>Kuvan tai muiston lisäyspäivä</small>
-              ) : null}
-            </div>
-            <div>
-              {title(frame).length > 45 && frame.moment?.text && (
-                <strong>{title(frame)}</strong>
-              )}
-              <p>
-                {frame.moment?.text ||
-                  (frame.moment
-                    ? title(frame)
-                    : "Punnitus " + kgText(frame.reading!.weight))}
-              </p>
-              {onDay && frame.reading && (
-                <button
-                  type="button"
-                  onClick={() => onDay(frame.reading!.date)}
-                >
-                  <ChartSpline size={17} aria-hidden /> Näytä{" "}
-                  {formatDay(frame.reading.date)} käyrällä
-                </button>
-              )}
-              {photoPage && input.demo && (
-                <Link to={photoPage}>
-                  Avaa kirjan sivu <ArrowRight size={16} aria-hidden />
-                </Link>
-              )}
-            </div>
-          </div>
+          {!inlineObservation && caption}
           {frames.length > 1 && (
             <p className="gs-tip">
               {points.length
@@ -666,10 +704,12 @@ function Reader({
 export function StoryView({
   input,
   initialDate,
+  observation,
   onDay,
 }: {
   input: StoryInput;
   initialDate?: string;
+  observation?: string;
   onDay?: (d: string) => void;
 }) {
   const story = useMemo(() => buildStory(input), [input]);
@@ -677,13 +717,8 @@ export function StoryView({
     <section aria-label="Kasvutarina" className="gs-view">
       {story.frames.length > 0 ? (
         <Reader
-          key={
-            story.frames.length +
-            "-" +
-            story.pictures.length +
-            "-" +
-            story.frames[0].id
-          }
+          key={(observation ?? initialDate ?? "") + "-" + story.pictures.length}
+          observation={observation}
           input={input}
           story={story}
           initialDate={initialDate}

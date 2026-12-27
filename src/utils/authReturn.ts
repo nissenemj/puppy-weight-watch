@@ -1,4 +1,5 @@
 const key = "pentulaskuri.auth.return";
+const guide = "/guides/socialization#merkinnat";
 const sections = [
   "muistot",
   "kuukaudet",
@@ -10,6 +11,7 @@ const sections = [
 ];
 function bookDestination(search: string): string | null {
   const params = new URLSearchParams(search);
+  if (params.get("next") === "socialization") return guide;
   if (params.get("next") !== "puppy-book") return null;
   const section = params.get("osio");
   return (
@@ -38,11 +40,13 @@ export function takeBookReturn(search = ""): string {
       const value = window[name].getItem(key);
       window[name].removeItem(key);
       const valid =
-        value === "puppy-book" || value === "/puppy-book"
-          ? "/puppy-book"
-          : sections
-              .map((section) => `/puppy-book?osio=${section}`)
-              .find((route) => route === value);
+        value === guide
+          ? guide
+          : value === "puppy-book" || value === "/puppy-book"
+            ? "/puppy-book"
+            : sections
+                .map((section) => `/puppy-book?osio=${section}`)
+                .find((route) => route === value);
       destination ??= valid ?? null;
     } catch {
       /* A valid callback destination can still be used. */

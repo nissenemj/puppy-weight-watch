@@ -1,3 +1,6 @@
+import { useAccount } from "./useGuideAccount";
+import { BookLinks, JumpToDog, MoveEntries } from "./AccountPanel";
+import { bookUrl } from "./observations";
 import { useState, useEffect, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -176,6 +179,8 @@ function EntryActions({
   restart: (easy: boolean) => void;
   refresh: () => void;
 }) {
+  const account = useAccount();
+  const [deleting, setDeleting] = useState(false);
   const [book, setBook] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
@@ -196,34 +201,51 @@ function EntryActions({
             {entry.response === 1 ? "Katso helpompi tapa" : "Avaa harjoitus"}
           </button>
         )}
-        <Sheet
-          open={book}
-          onOpenChange={setBook}
-          title="Sivu kokeilukirjaan"
-          description={
-            exerciseFor(entry.activity).title +
-            " · " +
-            formatDay(entry.date) +
-            " · Vain tässä selaimessa"
-          }
-          trigger={
-            <button type="button" className="so-plain">
-              <Images size={17} aria-hidden />
-              Tee kirjasivu
-            </button>
-          }
-        >
-          <BookCopy entry={entry} />
-        </Sheet>
+        {account ? (
+          account.book && (
+            <Link to={bookUrl(account.book.id, "kasvu", entry.id)}>
+              Näytä kasvutarinassa <ArrowRight size={16} aria-hidden />
+            </Link>
+          )
+        ) : (
+          <Sheet
+            open={book}
+            onOpenChange={setBook}
+            title="Sivu kokeilukirjaan"
+            description={
+              exerciseFor(entry.activity).title +
+              " · " +
+              formatDay(entry.date) +
+              " · Vain tässä selaimessa"
+            }
+            trigger={
+              <button type="button" className="so-plain">
+                <Images size={17} aria-hidden />
+                Tee kirjasivu
+              </button>
+            }
+          >
+            <BookCopy entry={entry} />
+          </Sheet>
+        )}
         <Sheet
           open={confirm}
-          onOpenChange={setConfirm}
+          onOpenChange={(v) => {
+            if (!deleting) {
+              setConfirm(v);
+              setError("");
+            }
+          }}
           title="Poistetaanko merkintä?"
           description={
             formatDay(entry.date) +
             " · " +
             exerciseFor(entry.activity).title +
-            ". Mahdollinen kirjasivu säilyy. Poistoa ei voi perua."
+            (account
+              ? " · " +
+                account.label +
+                ". Tämä poistaa havainnon tililtä, aikajanalta ja kasvutarinasta kaikilla laitteilla. Poistoa ei voi perua."
+              : ". Mahdollinen kirjasivu säilyy. Poistoa ei voi perua.")
           }
           trigger={
             <button type="button" className="so-plain">
@@ -236,6 +258,7 @@ function EntryActions({
             <button
               type="button"
               className="so-main"
+              disabled={deleting}
               onClick={() => setConfirm(false)}
             >
               Peruuta
@@ -243,16 +266,24 @@ function EntryActions({
             <button
               type="button"
               className="so-plain"
-              onClick={() => {
+              disabled={deleting}
+              onClick={async () => {
+                if (deleting) return;
+                setDeleting(true);
                 try {
-                  forget(entry.id);
+                  if (account) await account.log.remove(entry.id);
+                  else forget(entry.id);
                   setConfirm(false);
                   refresh();
                   requestAnimationFrame(() => reach("merkinnat"));
                 } catch {
                   setError(
-                    "Poisto ei onnistunut. Tarkista selaimen asetukset.",
+                    account
+                      ? "Poistoa ei voitu vahvistaa. Päivitä tiedot ja tarkista verkkoyhteys."
+                      : "Poisto ei onnistunut. Tarkista selaimen asetukset.",
                   );
+                } finally {
+                  setDeleting(false);
                 }
               }}
             >
@@ -268,6 +299,7 @@ function EntryActions({
 
 type DiaryProps = {
   rows: RecordEntry[];
+  local: RecordEntry[];
   names: string[];
   current: string | null;
   filter: (name: string | null) => void;
@@ -280,6 +312,7 @@ type DiaryProps = {
 };
 export function Diary({
   rows,
+  local,
   names,
   current,
   filter,
@@ -290,6 +323,7 @@ export function Diary({
   open,
   onOpen,
 }: DiaryProps) {
+  const account = useAccount();
   const [count, setCount] = useState(5);
   const active = current !== null && names.includes(current) ? current : null;
   const list = active === null ? rows : rows.filter((r) => r.name === active);
@@ -330,11 +364,55 @@ export function Diary({
         </button>
       </h2>
       <div hidden={!open} id="so-log">
-        <p className="so-muted">
-          Merkinnät säilyvät tässä selaimessa, kunnes poistat ne tai tyhjennät
-          sivuston tiedot. Voit kopioida hetken erikseen kokeilukirjaan.
-        </p>
-        {blocked && (
+        {account ? (
+          <div className="so-cloud-info">
+            {account.dog ? (
+              <>
+                <div className="so-account-line">
+                  <strong>{account.label}</strong>
+                  <JumpToDog />
+                </div>
+                {!account.log.online || account.log.failed ? (
+                  <p role="alert">
+                    Havaintojen päivitys ei onnistunut. Näkymä voi olla
+                    vanhentunut.{" "}
+                    <button
+                      className="so-plain"
+                      type="button"
+                      onClick={() => void account.log.refresh()}
+                    >
+                      Päivitä päiväkirja
+                    </button>
+                  </p>
+                ) : account.log.loading ? (
+                  <p role="status">Haetaan havaintoja…</p>
+                ) : (
+                  <p className="so-muted">
+                    Päiväkirja päivittyy automaattisesti, kun olet kirjautunut
+                    samalle tilille.
+                  </p>
+                )}
+                <BookLinks />
+                <MoveEntries local={local} refresh={refresh} />
+              </>
+            ) : (
+              <JumpToDog />
+            )}
+          </div>
+        ) : (
+          <>
+            <p className="so-muted">
+              Merkinnät säilyvät tässä selaimessa, kunnes poistat ne tai
+              tyhjennät sivuston tiedot. Voit kopioida hetken erikseen
+              kokeilukirjaan.
+            </p>
+            <Link className="so-login" to="/login?next=socialization">
+              Kirjaudu ja jatka toisella laitteella{" "}
+              <ArrowRight size={17} aria-hidden />
+            </Link>
+          </>
+        )}
+        {blocked && !account && (
           <p role="alert">
             Selain estää päiväkirjan käytön. Voit silti tehdä harjoituksia.
           </p>
@@ -451,7 +529,9 @@ export function Diary({
             )}
           </>
         ) : (
-          !blocked && (
+          (account
+            ? account.dog && !account.log.loading && !account.log.failed
+            : !blocked) && (
             <p>
               Aloita valitsemalla{" "}
               <a href="#harjoitus">harjoitus ja pennun reaktio</a>. Lyhyt huomio

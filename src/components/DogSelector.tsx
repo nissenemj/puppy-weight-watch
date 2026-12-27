@@ -426,6 +426,7 @@ export default function DogSelector({
               <p>Tämä poistaa kaikki {selectedDog?.name}:n tiedot PYSYVÄSTI:</p>
               <ul className="list-disc list-inside space-y-1 text-sm">
                 <li>Kaikki painomittaukset</li>
+                <li>Sosiaalistamisoppaan havainnot kaikilta laitteilta</li>
                 <li>Pentukirjamerkinnät</li>
                 <li>Terveysmerkinnät</li>
                 <li>Muut tallennetut tiedot</li>

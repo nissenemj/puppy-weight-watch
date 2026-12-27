@@ -695,6 +695,14 @@
   .gs-reveal {
     min-height: clamp(10.5rem, min(70cqw, 32svh), 23rem);
   }
+  .gs-stage .gs-paper {
+    place-content: start end;
+    padding: .8rem 1.15rem;
+  }
+  .gs-stage .gs-paper svg {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
   .gs-toolbar {
     top: 0.75rem;
     inset-inline: 0.75rem;
@@ -865,3 +873,27 @@
     transition: none !important;
   }
 }
+.gs-stamp small.gs-observed {
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  color:#873923;
+  font-weight:600;
+}
+.gs-caption .gs-observed svg { flex:none; }
+/* Without a weight curve the observation itself occupies the reading panel. */
+.gs-panel .gs-caption {
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  padding: .875rem 0 0;
+  overflow-wrap: anywhere;
+}
+.gs-panel .gs-caption .gs-stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  align-items: center;
+  padding: 0;
+}
+.gs-panel .gs-caption :is(.gs-stamp, .gs-observed) { color: var(--gold); }
+.gs-panel .gs-caption p { color: var(--paper); }

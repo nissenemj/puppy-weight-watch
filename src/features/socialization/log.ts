@@ -54,3 +54,15 @@ export function readEntries() {
 export function forget(id: string) {
   localStorage.removeItem(prefix + z.string().uuid().parse(id));
 }
+
+// A move is complete only after the account confirmed the original contents.
+// Never remove a value replaced in another tab while the request was in flight.
+export function finishMove(entry: RecordEntry) {
+  const key = prefix + entry.id;
+  const raw = localStorage.getItem(key);
+  if (raw === null) return;
+  const current = schema.parse(JSON.parse(raw));
+  if (JSON.stringify(current) !== JSON.stringify(entry))
+    throw Error("Merkintä muuttui selaimessa. Paikallinen versio säilyi.");
+  forget(entry.id);
+}
