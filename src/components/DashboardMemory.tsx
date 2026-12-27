@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Book, Plus } from "lucide-react";
 import AddMemoryDialog from "@/components/PuppyBook/AddMemoryDialog";
@@ -21,6 +21,11 @@ export default function DashboardMemory({ userId }: { userId: string }) {
   const launcher = useRef<HTMLButtonElement>(null);
   const bookPicker = useRef<HTMLSelectElement>(null);
   const selectedBook = choices?.find(({ id }) => id === selectedBookId);
+
+  // Focus the picker once React has mounted it after the book lookup.
+  useEffect(() => {
+    if (choices && choices.length > 1) bookPicker.current?.focus();
+  }, [choices]);
 
   const openComposer = () => {
     setType("text");
@@ -54,8 +59,6 @@ export default function DashboardMemory({ userId }: { userId: string }) {
       if (books.length === 1) {
         setSelectedBookId(books[0].id);
         openComposer();
-      } else if (books.length > 1) {
-        requestAnimationFrame(() => bookPicker.current?.focus());
       }
     } catch {
       setLoadError(true);
