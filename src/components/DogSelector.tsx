@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { dbToAppTypes } from "@/utils/typeUtils";
@@ -65,7 +65,10 @@ export default function DogSelector({
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
+  // An old auto-selection must never reset a newer dog's measurements or book.
+  const loadSequence = useRef(0);
   const loadDogs = useCallback(async () => {
+    const request = ++loadSequence.current;
     try {
       setLoading(true);
       const { data, error } = await supabase
@@ -74,18 +77,14 @@ export default function DogSelector({
         .eq("user_id", user.id)
         .order("created_at", { ascending: true });
 
+      if (request !== loadSequence.current) return;
       if (error) throw error;
 
-      setDogs((dbToAppTypes.dog(data) as Dog[]) || []);
-
-      // Auto-select first dog if none selected and dogs exist
-      if (data && data.length > 0 && !selectedDogId) {
-        // Small delay to ensure parent component is ready
-        setTimeout(() => {
-          onDogSelect(data[0].id, dbToAppTypes.dog(data[0]) as Dog);
-        }, 100);
-      }
+      const list = (dbToAppTypes.dog(data) as Dog[]) || [];
+      setDogs(list);
+      if (list.length && !selectedDogId) onDogSelect(list[0].id, list[0]);
     } catch (error) {
+      if (request !== loadSequence.current) return;
       console.error("Error loading dogs:", error);
       toast({
         title: "Virhe koirien lataamisessa",
@@ -93,12 +92,15 @@ export default function DogSelector({
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      if (request === loadSequence.current) setLoading(false);
     }
   }, [user.id, selectedDogId, onDogSelect, toast]);
 
   useEffect(() => {
-    loadDogs();
+    void loadDogs();
+    return () => {
+      loadSequence.current += 1;
+    };
   }, [loadDogs]);
 
   const addDog = async () => {
