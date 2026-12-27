@@ -1,5 +1,7 @@
 import { getFeedProduct } from "@/features/affiliate/feedProducts";
 import { FoodRecallNotice } from "@/components/FoodRecallNotice";
+import { FoodFilterSummary } from "./FoodFilterSummary";
+import type { FoodCatalog } from "./useFoodCatalog";
 import { useEffect, useRef, useState } from "react";
 import products from "@/data/reviewedFoodProducts.json";
 import { trackGa4EmptyFoodFilter } from "@/utils/ga4";
@@ -42,7 +44,7 @@ interface FoodCatalogFieldProps {
   name?: string;
   label: string;
   placeholder: string;
-  foods: readonly { id: string; name: string; sourceUrl: string }[];
+  catalog: FoodCatalog;
   value: string;
   onChange: (id: string) => void;
   invalid?: boolean;
@@ -55,16 +57,20 @@ export function FoodCatalogField({
   name,
   label,
   placeholder,
-  foods,
+  catalog,
   value,
   onChange,
   invalid,
   describedBy,
 }: FoodCatalogFieldProps) {
-  const [protein, setProtein] = useState<AnimalIngredient | "">("");
-  const [excluded, setExcluded] = useState<FoodIngredient[]>([]);
-  const available = foods.filter((food) =>
-    matchesFoodIngredients(DOG_FOOD_INGREDIENTS[food.id], protein, excluded),
+  const { foods, available, protein, excluded, setFilters, empty } = catalog;
+  const [search, setSearch] = useState("");
+  const filterPanel = useRef<HTMLDetailsElement>(null);
+  const filterToggle = useRef<HTMLElement>(null);
+  const foodSelect = useRef<HTMLSelectElement>(null);
+  const query = search.trim().toLocaleLowerCase("fi");
+  const visibleIngredients = ingredientOptions.filter(({ label }) =>
+    label.toLocaleLowerCase("fi").includes(query),
   );
   const proteinOptions = ingredientOptions.filter(({ key }) =>
     foods.some((food) =>
@@ -105,8 +111,7 @@ export function FoodCatalogField({
     nextProtein: AnimalIngredient | "",
     nextExcluded: FoodIngredient[],
   ) {
-    setProtein(nextProtein);
-    setExcluded(nextExcluded);
+    setFilters({ protein: nextProtein, excluded: nextExcluded });
     if (
       value &&
       !matchesFoodIngredients(
@@ -119,11 +124,18 @@ export function FoodCatalogField({
     }
   }
 
+  function resetFilters() {
+    filterToggle.current?.focus();
+    setSearch("");
+    updateFilters("", []);
+  }
+
   return (
     <div className="food-catalog">
       <div className="puppy-food-field">
         <label htmlFor={id}>{label}</label>
         <select
+          ref={foodSelect}
           id={id}
           name={name}
           autoComplete="off"
@@ -131,9 +143,10 @@ export function FoodCatalogField({
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={invalid}
           aria-describedby={describedBy}
+          disabled={empty}
           required
         >
-          <option value="">{placeholder}</option>
+          <option value="">{empty ? "Ei osumia" : placeholder}</option>
           {available.map((food) => (
             <option key={food.id} value={food.id}>
               {food.name}
@@ -143,12 +156,15 @@ export function FoodCatalogField({
       </div>
       {selected && <FoodRecallNotice foodId={selected.id} productUrl={getFeedProduct(selected.id)?.url} />}
       <details
+        ref={filterPanel}
         className="food-catalog-details"
+        onToggle={event => {
+          if (!event.currentTarget.open) setSearch("");
+        }}
         onChange={(event) => event.stopPropagation()}
       >
-        <summary>
+        <summary ref={filterToggle}>
           Suodata proteiinin ja ainesosien mukaan
-          {filtersActive && ` (${available.length})`}
         </summary>
         <div className="food-catalog-options">
           <div className="puppy-food-field">
@@ -177,10 +193,25 @@ export function FoodCatalogField({
           >
             <legend>Poissuljettavat ainesosat</legend>
             <p id={`${id}-excluded-hint`} className="site-field-hint">
-              Valitse yksi tai useampi ainesosa.
+              Valitse yksi tai useampi ainesosa. Rajaus koskee myös rasvoja ja öljyjä.
             </p>
+            <input
+              className="food-ingredient-search"
+              type="search"
+              aria-label="Hae ainesosaa"
+              autoComplete="off"
+              placeholder="Hae ainesosaa"
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === "Enter") event.preventDefault();
+              }}
+            />
+            {visibleIngredients.length === 0 && (
+              <p role="status">Ainesosaa ei löytynyt. Kokeile lyhyempää hakusanaa.</p>
+            )}
             <div className="food-catalog-checkboxes">
-              {ingredientOptions.map(({ key, label }) => (
+              {visibleIngredients.map(({ key, label }) => (
                 <label key={key}>
                   <input
                     type="checkbox"
@@ -200,41 +231,47 @@ export function FoodCatalogField({
             </div>
           </fieldset>
         </div>
-        <p role="status" className="site-field-hint">
-          {available.length === 0
-            ? "Näillä valinnoilla ei löydy laskuriruokaa, jonka koostumus täyttää kaikki rajaukset."
-            : `Ruokalistassa ${available.length} / ${foods.length} tuotetta.`}
-        </p>
-        {alternatives.length > 0 && (
-          <details className="food-catalog-details">
-            <summary>Tarkista tuotetiedot ({alternatives.length})</summary>
-            <ul className="space-y-3 pb-2 text-sm">
-              {alternatives.map(item => (
-                <li key={item.id}>
-                  <a className="site-link" href={item.sourceUrl}>{item.name}</a>
-                  {item.confirmed.length > 0 && <p>Reseptistä poissuljettu · {item.confirmed.map(key => FOOD_INGREDIENT_LABELS[key].toLocaleLowerCase("fi")).join(", ")}.</p>}
-                  {item.unknown.length > 0 && <p>Poissulku vahvistamatta · {item.unknown.map(key => FOOD_INGREDIENT_LABELS[key].toLocaleLowerCase("fi")).join(", ")}.</p>}
-                  {!item.hasDose && <p>Tälle ruoalle ei ole varmistettua annostaulukkoa laskurissa.</p>}
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-        {filtersActive && (
-          <button
-            type="button"
-            className="food-catalog-reset"
-            onClick={() => updateFilters("", [])}
-          >
-            Tyhjennä suodattimet
-          </button>
-        )}
+        <button
+          type="button"
+          className="food-filter-done"
+          onClick={() => {
+            if (filterPanel.current) filterPanel.current.open = false;
+            (empty ? filterToggle : foodSelect).current?.focus();
+          }}
+        >
+          Valmis ({available.length} / {foods.length})
+        </button>
         <p className="site-field-hint">
-          Rajaus koskee julkaistun ainesosaluettelon tietoja, myös rasvoja ja
-          öljyjä. Tarkista pakkaus mahdollisten reseptimuutosten varalta. Jos
+          Tarkista ainesosat pakkauksesta mahdollisten reseptimuutosten varalta. Jos
           koirallasi on ruoka-allergia, varmista sopiva ruoka eläinlääkäriltä.
         </p>
       </details>
+      {filtersActive && (
+        <FoodFilterSummary
+          catalog={catalog}
+          removeProtein={() => updateFilters("", excluded)}
+          removeIngredient={key => updateFilters(protein, excluded.filter(item => item !== key))}
+          reset={resetFilters}
+        />
+      )}
+      {alternatives.length > 0 && (
+        <details className="food-catalog-details">
+          <summary>Tarkista tuotetiedot ({alternatives.length})</summary>
+            <p className="site-field-hint">
+              Nämä tuotteet eivät ole osumia. Koostumuksesta tai annostuksesta puuttuu tietoja.
+            </p>
+          <ul className="space-y-3 pb-2 text-sm">
+            {alternatives.map(item => (
+              <li key={item.id}>
+                <a className="site-link" href={item.sourceUrl}>{item.name}</a>
+                {item.confirmed.length > 0 && <p>Reseptistä poissuljettu · {item.confirmed.map(key => FOOD_INGREDIENT_LABELS[key].toLocaleLowerCase("fi")).join(", ")}.</p>}
+                {item.unknown.length > 0 && <p>Poissulku vahvistamatta · {item.unknown.map(key => FOOD_INGREDIENT_LABELS[key].toLocaleLowerCase("fi")).join(", ")}.</p>}
+                {!item.hasDose && <p>Tälle ruoalle ei ole varmistettua annostaulukkoa laskurissa.</p>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {selected && (
         <details
           key={selected.id}

@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ADULT_DOG_FOODS, type AdultFeedingBand } from "@/data/adultDogFoods";
 import { FoodCatalogField } from "@/components/FoodCatalogField";
+import { useFoodCatalog } from "@/components/useFoodCatalog";
 import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
 import { FoodShopLink } from "@/features/affiliate/AffiliateLinks";
 import {
@@ -50,6 +51,7 @@ export default function AdultFoodCalculator({
   currentWeight?: number;
 }) {
   const id = useId();
+  const catalog = useFoodCatalog(ADULT_DOG_FOODS);
   const [weight, setWeight] = useState(currentWeight?.toString() ?? "");
   const { remembered, remember, notice } = useRememberedFood("adult", ADULT_DOG_FOODS);
   const [foodId, setFoodId] = useState(() =>
@@ -86,6 +88,7 @@ export default function AdultFoodCalculator({
     confirmed,
   ]);
   const stale = calculatedFor !== signature;
+  const visibleError = stale || catalog.empty ? "" : error;
   useEffect(() => {
     if (calculatedFor && !stale && !error) {
       output.current?.focus({ preventScroll: true });
@@ -108,6 +111,7 @@ export default function AdultFoodCalculator({
         }}
         onSubmit={(event) => {
           event.preventDefault();
+          if (catalog.empty) return;
           const kg = currentKg;
           if (kg === null) {
             setError(
@@ -166,8 +170,8 @@ export default function AdultFoodCalculator({
               autoComplete="off"
               value={weight}
               onChange={(event) => setWeight(event.target.value)}
-              aria-invalid={!stale && error.startsWith("Syötä paino")}
-              aria-describedby={`${id}-weight-help${!stale && error ? ` ${id}-error` : ""}`}
+              aria-invalid={visibleError.startsWith("Syötä paino")}
+              aria-describedby={`${id}-weight-help${visibleError ? ` ${id}-error` : ""}`}
               required
             />
             <p id={`${id}-weight-help`}>
@@ -180,14 +184,19 @@ export default function AdultFoodCalculator({
               id={`${id}-food`}
               name="adult-food"
               stage="adult"
-              foods={ADULT_DOG_FOODS}
+              catalog={catalog}
               label="Aikuisen koiran ruoka *"
               placeholder="Valitse käytössä oleva ruoka"
-              invalid={!stale && error.startsWith("Valitse")}
-              describedBy={!stale && error ? `${id}-error` : undefined}
+              invalid={visibleError.startsWith("Valitse")}
+              describedBy={visibleError ? `${id}-error` : undefined}
               value={foodId}
               onChange={(nextFoodId) => {
                 if (nextFoodId) trackGa4FoodStart("adult");
+                if (!nextFoodId) {
+                  setResult(undefined);
+                  setCalculatedFor("");
+                  setError("");
+                }
                 setFoodId(nextFoodId);
               }}
             />
@@ -265,25 +274,25 @@ export default function AdultFoodCalculator({
             name="adult-maintenance"
             type="checkbox"
             checked={confirmed}
-            aria-describedby={!stale && error ? `${id}-error` : undefined}
+            aria-describedby={visibleError ? `${id}-error` : undefined}
             onChange={(event) => setConfirmed(event.target.checked)}
           />{" "}
           Koira on täysikasvuinen, terve ja sopivassa painossa. Tarkistan, että
           pakkauksen tuote vastaa valintaani.
         </label>
-        {!stale && error && (
+        {visibleError && (
           <p id={`${id}-error`} role="alert">
-            {error}
+            {visibleError}
           </p>
         )}
         <p id={`${id}-next-step`} className="site-field-hint" aria-live="polite">
-          {nextStep}
+          {catalog.empty ? "Muuta rajauksia, jotta voit valita ruoan." : nextStep}
         </p>
-        <button type="submit" className="journal-button" aria-describedby={`${id}-next-step`}>
+        <button type="submit" className="journal-button" disabled={catalog.empty} aria-describedby={`${id}-next-step`}>
           Laske aikuisen ruoka-annos
         </button>
       </form>
-      {calculatedFor && stale && (
+      {calculatedFor && stale && !catalog.empty && (
         <p role="status">Tiedot muuttuivat. Laske uusi annos.</p>
       )}
       {!stale && !error && result !== undefined && food && (
