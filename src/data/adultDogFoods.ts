@@ -1,3 +1,4 @@
+import { checkedAt, newAdultTables } from "./feedingTables";
 export interface AdultFeedingBand {
   minKg: number;
   maxKg: number;
@@ -11,7 +12,8 @@ export interface AdultDogFood {
   name: string;
   lifeStage: "adult";
   nutritionType: "complete";
-  energyKcalPerKg: number;
+  energyKcalPerKg?: number;
+  idealWeight?: boolean;
   sourceUrl: string;
   sourceLocale: string;
   checkedAt: string;
@@ -192,4 +194,11 @@ export const ADULT_DOG_FOODS: readonly AdultDogFood[] = [
       { minKg: 50, maxKg: 70, full: [1650, 2100], half: [825, 1050], quarter: [415, 525] },
     ],
   },
+  ...newAdultTables.map((table): AdultDogFood => ({
+    ...table,
+    lifeStage: "adult",
+    nutritionType: "complete",
+    checkedAt,
+    feeding: table.feeding.map(([weightKg, gramsPerDay]) => ({ weightKg, gramsPerDay })),
+  })),
 ];

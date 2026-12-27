@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { Menu, PawPrint, Scale, Calculator, Book, BookOpen, Home, LogOut, PlusCircle, Dog, ChevronDown, Check, Cloud, Images } from 'lucide-react';
+import { CurrentSection } from './CurrentSection';
 import { BottomNavigation } from './BottomNavigation';
 import { useUser } from '@/contexts/UserContext';
 import { useDog } from '@/contexts/DogContext';
@@ -96,17 +97,18 @@ const NavigationWithRouter: React.FC = () => {
   };
 
   const renderPrimaryNav = (className?: string) => (
-    <ul className={cn('flex shrink-0 items-center gap-1 whitespace-nowrap', className)}>
+    <ul className={cn('primary-sections flex shrink-0 items-center gap-1 whitespace-nowrap', className)}>
       <li>
         <Link
           to="/"
           className={cn(
-            'flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2',
+            'flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-medium  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2',
             isActive('/') ? 'bg-terracotta-700 text-white shadow-sm' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
           )}
           aria-current={isActive('/') ? 'page' : undefined}
         >
           Koti
+          {isActive("/") && <CurrentSection bar="header" />}
         </Link>
       </li>
       {primaryLinks.map((item) => {
@@ -117,13 +119,14 @@ const NavigationWithRouter: React.FC = () => {
             <Link
               to={item.href === '/puppy-book' ? bookPath : item.href}
               className={cn(
-                'flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2',
+                'flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2',
                 active ? 'bg-white text-stone-900 shadow-sm border border-stone-200' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
               )}
               aria-current={active ? 'page' : undefined}
             >
               <Icon className={cn("h-4 w-4 shrink-0", active ? "text-terracotta-500" : "text-stone-400")} aria-hidden="true" />
               <span>{item.title}</span>
+              {active && <CurrentSection bar="header" />}
             </Link>
           </li>
         );
@@ -260,8 +263,13 @@ const NavigationWithRouter: React.FC = () => {
           )}
         >
           <Link to="/" aria-label="Pentulaskuri, etusivu" className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-terracotta-500 text-white shadow-sm" aria-hidden="true">
-              <PawPrint className="h-5 w-5" />
+            <span className="brand-mark" aria-hidden="true">
+              <svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 33c3-4 4-8 3-13C6 12 11 5 20 5c6 0 10 3 11 9l6 2c0 6-4 9-10 9h-3l1 7M7 29l17 3" />
+                <path d="M16 10c-4 3-5 12 0 14 5 2 7-5 5-11" />
+                <circle cx="26" cy="14" r="1.4" fill="currentColor" stroke="none" />
+                <path d="m33 16 3 1-2 2Z" fill="currentColor" />
+              </svg>
             </span>
             <span className="whitespace-nowrap text-sm font-serif font-bold text-stone-900">Pentulaskuri</span>
           </Link>
@@ -333,7 +341,7 @@ const NavigationWithRouter: React.FC = () => {
                       to="/"
                       onClick={() => setIsMobileOpen(false)}
                       className={cn(
-                        'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors duration-200 motion-reduce:transition-none',
+                        'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium ',
                         isActive('/') ? 'bg-terracotta-700 text-white shadow-sm' : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-100',
                       )}
                       aria-current={isActive('/') ? 'page' : undefined}
@@ -350,7 +358,7 @@ const NavigationWithRouter: React.FC = () => {
                           to={item.href === '/puppy-book' ? bookPath : item.href}
                           onClick={() => setIsMobileOpen(false)}
                           className={cn(
-                            'flex flex-col gap-1 rounded-xl px-4 py-3 text-left transition-colors duration-200 motion-reduce:transition-none border',
+                            'flex flex-col gap-1 rounded-xl px-4 py-3 text-left  border',
                             active ? 'bg-white text-stone-900 border-stone-200 shadow-sm' : 'bg-transparent border-transparent hover:bg-stone-100',
                           )}
                           aria-current={active ? 'page' : undefined}

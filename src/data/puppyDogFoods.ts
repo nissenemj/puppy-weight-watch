@@ -1,6 +1,8 @@
+import { checkedAt, newPuppyTables } from "./feedingTables";
 type FeedingRow = {
   weightKg: string;
   gramsPerDay: readonly (number | null)[];
+  upperGrams?: readonly (number | null)[];
   dryGramsWithOnePouch?: readonly (number | null)[];
   sourceNote?: string;
 };
@@ -10,6 +12,8 @@ export interface PuppyDogFood {
   name: string;
   energyKcalPerKg?: number;
   sourceUrl: string;
+  currentWeight?: boolean;
+  tableNote?: string;
   chartUrl?: string;
   pouchWeightG?: number;
   dryFoodWithOnePouch?: string;
@@ -284,4 +288,5 @@ export const PUPPY_DOG_FOODS: readonly PuppyDogFood[] = [
       { weightKg: "44", gramsPerDay: [311,408,451,534,606,608,604,563,526,481,439,436,431,null] },
     ],
   },
+  ...newPuppyTables.map((table) => ({ ...table, checkedAt })),
 ];

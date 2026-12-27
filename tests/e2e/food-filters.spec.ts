@@ -31,12 +31,16 @@ test("puppy search preserves exclusions, explains missing data and lets the user
   await expect(result).toHaveCount(0);
   await expect(store).toHaveCount(0);
   await expect(food).toHaveValue("");
-  await expect(catalog.getByRole("status")).toContainText("3 / 10");
+  await expect(catalog.getByRole("status")).toContainText("10 / 31");
   await search.fill("ei löydy");
   await expect(catalog.getByText(/Ainesosaa ei löytynyt/)).toBeVisible();
   await search.fill("kana");
   await catalog.getByRole("checkbox", { name: "Kana", exact: true }).check();
-  await catalog.getByRole("button", { name: "Valmis (0 / 10)" }).click();
+  await expect(catalog.getByRole("status")).toContainText("3 / 31");
+  await expect(food.locator("option")).toHaveCount(4);
+  await search.fill("herne");
+  await catalog.getByRole("checkbox", { name: "Herne", exact: true }).check();
+  await catalog.getByRole("button", { name: "Valmis (0 / 31)" }).click();
   await expect(search).toBeHidden();
   await expect(summary).toBeFocused();
   await expect(food).toBeDisabled();
@@ -44,11 +48,11 @@ test("puppy search preserves exclusions, explains missing data and lets the user
     page.getByText("Valitse ensin käytössä oleva penturuoka."),
   ).toHaveCount(0);
   const status = catalog.getByRole("status");
-  await expect(status).toContainText("9 tuotteessa on");
-  await expect(status).toContainText("1 tuotteen tiedot eivät riitä");
+  await expect(status).toContainText("29 tuotteessa on");
+  await expect(status).toContainText("2 tuotteen tiedot eivät riitä");
   await catalog.getByText(/Miksi ruokia jäi pois/).click();
   const reasons = catalog.locator(".food-filter-reasons li");
-  await expect(reasons).toHaveCount(10);
+  await expect(reasons).toHaveCount(31);
   await expect(reasons.filter({ hasText: "kananrasva" })).toHaveCount(2);
   await expect(reasons.filter({ hasText: "Mini Puppy Gravy" })).toContainText(
     "Poissulku vahvistamatta",
@@ -63,13 +67,15 @@ test("puppy search preserves exclusions, explains missing data and lets the user
     ),
   ).toBe(true);
 
+  await catalog.getByRole("button", { name: "Poista rajaus Herne" }).click();
+  await expect(food.locator("option")).toHaveCount(4);
   await catalog
     .getByRole("button", { name: "Poista rajaus Kana", exact: true })
     .click();
   const wheat = catalog.getByRole("button", { name: "Poista rajaus Vehnä" });
   await expect(wheat).toBeFocused();
   await expect(food).toBeEnabled();
-  await expect(food.locator("option")).toHaveCount(4);
+  await expect(food.locator("option")).toHaveCount(11);
   await summary.click();
   await expect(search).toHaveValue("");
   await expect(catalog.getByRole("checkbox", { name: "Vehnä" })).toBeChecked();
@@ -78,7 +84,7 @@ test("puppy search preserves exclusions, explains missing data and lets the user
   ).not.toBeChecked();
   await wheat.press("Enter");
   await expect(summary).toBeFocused();
-  await expect(food.locator("option")).toHaveCount(11);
+  await expect(food.locator("option")).toHaveCount(32);
 });
 
 test("adult protein and excluded ingredients can be removed separately without submitting", async ({
@@ -106,7 +112,7 @@ test("adult protein and excluded ingredients can be removed separately without s
   ).toBeFocused();
   await expect(food).toHaveValue("hauhau-lammas-riisi-kaura-adult-fi");
   await catalog.getByRole("button", { name: "Tyhjennä suodattimet" }).click();
-  await expect(food.locator("option")).toHaveCount(10);
+  await expect(food.locator("option")).toHaveCount(77);
   await expect(
     catalog.getByRole("group", { name: "Valitut rajaukset" }),
   ).toHaveCount(0);

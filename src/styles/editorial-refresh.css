@@ -1,13 +1,13 @@
 /* Shared colors for the public home, book, tools and guide index. */
 :root {
-  --editorial-forest: #223e32;
-  --editorial-deep: #1c352a;
-  --editorial-cream: #f8f3e8;
-  --editorial-paper: #fffaf0;
-  --editorial-ink: #292b23;
-  --editorial-muted: #554e42;
+  --editorial-forest: #174438;
+  --editorial-deep: #0d362c;
+  --editorial-cream: #f8f6ef;
+  --editorial-paper: #fffef9;
+  --editorial-ink: #202f29;
+  --editorial-muted: #4c564e;
   --editorial-tint: #e5e9dd;
-  --editorial-edge: #d6cbb8;
+  --editorial-edge: #cdd3c7;
   --editorial-accent: #963f2d;
 }
 
@@ -54,18 +54,6 @@
   .site-home .site-home-hero > div { container-type: inline-size; }
   .site-frame .site-home-hero h1 { font-size: clamp(2.25rem, 12.35cqi, 4.25rem); }
 }
-.site-home-hero h1 em::after {
-  content: "";
-  position: absolute;
-  width: 52%;
-  bottom: -.13em;
-  height: .14em;
-  right: 3%;
-  border-top: .036em solid #bd753c;
-  border-radius: 50%;
-  transform: rotate(-2deg);
-  pointer-events: none;
-}
 .site-home-weighing {
   display: flex;
   flex-wrap: wrap;
@@ -108,53 +96,6 @@
 .site-frame .site-tool p.text-stone-500,
 .site-frame :is(.site-tool, .site-guides) .site-page-intro p {
   color: var(--editorial-muted);
-}
-.site-home .site-home-photo {
-  position: relative;
-  margin: .55rem .6rem 0 0;
-  --home-radius: .5rem 32% .5rem .5rem / .5rem 42% .5rem .5rem;
-}
-.site-home .site-home-photo::before {
-  content: "";
-  position: absolute;
-  inset: -.5rem -.55rem 2.4rem .55rem;
-  border: 1px solid #b5945d;
-  border-radius: var(--home-radius);
-}
-.home-paw-trail {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  color: #885031;
-  transform: rotate(35deg);
-}
-.home-paw-trail svg {
-  width: clamp(1.1rem, 2vw, 2rem);
-  height: auto;
-  stroke-width: 1.4;
-  fill: #edd2a4;
-}
-.home-paw-trail svg + svg {
-  transform: translate(68%, 13%) rotate(9deg);
-}
-.site-home .site-home-photo img {
-  position: relative;
-  border-radius: var(--home-radius);
-  aspect-ratio: 1.37;
-  object-position: center 20%;
-}
-.site-home .site-home-photo figcaption {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .1rem .75rem;
-  justify-content: space-between;
-  margin: .5rem 0 0;
-  color: var(--editorial-muted);
-}
-.site-home-photo figcaption span {
-  font: italic 1rem Georgia, serif;
 }
 .site-home .site-home-hero {
   column-gap: clamp(1.5rem, 4vw, 4.5rem);
@@ -624,4 +565,292 @@
 @media (min-width: 640px) {
   .meal-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .meal-photo figcaption { padding: 1rem 1.25rem 1rem 0; }
+}
+
+/* The same masthead and section marker wrap every route. */
+.site-frame > header, .site-frame > header nav, .site-frame .bottom-tabs {
+  background: var(--editorial-paper);
+  border-color: var(--editorial-edge);
+  color: var(--editorial-deep);
+}
+.site-frame .brand-mark {
+  color: var(--editorial-accent);
+  flex-shrink: 0;
+}
+.site-frame .brand-mark + span {
+  font: 600 1.36rem/1 Georgia, serif;
+  letter-spacing: -.05em;
+  color: var(--editorial-deep);
+}
+.site-frame :is(.primary-sections, .bottom-tabs) a {
+  position: relative;
+  color: var(--editorial-muted);
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  transition: none;
+}
+.site-frame .primary-sections a svg { color: currentColor; }
+.site-frame :is(.primary-sections, .bottom-tabs) a:hover {
+  background: var(--editorial-tint);
+}
+.site-frame :is(.primary-sections, .bottom-tabs) a[aria-current] {
+  color: var(--editorial-deep);
+  font-weight: 650;
+}
+.current-section {
+  position: absolute;
+  pointer-events: none;
+  inset-inline: .82rem;
+  height: 3px;
+  margin-inline: auto;
+  background: var(--editorial-accent);
+}
+.current-section--header { bottom: 0; }
+.current-section--mobile { top: 0; max-width: 2rem; }
+.tab-badge {
+  position: absolute;
+  top: -.25rem;
+  right: -.5rem;
+  padding-inline: .25rem;
+  border-radius: 1rem;
+  font-size: .65rem;
+  color: white;
+  background: var(--editorial-accent);
+}
+.site-frame .site-footer,
+.site-frame .site-footer :is(h2, p, a, nav, section, div) {
+  color: var(--editorial-forest);
+  border-color: var(--editorial-edge);
+}
+.site-frame .site-footer-newsletter {
+  background: var(--editorial-tint);
+  padding: clamp(1.1rem, 3vw, 2.5rem);
+}
+.site-frame .site-footer-newsletter button[type=submit] {
+  background: var(--editorial-forest);
+  color: var(--editorial-paper);
+}
+.site-home .home-byline {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font: 650 .71rem/1.5 system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--editorial-accent);
+  margin: 0 0 1.15rem;
+}
+.home-byline::before {
+  content: "";
+  width: 2rem;
+  border-top: 1px solid currentColor;
+}
+.site-home .site-home-hero h1 em { font-weight: 400; }
+.site-home .site-home-photo { margin: 0; }
+.site-home .album-window {
+  overflow: hidden;
+  border-radius: .45rem;
+  background: var(--editorial-tint);
+}
+.site-home .album-window img { aspect-ratio: 1.16; }
+.site-home .site-home-photo figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin: .72rem 0 0;
+  color: var(--editorial-muted);
+}
+.site-home-photo figcaption > div:first-child > span {
+  display: block;
+  font: italic 1.1rem/1.2 Georgia, serif;
+  color: var(--editorial-forest);
+}
+.site-home-photo .owner-photo-credit { margin: 0; font-size: .75rem; }
+.album-controls {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+.site-home .album-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: var(--editorial-forest);
+  border: 1px solid #87978b;
+  border-radius: 50%;
+  transition: none;
+}
+.site-home .album-controls button:is(:hover, :focus-visible) {
+  background: var(--editorial-forest);
+  color: var(--editorial-paper);
+}
+.site-frame :is(.site-home-actions, .home-book-links) a,
+.site-frame .site-food-page button { transition: none; }
+.site-frame .site-home .site-book-feature {
+  border-block: 1px solid var(--editorial-edge);
+  background: var(--editorial-tint);
+  border-radius: 0;
+  box-shadow: none;
+}
+.site-frame .site-guide-section > h2 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  letter-spacing: -.04em;
+  color: var(--editorial-deep);
+}
+.site-frame .site-guide-link {
+  border-color: var(--editorial-edge);
+  color: var(--editorial-accent);
+}
+.site-frame .site-guide-link p { color: var(--editorial-muted); }
+.site-frame .site-guide-link a { color: var(--editorial-forest); }
+.site-frame .site-guide-link a:hover { color: var(--editorial-accent); }
+.site-frame .site-food-page :is(.food-input-panel, .adult-food-panel, .food-notes-panel, .food-result-panel) {
+  border-radius: .45rem;
+  box-shadow: none;
+}
+.site-frame .site-food-page .food-choice-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: .6rem;
+}
+.site-frame .food-catalog :is(.food-choice-label, .food-lookup) button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .4rem;
+  color: var(--editorial-forest);
+  background: transparent;
+  text-align: left;
+  font: 600 .925rem/1.45 system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: .26em;
+  padding: .4rem 0;
+  width: auto;
+  border: 0;
+  box-shadow: none;
+}
+.site-frame .food-lookup input {
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+  min-height: 48px;
+  background: white;
+  border: 1px solid #6f8373;
+  border-radius: .25rem;
+  padding: .65rem;
+}
+.site-frame .food-lookup p { font: 400 .875rem/1.6 system-ui, sans-serif; margin: .5rem 0; }
+.food-lookup ul {
+  max-height: min(18rem, 38vh);
+  overflow-y: auto;
+  scroll-padding: .45rem;
+  overscroll-behavior: contain;
+  padding: .42rem;
+}
+.site-frame .food-catalog .food-lookup li button {
+  width: 100%;
+  text-decoration: none;
+  padding: .65rem .5rem;
+  border-top: 1px solid var(--editorial-edge);
+  border-radius: 0;
+}
+.site-frame .food-lookup li button:is(:hover, :focus) { background: var(--editorial-tint); }
+.food-match-summary {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .75rem;
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--editorial-forest);
+}
+.food-match-summary > div { flex: 1; background: var(--editorial-tint); }
+.food-match-summary > div > div {
+  height: .25rem;
+  background: var(--editorial-forest);
+  transform-origin: left center;
+}
+.site-frame .food-catalog input[type=checkbox] { accent-color: var(--editorial-forest); }
+.site-frame .food-catalog-checkboxes label:has(input:checked) {
+  color: var(--editorial-deep);
+  background: var(--editorial-tint);
+  border-color: var(--editorial-forest);
+}
+@media (max-width: 767px) {
+  .site-home .album-window img { aspect-ratio: 1.34; }
+  .site-frame .site-home-hero { padding-block: .5rem 1.6rem; }
+  .site-home .home-byline { margin-bottom: .85rem; font-size: .65rem; }
+  .site-frame .site-home-hero h1 { margin-bottom: 1rem; }
+  .site-home .site-home-lead { line-height: 1.58; margin-bottom: 1.25rem; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-frame, .site-frame *, .site-frame *::before, .site-frame *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+.site-frame .site-food-page :is(.dog-life-stage, .food-input-panel, .adult-food-panel),
+.site-frame .site-food-page :is(.food-input-panel, .dog-life-stage, .adult-food-fields) :is(select, label, .food-panel-title, .food-catalog-details, .site-field-hint),
+.site-frame .food-input-panel > div:first-child p,
+.site-frame .site-home-hero button.site-link {
+  color: var(--editorial-forest);
+}
+.site-frame .site-food-page :is(select, input[type=text]) {
+  border-color: #768a7a;
+  border-radius: .25rem;
+  font-size: 1rem;
+}
+.site-frame .site-food-page .food-panel-title {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  letter-spacing: -.03em;
+  margin-bottom: .35rem;
+}
+.site-frame .food-catalog-details { border-color: var(--editorial-edge); }
+.site-frame .feeding-charts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding-block: 1rem;
+  margin-block: 1.5rem;
+  border-block: 1px solid var(--editorial-edge);
+  color: var(--editorial-forest);
+}
+.site-frame .feeding-charts h2 { font: 400 1.55rem/1.2 Georgia, serif; margin: 0; }
+.feeding-charts > div { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+.feeding-charts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .925rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .26em;
+}
+@media (max-width: 520px) {
+  .site-frame .site-food-page .site-page-intro {
+    padding: .25rem 0 1rem;
+    margin-bottom: 1rem;
+  }
+  .site-frame .site-food-page .site-page-intro p { line-height: 1.5; }
+  .site-frame .site-food-page :is(.food-input-panel, .adult-food-panel) {
+    padding: 1rem 0;
+    background: transparent;
+    border-radius: 0;
+    border-width: 1px 0 0;
+  }
+  .site-frame .site-food-page .food-input-panel > div { padding: 0; }
+  .site-frame .site-food-page .food-input-panel > div:first-child { padding-bottom: .75rem; }
 }

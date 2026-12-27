@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, Scale, Book, Calculator, BookOpen, type LucideIcon } from 'lucide-react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { CurrentSection } from './CurrentSection';
 import { cn } from '@/lib/utils';
 import { trackTabChanged } from '@/utils/analytics';
 
@@ -53,7 +53,6 @@ interface BottomNavigationProps {
 
 export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, badges = {} }) => {
   const location = useLocation();
-  const reduceMotion = useReducedMotion();
   const [previousTab, setPreviousTab] = useState<string>();
 
   const isActive = (path: string) => {
@@ -62,10 +61,6 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, ba
   };
 
   const handleTabClick = (tabLabel: string) => {
-    if ('vibrate' in navigator) {
-      navigator.vibrate(10);
-    }
-
     // Track tab change
     trackTabChanged(tabLabel, previousTab);
     setPreviousTab(tabLabel);
@@ -73,7 +68,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, ba
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-stone-200/50 bg-white/95 backdrop-blur-xl md:hidden"
+      className="fixed bottom-0 left-0 right-0 z-50 bottom-tabs border-t md:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label="Alapalkin navigaatio"
     >
@@ -90,7 +85,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, ba
               to={href}
               onClick={() => handleTabClick(item.label)}
               className={cn(
-                'relative flex min-h-[56px] touch-target flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2 active:bg-stone-100 active:scale-95',
+                'relative flex min-h-[56px] touch-target flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500/60 focus-visible:ring-offset-2 active:bg-stone-100',
                 active
                   ? 'text-terracotta-600'
                   : 'text-stone-600 hover:text-terracotta-500',
@@ -98,57 +93,16 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ bookPath, ba
               aria-label={item.ariaLabel}
               aria-current={active ? 'page' : undefined}
             >
-              {active && (
-                <span
-                  aria-hidden="true"
-                  data-active-indicator
-                  className="pointer-events-none absolute left-1/2 top-0 h-1 w-10 -translate-x-1/2 rounded-full bg-terracotta-500"
-                />
-              )}
+              {active && <CurrentSection bar="mobile" />}
               <div className="relative">
-                <motion.div
-                  animate={{
-                    scale: active && !reduceMotion ? 1.1 : 1,
-                    rotate: active && !reduceMotion ? [0, -10, 10, 0] : 0,
-                  }}
-                  transition={{
-                    scale: { type: "spring", stiffness: 400, damping: 17 },
-                    rotate: { duration: 0.3 }
-                  }}
-                >
-                  <Icon
-                    className="h-5 w-5 transition-all duration-200"
-                    aria-hidden={true}
-                  />
-                </motion.div>
-
-                {/* Badge indicator */}
-                <AnimatePresence>
-                  {badge && (
-                    <motion.span
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0, opacity: 0 }}
-                      transition={{ type: "spring", stiffness: 500, damping: 25 }}
-                      className="absolute -right-2 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-md"
-                      aria-label={`${badge} uutta`}
-                    >
-                      {typeof badge === 'number' && badge > 99 ? '99+' : badge}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                {badge && (
+                  <span className="tab-badge" aria-label={`${badge} uutta`}>
+                    {typeof badge === 'number' && badge > 99 ? '99+' : badge}
+                  </span>
+                )}
               </div>
-
-              <motion.span
-                className="transition-all"
-                animate={{
-                  fontWeight: active ? 600 : 500,
-                  scale: active && !reduceMotion ? 1.05 : 1
-                }}
-                transition={{ duration: 0.2 }}
-              >
-                {item.label}
-              </motion.span>
+              <span>{item.label}</span>
             </Link>
           );
         })}

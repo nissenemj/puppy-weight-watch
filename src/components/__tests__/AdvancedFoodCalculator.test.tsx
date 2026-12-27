@@ -129,6 +129,8 @@ describe("valmistajan penturuokataulukko", () => {
     renderCalculator();
     fireEvent.click(screen.getByText("Suodata proteiinin ja ainesosien mukaan"));
     for (const name of ["Vehnä", "Kana"]) fireEvent.click(screen.getByRole("checkbox", { name }));
+    expect(within(screen.getByLabelText("Käytössä oleva penturuoka")).getAllByRole("option")).toHaveLength(4);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Herne" }));
     fireEvent.click(screen.getByText(/Tarkista tuotetiedot/));
     const mush = screen.getByRole("link", { name: /MUSH Everyday Iceblue/ }).closest("li")!;
     expect(mush).toHaveTextContent("Reseptistä poissuljettu · kana");
@@ -202,7 +204,7 @@ describe("valmistajan penturuokataulukko", () => {
     select("Eläinproteiinin lähde", "lamb");
     expect(food).toHaveValue("brit-care-hypoallergenic-puppy");
     expect(screen.getByRole("region", { name: "Pennun ruoka-annoksen tulos" })).toBeInTheDocument();
-    expect(within(food).getAllByRole("option")).toHaveLength(3);
+    expect(within(food).getAllByRole("option")).toHaveLength(5);
 
     const chicken = screen.getByRole("checkbox", { name: /^Kana$/ });
     fireEvent.click(chicken);
@@ -213,7 +215,7 @@ describe("valmistajan penturuokataulukko", () => {
     expect(screen.getByText(/ei löydy laskuriruokaa/i)).toBeInTheDocument();
 
     fireEvent.click(chicken);
-    expect(within(food).getAllByRole("option")).toHaveLength(3);
+    expect(within(food).getAllByRole("option")).toHaveLength(5);
     fireEvent.click(screen.getByRole("button", { name: "Tyhjennä suodattimet" }));
     expect(within(food).getAllByRole("option")).toHaveLength(PUPPY_DOG_FOODS.length + 1);
   });

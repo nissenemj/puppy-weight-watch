@@ -1,6 +1,6 @@
 import React from "react";
 import { Navigation } from "./Navigation";
-import { motion, useReducedMotion } from "framer-motion";
+import { MotionConfig } from "framer-motion";
 
 interface PageLayoutProps {
   children: React.ReactNode;
@@ -11,17 +11,15 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   children,
   className = "",
 }) => {
-  const reduceMotion = useReducedMotion();
-
   return (
     <div className="site-frame min-h-screen bg-white text-stone-900 font-sans selection:bg-terracotta-200">
-      {/* Navigation Wrapper */}
-      <Navigation>
-        {/* Main Content Container */}
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className={`
+      <MotionConfig reducedMotion="user">
+        <Navigation>
+          {/* Main Content Container */}
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className={`
         relative
         w-full
         max-w-full
@@ -39,17 +37,11 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
         focus-visible:outline-terracotta-700
         ${className}
       `}
-        >
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: -10 }}
-            transition={{ duration: reduceMotion ? 0 : 0.3, ease: "easeOut" }}
           >
             {children}
-          </motion.div>
-        </main>
-      </Navigation>
+          </main>
+        </Navigation>
+      </MotionConfig>
     </div>
   );
 };
