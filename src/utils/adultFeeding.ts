@@ -56,7 +56,8 @@ export function adultFoodAmount(
     ![1, 2, 3, 4].includes(meals)
   )
     throw new Error("Tarkista paino (0,1–150 kg) ja aterioiden määrä.");
-  if (!Number.isFinite(food.energyKcalPerKg) || food.energyKcalPerKg <= 0)
+  const energy = food.energyKcalPerKg;
+  if (energy !== undefined && (!Number.isFinite(energy) || energy <= 0))
     throw new Error("Ruoan ilmoitettu energiasisältö puuttuu.");
   const weightError = adultFoodWeightError(weight, food);
   if (weightError) throw new Error(weightError);
@@ -68,13 +69,14 @@ export function adultFoodAmount(
     return {
       gramsPerDay: row.gramsPerDay,
       gramsPerMeal: row.gramsPerDay / meals,
-      kcalPerDay: (row.gramsPerDay * food.energyKcalPerKg) / 1000,
+      kcalPerDay: energy === undefined ? null : (row.gramsPerDay * energy) / 1000,
       coefficient: null,
     };
   }
+  if (!energy) throw new Error("Ruoan ilmoitettu energiasisältö puuttuu.");
   const coefficient = ADULT_ACTIVITIES[activity].coefficient;
   const kcalPerDay = coefficient * weight ** 0.75;
-  const gramsPerDay = (kcalPerDay * 1000) / food.energyKcalPerKg;
+  const gramsPerDay = (kcalPerDay * 1000) / energy;
   return {
     gramsPerDay,
     gramsPerMeal: gramsPerDay / meals,

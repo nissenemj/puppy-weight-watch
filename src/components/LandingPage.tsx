@@ -3,13 +3,12 @@ import { TrailMapLink } from "@/components/TrailMapLink";
 import { GuestMemory } from "@/components/GuestMemory";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, PawPrint, ShoppingBag, Shield, HeartHandshake, MessageCircle, Plus } from "lucide-react";
+import { ArrowRight, BookOpen, ShoppingBag, Shield, HeartHandshake, MessageCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import { useGuestAuth } from "@/contexts/GuestAuthContext";
-import puppyHome from "@/assets/editorial-home.webp";
-import puppyHomeSmall from "@/assets/editorial-home-small.webp";
+import { HomeAlbum } from "./HomeAlbum";
 import sunsetPhoto from "@/assets/guide-photos/ilta-kalliolla.webp";
 import { BookPhotoSpread } from "@/components/BookPhotoSpread";
 import { day, formatDay } from "@/features/annual-book/model";
@@ -75,12 +74,13 @@ export default function LandingPage() {
       />
       <section className="site-home-hero" aria-labelledby="home-title">
         <div>
+          {!lastWeight && <p className="home-byline">Kasvu · Ruokinta · Muistot</p>}
           <h1 id="home-title">
             Pennun arki, <em>päivä kerrallaan.</em>
           </h1>
-          <p className="site-home-lead">
-            Laske päiväannos, seuraa pennun kasvua ja tallenna päivän muisto. Voit aloittaa ilman tiliä.
-          </p>
+          {!lastWeight && <p className="site-home-lead">
+            Laske päiväannos, seuraa pennun kasvua ja tallenna yhteiset hetket. Voit aloittaa ilman tiliä.
+          </p>}
           {lastWeight && (
             <section className="site-home-weighing" aria-labelledby="home-last-weighing">
               <div>
@@ -133,22 +133,7 @@ export default function LandingPage() {
           </div>
           <GuestMemory onHasMemory={setHasMemory} />
         </div>
-        <figure className="site-home-photo">
-          <div className="home-paw-trail" aria-hidden="true">
-            <PawPrint /><PawPrint />
-          </div>
-          <img
-            src={puppyHome}
-            srcSet={`${puppyHomeSmall} 624w, ${puppyHome} 1152w`}
-            sizes="(min-width:1024px) 50vw,100vw"
-            width={1152}
-            height={1000}
-            alt="Punaruskea pentu istuu puuportaiden vieressä."
-            fetchPriority="high"
-            decoding="async"
-          />
-          <figcaption><span>Ensimmäinen kesä</span><PhotoCredit /></figcaption>
-        </figure>
+        <HomeAlbum />
       </section>
       <section className="site-book-feature" aria-labelledby="home-book-title">
         <div>

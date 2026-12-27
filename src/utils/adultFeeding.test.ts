@@ -41,7 +41,7 @@ describe("adult maintenance feeding", () => {
   it("uses product-specific ME with the FEDIAF activity equation, without extra age or breed multipliers", () => {
     const result = adultFoodAmount(30, ADULT_DOG_FOODS[0], "energy", "low", 2)!;
     expect(result.kcalPerDay).toBeCloseTo(95 * 30 ** 0.75, 8);
-    expect(result.gramsPerDay).toBeCloseTo(result.kcalPerDay / 3.8, 8);
+    expect(result.gramsPerDay).toBeCloseTo(result.kcalPerDay! / 3.8, 8);
     expect(result.gramsPerMeal * 2).toBeCloseTo(result.gramsPerDay, 8);
     const other = adultFoodAmount(30, ADULT_DOG_FOODS[2], "energy", "low", 2)!;
     expect(other.kcalPerDay).toBe(result.kcalPerDay);
@@ -57,7 +57,7 @@ describe("adult maintenance feeding", () => {
         .gramsPerDay,
     ).toBe(320);
     for (const food of ADULT_DOG_FOODS) {
-      expect(food.sourceUrl).toMatch(/^https:\/\/(hauhau\.fi|brit\.pet|brit-petfood\.com|www\.royalcanin\.com|primadog\.fi)\//);
+      expect(food.sourceUrl).toMatch(/^https:\/\/(hauhau\.fi|brit\.pet|brit-petfood\.com|www\.royalcanin\.com|primadog\.fi|happydog\.de|www\.hillspet\.fi)\//);
       expect(food.lifeStage).toBe("adult");
       expect(food.nutritionType).toBe("complete");
       expect(food.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);

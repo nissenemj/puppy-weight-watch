@@ -1,4 +1,10 @@
+import { newAdultTables, newPuppyTables } from "./feedingTables";
+
 const ANIMAL_INGREDIENTS = {
+  duck: "Ankka",
+  horse: "Hevonen",
+  rabbit: "Kani",
+  ostrich: "Strutsi",
   chicken: "Kana",
   turkey: "Kalkkuna",
   poultry: "Siipikarja",
@@ -65,6 +71,7 @@ const royalCaninMixed = {
 export const DOG_FOOD_INGREDIENTS: Readonly<
   Partial<Record<string, FoodIngredients>>
 > = {
+  ...Object.fromEntries([...newPuppyTables, ...newAdultTables].map(({ id, recipe }) => [id, recipe])),
   "royal-canin-mini-puppy-gravy": {
     proteins: [], ingredients: [], crudeProteinPercent: 8,
     unspecifiedAnimal: true, confirmedAbsent: [],
@@ -159,7 +166,7 @@ export function matchesFoodIngredients(
   if (protein === "poultry") {
     if (
       !recipe.proteins.some((source) =>
-        ["poultry", "chicken", "turkey"].includes(source),
+        ["poultry", "chicken", "turkey", "duck"].includes(source),
       )
     )
       return false;
@@ -173,9 +180,9 @@ export function matchesFoodIngredients(
 export function ingredientState(recipe: FoodIngredients, key: FoodIngredient) {
   const ingredients = [...recipe.proteins, ...recipe.ingredients];
   if (ingredients.includes(key)) return "present";
-  if (key === "poultry" && (ingredients.includes("chicken") || ingredients.includes("turkey"))) return "present";
+  if (key === "poultry" && (ingredients.includes("chicken") || ingredients.includes("turkey") || ingredients.includes("duck"))) return "present";
   if (recipe.confirmedAbsent) return recipe.confirmedAbsent.includes(key) ? "absent" : "unknown";
   if (recipe.unspecifiedAnimal && key in ANIMAL_INGREDIENTS) return "unknown";
-  if ((key === "chicken" || key === "turkey") && ingredients.includes("poultry")) return "unknown";
+  if ((key === "chicken" || key === "turkey" || key === "duck") && ingredients.includes("poultry")) return "unknown";
   return "absent";
 }

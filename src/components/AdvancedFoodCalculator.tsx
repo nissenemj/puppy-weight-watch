@@ -23,7 +23,11 @@ const grams = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 });
 const calories = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 0 });
 const checkedDate = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC" });
 
-function MealSplit({ dailyGrams, wetPouchGrams }: { dailyGrams: number; wetPouchGrams?: number }) {
+function portion(low: number, high?: number | null) {
+  return high == null ? grams.format(low) : `${grams.format(low)}–${grams.format(high)}`;
+}
+
+function MealSplit({ dailyGrams, upperGrams, wetPouchGrams }: { dailyGrams: number; upperGrams?: number | null; wetPouchGrams?: number }) {
   const [meals, setMeals] = useState("");
   const count = Number(meals);
 
@@ -40,7 +44,7 @@ function MealSplit({ dailyGrams, wetPouchGrams }: { dailyGrams: number; wetPouch
       <p aria-live="polite">
         {count > 0 && (wetPouchGrams !== undefined
           ? `${grams.format(wetPouchGrams / count)} g märkäruokaa ja ${grams.format(dailyGrams / count)} g nappuloita / ateria.`
-          : `${grams.format(dailyGrams / count)} g / ateria, ${count} ${count === 1 ? "ateria" : "ateriaa"} päivässä.`)}
+          : `${portion(dailyGrams / count, upperGrams ? upperGrams / count : null)} g / ateria, ${count} ${count === 1 ? "ateria" : "ateriaa"} päivässä.`)}
       </p>
     </details>
   );
@@ -68,6 +72,8 @@ export default function AdvancedFoodCalculator({
   const mixed = Boolean(mixWithKibble && food?.dryFoodWithOnePouch && food.pouchWeightG);
   const chartGrams = mixed ? row?.dryGramsWithOnePouch : row?.gramsPerDay;
   const amount = sourceNote ? null : chartGrams?.[food?.ages.indexOf(age) ?? -1] ?? null;
+  const upper = row?.upperGrams?.[food?.ages.indexOf(age) ?? -1];
+  const weightLabel = food?.currentWeight ? "Pennun nykyinen paino" : "Arvioitu aikuispaino";
   const pouchesPerDay = amount !== null && food?.pouchWeightG
     ? (mixed ? 1 : amount / food.pouchWeightG)
     : undefined;
@@ -75,7 +81,7 @@ export default function AdvancedFoodCalculator({
   const nextFood = transition?.age === age ? transition.food : undefined;
   const nextStep = [
     [foodId, "Valitse ensin käytössä oleva penturuoka."],
-    [weightKg, "Valitse pennun arvioitua aikuispainoa vastaava taulukon rivi."],
+    [weightKg, food?.currentWeight ? "Valitse pennun nykyistä painoa vastaava taulukon rivi." : "Valitse pennun arvioitua aikuispainoa vastaava taulukon rivi."],
     [age, "Valitse pennun nykyistä ikää vastaava taulukon sarake."],
   ].find(([value]) => !value)?.[1];
   const dailyKcal =
@@ -100,8 +106,7 @@ export default function AdvancedFoodCalculator({
         <CardHeader>
           <h2 className="food-panel-title">Pennun ruoka-annos</h2>
           <CardDescription>
-            Valitse ruoka ja valmistajan taulukossa ilmoitettu ikä sekä arvioitu
-            aikuispaino.
+            Valitse sama tuote kuin pakkauksessa.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -141,7 +146,7 @@ export default function AdvancedFoodCalculator({
               }}
             />
             {remembered && <div className="space-y-1">
-              <p>{remembered === foodId ? "Selain muisti tämän ruoan. Tarkista pennun ikä ja arvioitu aikuispaino ennen laskemista." : "Selaimen muistissa on aiemmin valittu ruoka."}</p>
+              <p>{remembered === foodId ? "Selain muisti tämän ruoan. Tarkista pennun ikä ja taulukossa käytettävä paino ennen laskemista." : "Selaimen muistissa on aiemmin valittu ruoka."}</p>
               <button type="button" className="site-link" onClick={() => remember("")}>Unohda tallennettu ruoka</button>
             </div>}
             <span className="sr-only" aria-live="polite">{notice}</span>
@@ -165,7 +170,7 @@ export default function AdvancedFoodCalculator({
             {food && (
               <>
                 <label className="puppy-food-field">
-                  Arvioitu aikuispaino taulukossa
+                  {weightLabel} taulukossa
                   <select
                     value={weightKg}
                     onChange={(event) => setWeightKg(event.target.value)}
@@ -181,9 +186,7 @@ export default function AdvancedFoodCalculator({
                   </select>
                 </label>
                 <p id={`${id}-weight-hint`} className="site-field-hint">
-                  Valitse valmistajan ilmoittama rivi pennun arvioidun
-                  aikuispainon mukaan. Katso tarvittaessa ohje omasta
-                  ruokapakkauksestasi.
+                  {food.currentWeight ? "Käytä pennun tämänhetkistä painoa." : "Valitse valmistajan ilmoittama rivi pennun arvioidun aikuispainon mukaan."} {food.tableNote}
                 </p>
               </>
             )}
@@ -219,7 +222,7 @@ export default function AdvancedFoodCalculator({
               {row ? (
                 <table className="mb-3 w-full border-collapse text-left text-sm tabular-nums">
                   <caption className="pb-2 text-left">
-                    {sourceNote ? "Valmistajan lähdetaulukko" : "Päiväannokset"}, aikuispaino {row.weightKg} kg
+                    {sourceNote ? "Valmistajan lähdetaulukko" : "Päiväannokset"}, {food.currentWeight ? "nykyinen paino" : "aikuispaino"} {row.weightKg} kg
                     {mixed && `. Yksi ${food.pouchWeightG} g:n annospussi ja taulukon määrä ${food.dryFoodWithOnePouch} -nappuloita päivässä.`}
                   </caption>
                   <thead>
@@ -239,7 +242,7 @@ export default function AdvancedFoodCalculator({
                           {ageBand} kk
                         </th>
                         <td className="py-2">
-                          {chartGrams?.[column] != null ? grams.format(chartGrams[column]) : (
+                          {chartGrams?.[column] != null ? portion(chartGrams[column], row.upperGrams?.[column]) : (
                             transition?.age === ageBand
                               ? `Siirry ruokaan ${transition.food}`
                               : "Ei taulukkoannosta"
@@ -251,7 +254,7 @@ export default function AdvancedFoodCalculator({
                 </table>
               ) : (
                 <p className="mb-3 site-field-hint">
-                  Valitse arvioitu aikuispaino, niin näet taulukon annokset eri
+                  Valitse {weightLabel.toLocaleLowerCase("fi")}, niin näet taulukon annokset eri
                   ikäisille.
                 </p>
               )}
@@ -278,7 +281,7 @@ export default function AdvancedFoodCalculator({
             <h2 className="food-panel-title">
               {nextFood && amount === null ? "Valmistaja ohjaa vaihtamaan ruokaa" :
                 amount === null ? "Valmistajan taulukossa ei ole annosta tälle yhdistelmälle" :
-                "Valmistajan taulukkoannos"}
+                upper ? "Valmistajan annosväli" : "Valmistajan taulukkoannos"}
             </h2>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -300,7 +303,8 @@ export default function AdvancedFoodCalculator({
                   </dl>
                 ) : (
                   <>
-                    <p className="food-result-total"><strong>{grams.format(amount)} g</strong> päivässä</p>
+                    <p className="food-result-total"><strong>{portion(amount, upper)} g</strong> päivässä</p>
+                    {upper && <p>Taulukon vaihteluväli koskee koko paino- ja ikäluokkaa. Tarkista omalle pennullesi sopiva annos pakkauksesta.</p>}
                     {pouchesPerDay !== undefined && <p>{grams.format(pouchesPerDay)} annospussia päivässä ({food.pouchWeightG} g/pussi), kun pentu syö pelkkää märkäruokaa.</p>}
                   </>
                 )}
@@ -311,20 +315,20 @@ export default function AdvancedFoodCalculator({
                   </p>
                 )}
                 <p>
-                  {food.name}. Pennun ikä {age} kk, arvioitu aikuispaino {weightKg} kg.
+                  {food.name}. Pennun ikä {age} kk, {weightLabel.toLocaleLowerCase("fi")} {weightKg} kg.
                 </p>
               </>
             )}
             <p>
               <a className="journal-text-link" href={food.sourceUrl}>
-                Valmistajan annosteluohje
+                {food.chartUrl && food.currentWeight ? "Valmistajan tuotesivu" : "Valmistajan annosteluohje"}
               </a>
               {food.chartUrl && (
                 <>
                   {" "}
                   ·{" "}
                   <a className="journal-text-link" href={food.chartUrl}>
-                    Pakkauksen annostelutaulukko
+                    {food.currentWeight ? "Valmistajan annostaulukko" : "Pakkauksen annostelutaulukko"}
                   </a>
                 </>
               )}
@@ -332,7 +336,7 @@ export default function AdvancedFoodCalculator({
               {checkedDate.format(new Date(food.checkedAt))}. Tarkista ohje oman
               ruokapakkauksesi versiosta.
             </p>
-            {amount !== null && <MealSplit dailyGrams={amount} wetPouchGrams={mixed ? food.pouchWeightG : undefined} />}
+            {amount !== null && <MealSplit dailyGrams={amount} upperGrams={upper} wetPouchGrams={mixed ? food.pouchWeightG : undefined} />}
             {amount !== null && (
               <Link to="/weight-tracker#uusi-punnitus" className="site-link">
                 Tallenna pennun paino

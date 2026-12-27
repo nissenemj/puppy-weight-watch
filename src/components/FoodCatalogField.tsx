@@ -1,3 +1,5 @@
+import { motion, useReducedMotion } from "framer-motion";
+import { Search, X } from "lucide-react";
 import { getFeedProduct } from "@/features/affiliate/feedProducts";
 import { FoodRecallNotice } from "@/components/FoodRecallNotice";
 import { FoodFilterSummary } from "./FoodFilterSummary";
@@ -20,6 +22,8 @@ const ingredientOptions = (
 )
   .map((key) => ({ key, label: FOOD_INGREDIENT_LABELS[key] }))
   .sort((a, b) => a.label.localeCompare(b.label, "fi"));
+
+const fold = (text: string) => text.toLocaleLowerCase("fi").replace(/[’']/g, "").trim();
 
 const percentage = new Intl.NumberFormat("fi");
 
@@ -65,6 +69,23 @@ export function FoodCatalogField({
 }: FoodCatalogFieldProps) {
   const { foods, available, protein, excluded, setFilters, empty } = catalog;
   const [search, setSearch] = useState("");
+  const reduced = useReducedMotion();
+  const [nameQuery, setNameQuery] = useState("");
+  const [finding, setFinding] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const findButton = useRef<HTMLButtonElement>(null);
+  const words = fold(nameQuery).split(/\s+/);
+  const matches = finding && words[0] ? available.filter(food =>
+    words.every(word => fold(food.name).includes(word))) : [];
+  useEffect(() => {
+    if (finding) nameInput.current?.focus();
+    else setNameQuery("");
+  }, [finding]);
+  function pick(foodId: string) {
+    onChange(foodId);
+    setFinding(false);
+    foodSelect.current?.focus();
+  }
   const filterPanel = useRef<HTMLDetailsElement>(null);
   const filterToggle = useRef<HTMLElement>(null);
   const foodSelect = useRef<HTMLSelectElement>(null);
@@ -133,14 +154,51 @@ export function FoodCatalogField({
   return (
     <div className="food-catalog">
       <div className="puppy-food-field">
-        <label htmlFor={id}>{label}</label>
+        <div className="food-choice-label">
+          <label htmlFor={id}>{label}</label>
+          <button ref={findButton} type="button" aria-expanded={finding}
+            aria-controls={`${id}-lookup`} onClick={() => setFinding(!finding)}>
+            {finding ? <X size={16} aria-hidden /> : <Search size={16} aria-hidden />}
+            {finding ? "Sulje haku" : "Hae nimellä"}
+          </button>
+        </div>
+        <div id={`${id}-lookup`} className="food-lookup" hidden={!finding}
+          onChange={event => event.stopPropagation()}
+          onKeyDown={event => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              setFinding(false);
+              findButton.current?.focus();
+            }
+          }}>
+          <input ref={nameInput} type="text" autoComplete="off" aria-label="Ruoan nimi tai merkki"
+            placeholder="Kirjoita merkki tai tuote" value={nameQuery}
+            onChange={event => setNameQuery(event.target.value)}
+            onKeyDown={event => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (matches.length === 1) pick(matches[0].id);
+            }} />
+          <p aria-live="polite">
+            {!words[0] ? `Haussa mukana ${available.length} tuotetta.` :
+              matches.length ? `Osumia ${matches.length}. Valitse oma ruokasi.` :
+              "Ei osumia. Tarkista nimi ja ainesosarajaukset."}
+          </p>
+          {matches.length > 0 && <ul>
+            {matches.map(item => (
+              <li key={item.id}>
+                <button type="button" onClick={() => pick(item.id)}>{item.name}</button>
+              </li>
+            ))}
+          </ul>}
+        </div>
         <select
           ref={foodSelect}
           id={id}
           name={name}
           autoComplete="off"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => pick(event.target.value)}
           aria-invalid={invalid}
           aria-describedby={describedBy}
           disabled={empty}
@@ -166,6 +224,11 @@ export function FoodCatalogField({
         <summary ref={filterToggle}>
           Suodata proteiinin ja ainesosien mukaan
         </summary>
+        <div className="food-match-summary" aria-hidden="true">
+          <span>{available.length} / {foods.length} tuotetta</span>
+          <div><motion.div initial={false} animate={{ scaleX: available.length / foods.length }}
+            transition={{ duration: reduced ? 0 : 0.18, ease: "easeOut" }} /></div>
+        </div>
         <div className="food-catalog-options">
           <div className="puppy-food-field">
             <label htmlFor={`${id}-protein`}>Eläinproteiinin lähde</label>

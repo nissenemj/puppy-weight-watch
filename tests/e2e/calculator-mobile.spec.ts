@@ -189,17 +189,17 @@ for (const width of [320, 1440]) {
     await page.getByRole("button", { name: "Tyhjennä suodattimet" }).click();
     await expect(chicken).not.toBeChecked();
     await expect(fish).not.toBeChecked();
-    await expect(food.locator("option")).toHaveCount(10);
+    await expect(food.locator("option")).toHaveCount(77);
 
     const wheat = exclusions.getByRole("checkbox", { name: "Vehnä", exact: true });
     const oat = exclusions.getByRole("checkbox", { name: "Kaura", exact: true });
     await wheat.check();
-    await expect(food.locator("option")).toHaveCount(8);
+    await expect(food.locator("option")).toHaveCount(36);
     await oat.check();
-    await expect(food.locator("option")).toHaveCount(4);
+    await expect(food.locator("option")).toHaveCount(28);
     await wheat.uncheck();
     await expect(oat).toBeChecked();
-    await expect(food.locator("option")).toHaveCount(5);
+    await expect(food.locator("option")).toHaveCount(56);
   });
 }
 

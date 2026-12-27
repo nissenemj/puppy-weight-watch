@@ -52,12 +52,14 @@ export default function AdultFoodCalculator({
 }) {
   const id = useId();
   const catalog = useFoodCatalog(ADULT_DOG_FOODS);
-  const [weight, setWeight] = useState(currentWeight?.toString() ?? "");
   const { remembered, remember, notice } = useRememberedFood("adult", ADULT_DOG_FOODS);
   const [foodId, setFoodId] = useState(() =>
     requestedFood === null ? remembered : ADULT_DOG_FOODS.find((item) => item.id === requestedFood)?.id ?? "",
   );
-  const [method, setMethod] = useState<"manufacturer" | "energy">(
+  const [weight, setWeight] = useState(() =>
+    ADULT_DOG_FOODS.find(item => item.id === foodId)?.idealWeight ? "" : currentWeight?.toString() ?? "",
+  );
+  const [preferredMethod, setMethod] = useState<"manufacturer" | "energy">(
     "manufacturer",
   );
   const [activity, setActivity] = useState<AdultActivity>("low");
@@ -70,12 +72,14 @@ export default function AdultFoodCalculator({
   const [calculatedFor, setCalculatedFor] = useState("");
   const output = useRef<HTMLDivElement>(null);
   const food = ADULT_DOG_FOODS.find((item) => item.id === foodId);
+  const tableOnly = Boolean(food && !food.energyKcalPerKg);
+  const method = tableOnly ? "manufacturer" : preferredMethod;
   const currentKg = parseAdultWeight(weight);
   const usesBands = Boolean(food?.feedingBands && method === "manufacturer");
   const bands = usesBands && currentKg !== null ? food?.feedingBands?.filter(row => currentKg >= row.minKg && currentKg <= row.maxKg) ?? [] : [];
   const hasPortion = Boolean(result || bands.length);
   const nextStep = [
-    [currentKg !== null, "Syötä koiran nykyinen paino."],
+    [currentKg !== null, "Syötä koiran paino."],
     [Boolean(food), "Valitse käytössä oleva aikuisen koiran ruoka."],
     [confirmed, "Vahvista, että laskuri sopii koirallesi."],
   ].find(([ready]) => !ready)?.[1];
@@ -99,8 +103,7 @@ export default function AdultFoodCalculator({
     <section className="adult-food-panel" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>Aikuisen koiran ruoka-annos</h2>
       <p>
-        Terveen, täysikasvuisen koiran ylläpitoruokintaan sen nykyisestä
-        painosta. Kasvavan pennun, tiineen tai imettävän koiran, laihdutuksen ja
+        Terveen, täysikasvuisen koiran ylläpitoruokintaan valmistajan painotaulukon mukaan. Kasvavan pennun, tiineen tai imettävän koiran, laihdutuksen ja
         sairauden ruokinta arvioidaan erikseen.
       </p>
       <MissingFoodFeedback stage="adult" />
@@ -161,7 +164,7 @@ export default function AdultFoodCalculator({
       >
         <div className="adult-food-fields">
           <div>
-            <label htmlFor={`${id}-weight`}>Nykyinen paino (kg) *</label>
+            <label htmlFor={`${id}-weight`}>{food?.idealWeight ? "Ihannepaino (kg) *" : "Nykyinen paino (kg) *"}</label>
             <input
               id={`${id}-weight`}
               name="adult-weight"
@@ -175,8 +178,8 @@ export default function AdultFoodCalculator({
               required
             />
             <p id={`${id}-weight-help`}>
-              Esimerkiksi 12,5. Tulevaa aikuispainoa tai ikää kuukausina ei
-              tarvita.
+              {tableOnly ? `Taulukon painot (kg) · ${food?.feeding.map(row => String(row.weightKg).replace(".", ",")).join(" / ")}.`
+                : "Esimerkiksi 12,5. Tulevaa aikuispainoa tai ikää kuukausina ei tarvita."}
             </p>
           </div>
           <div>
@@ -192,6 +195,12 @@ export default function AdultFoodCalculator({
               value={foodId}
               onChange={(nextFoodId) => {
                 if (nextFoodId) trackGa4FoodStart("adult");
+                const nextFood = ADULT_DOG_FOODS.find((item) => item.id === nextFoodId);
+                if (Boolean(nextFood?.idealWeight) !== Boolean(food?.idealWeight)) {
+                  setWeight("");
+                  setConfirmed(false);
+                }
+                if (!nextFood?.energyKcalPerKg) setMethod("manufacturer");
                 if (!nextFoodId) {
                   setResult(undefined);
                   setCalculatedFor("");
@@ -201,7 +210,7 @@ export default function AdultFoodCalculator({
               }}
             />
             {remembered && <div className="space-y-1">
-              <p>{remembered === foodId ? "Selain muisti tämän ruoan. Tarkista koiran nykyinen paino ennen laskemista." : "Selaimen muistissa on aiemmin valittu ruoka."}</p>
+              <p>{remembered === foodId ? "Selain muisti tämän ruoan. Tarkista taulukossa käytettävä paino ennen laskemista." : "Selaimen muistissa on aiemmin valittu ruoka."}</p>
               <button type="button" className="site-link" onClick={() => remember("")}>Unohda tallennettu ruoka</button>
             </div>}
             <span className="sr-only" aria-live="polite">{notice}</span>
@@ -209,7 +218,9 @@ export default function AdultFoodCalculator({
             <p>Tarkista, että tuotteen nimi vastaa omaa pakkaustasi.</p>
           </div>
         </div>
-        <fieldset>
+        {food?.idealWeight && <p className="food-weight-note">Valmistajan taulukko perustuu koiran ihannepainoon. Anna se yllä olevaan painokenttään.</p>}
+        {food?.tableNote && <p>{food.tableNote}</p>}
+        {tableOnly ? <p>Vain valmistajan annostaulukko. Tuotteen energiasisältöä ei ole vahvistettu.</p> : <fieldset>
           <legend>Laskentatapa</legend>
           <label>
             <input
@@ -229,7 +240,7 @@ export default function AdultFoodCalculator({
             />{" "}
             Yleinen energia-arvio
           </label>
-        </fieldset>
+        </fieldset>}
         {method === "energy" && (
           <div>
             <label htmlFor={`${id}-activity`}>Päivittäinen aktiivisuus</label>
@@ -323,7 +334,7 @@ export default function AdultFoodCalculator({
               {method === "manufacturer" && food.tableNote && <p>{food.tableNote}</p>}
               <p>
                 {number(result.gramsPerMeal)} g / ateria, {meals} ateriaa.{" "}
-                {number(result.kcalPerDay)} kcal / päivä.
+                {result.kcalPerDay !== null && <>{number(result.kcalPerDay)} kcal / päivä.</>}
               </p>
               {result.coefficient && (
                 <p>
@@ -345,8 +356,7 @@ export default function AdultFoodCalculator({
             <>
               <h3>Valmistajan taulukossa ei ole tätä painoa.</h3>
               <p>
-                Emme päättele puuttuvaa annosta. Voit tarkistaa taulukon alta
-                tai valita yleisen energia-arvion ja laskea uudelleen.
+                Emme päättele puuttuvaa annosta. Voit tarkistaa taulukon alta{tableOnly ? "." : " tai valita yleisen energia-arvion ja laskea uudelleen."}
               </p>
             </>
           )}
@@ -381,22 +391,21 @@ export default function AdultFoodCalculator({
         <details>
           <summary>Valitun ruoan tiedot ja annostelutaulukko</summary>
           <p>
-            {food.name}. Aikuisen koiran täysravinto. {food.energyKcalPerKg}{" "}
-            kcal/kg. Taulukon annoksia ei korjata yleisillä rotu- tai
+            {food.name}. Aikuisen koiran täysravinto. {food.energyKcalPerKg && <>{food.energyKcalPerKg} kcal/kg. </>}Taulukon annoksia ei korjata yleisillä rotu- tai
             aktiivisuuskertoimilla.
           </p>
           {food.feedingBands ? <FeedingBands rows={food.feedingBands} /> : <table>
             <caption>Valmistajan päiväannokset{food.tableNote && ` · ${food.tableNote}`}</caption>
             <thead>
               <tr>
-                <th scope="col">Paino (kg)</th>
+                <th scope="col">{food.idealWeight ? "Ihannepaino" : "Paino"} (kg)</th>
                 <th scope="col">Ruokaa (g/päivä)</th>
               </tr>
             </thead>
             <tbody>
               {food.feeding.map((row) => (
                 <tr key={row.weightKg}>
-                  <td>{row.weightKg}</td>
+                  <td>{String(row.weightKg).replace(".", ",")}</td>
                   <td>{row.gramsPerDay}</td>
                 </tr>
               ))}

@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
+import { ADULT_DOG_FOODS } from "@/data/adultDogFoods";
 import { AdtractionPreferences } from "@/features/affiliate/AffiliateLinks";
 import { getCatalogFeedProduct } from "@/features/affiliate/catalogProducts";
 import { catalogFoodType, reviewFoodCatalog } from "@/data/reviewedFoods";
@@ -371,6 +374,14 @@ export default function FeedingData() {
             description="Tutustu koiranruokien tuotetietoihin ja valmistajien annosteluohjeisiin. Rajaa listaa pennullesi sopivien vaihtoehtojen löytämiseksi."
             artwork="feeding"
           />
+
+          <section aria-labelledby="feeding-charts" className="feeding-charts">
+            <h2 id="feeding-charts">Hae päiväannos ruokalaskurista</h2>
+            <div>
+              <Link to="/calculator">Penturuoat ({PUPPY_DOG_FOODS.length})</Link>
+              <Link to="/calculator?vaihe=aikuinen">Aikuisruoat ({ADULT_DOG_FOODS.length})</Link>
+            </div>
+          </section>
 
           {hasPackages && (
             <aside className="my-4" aria-label="Ruokapakkausten mainoslinkit">

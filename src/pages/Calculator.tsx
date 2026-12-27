@@ -1,3 +1,5 @@
+import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
+import { ADULT_DOG_FOODS } from "@/data/adultDogFoods";
 import { MealPhoto } from "@/components/MealPhoto";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -50,7 +52,7 @@ export default function Calculator() {
       />
       <PageIntro
         title="Ruokamäärät arkeen."
-        description="Valitse pentu tai aikuinen koira ja käytössä oleva ruoka. Näet annoksen sekä laskennan perusteet."
+        description={`Valitse oma ruokasi ja katso valmistajan päiväannos. Haussa on ${PUPPY_DOG_FOODS.length} penturuokaa ja ${ADULT_DOG_FOODS.length} aikuisruokaa.`}
       />
       <div className="dog-life-stage">
         <label htmlFor="food-life-stage">Koiran elämänvaihe</label>
