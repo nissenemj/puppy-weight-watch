@@ -61,6 +61,7 @@ const mobileLinks: PrimaryLink[] = [...primaryLinks, {
 const NavigationWithRouter: React.FC<React.PropsWithChildren> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const hasProfileControl = ['/guides/socialization', '/puppy-book'].includes(location.pathname.replace(/\/+$/, ''));
   const bottomAfterContent = ['/guides/retki', '/guides/socialization', '/weight-tracker', '/puppy-book', '/muistokirja'].includes(location.pathname.replace(/\/+$/, ''));
   const { toast } = useToast();
 
@@ -137,7 +138,7 @@ const NavigationWithRouter: React.FC<React.PropsWithChildren> = ({ children }) =
 
   const renderDogSelector = () => {
     // Only show if authenticated and has dogs
-    if (!isAuthenticated || dogs.length === 0) return null;
+    if (hasProfileControl || !isAuthenticated || dogs.length === 0) return null;
 
     return (
       <DropdownMenu>
@@ -214,9 +215,9 @@ const NavigationWithRouter: React.FC<React.PropsWithChildren> = ({ children }) =
             <DropdownMenuLabel>
               Tilin asetukset
               <span className="block break-all text-xs font-normal text-stone-600">{user.email}</span>
-              <span className="block break-words text-xs font-normal text-stone-500">
+              {!hasProfileControl && <span className="block break-words text-xs font-normal text-stone-500">
                 {dogLoading ? 'Haetaan pentua...' : activeDogName ? `Pentu: ${activeDogName}` : 'Ei pentuprofiilia'}
-              </span>
+              </span>}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
@@ -325,9 +326,9 @@ const NavigationWithRouter: React.FC<React.PropsWithChildren> = ({ children }) =
                   {user ? (
                     <div className="rounded-xl border border-terracotta-200 bg-terracotta-50 p-4">
                       <p className="break-all text-sm font-medium text-stone-900">{user.email}</p>
-                      <p className="break-words text-xs text-stone-500">
+                      {!hasProfileControl && <p className="break-words text-xs text-stone-500">
                         {dogLoading ? 'Haetaan pentua...' : activeDogName ? `Viimeksi katsottu pentu: ${activeDogName}` : 'Lisää pentuprofiili aloittaaksesi'}
-                      </p>
+                      </p>}
                       {renderDogSelector()}
                     </div>
                   ) : (

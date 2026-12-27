@@ -22,6 +22,7 @@ export type Moment = {
   image?: StoryImage;
   added?: boolean;
   page?: string;
+  observation?: string;
 };
 export type StoryInput = {
   memories: Moment[];

@@ -86,8 +86,9 @@ export default function PuppyBookSelector({ user, selectedBookId, onBookSelect }
       setBooks((data as any) || []);
       
       if (data?.length && !selectedBookId) {
-        const initialBook = data.find(({ id }) => id === searchParams.get('kirja')) ?? data[0];
-        onBookSelect(initialBook.id, initialBook as any);
+        const requested = searchParams.get('kirja');
+        const initialBook = requested ? data.find(({ id }) => id === requested) : data[0];
+        if (initialBook) onBookSelect(initialBook.id, initialBook as any);
       }
     } catch (error) {
       setLoadError(true);
@@ -177,6 +178,8 @@ export default function PuppyBookSelector({ user, selectedBookId, onBookSelect }
 
   return (
     <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0 w-full sm:max-w-sm">
+      {!selectedBookId && searchParams.has('kirja') && !books.some(b => b.id === searchParams.get('kirja')) &&
+        <p role="status">Linkin pentukirjaa ei löytynyt tililtäsi. Valitse kirja.</p>}
       {books.length > 0 ? <>
       <Select 
         value={selectedBookId || ''} 

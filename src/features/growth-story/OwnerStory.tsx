@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { useObservations } from "@/features/socialization/useObservations";
+import { asMoment, guideUrl } from "@/features/socialization/observations";
+import { bookDog } from "./sources";
+import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, ImagePlus, Scale } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
@@ -11,6 +14,7 @@ type Scope = {
   dog?: string;
   book?: string;
   initialDate?: string;
+  observation?: string;
   addPhoto?: () => void;
   onDay?: (day: string) => void;
 };
@@ -23,7 +27,15 @@ export default function OwnerStory(props: Scope) {
     <Books key={[props.owner, props.dog, props.book].join("/")} {...props} />
   );
 }
-function Books({ owner, dog, book, initialDate, addPhoto, onDay }: Scope) {
+function Books({
+  owner,
+  dog,
+  book,
+  initialDate,
+  observation,
+  addPhoto,
+  onDay,
+}: Scope) {
   const [books, setBooks] = useState<Book[] | null>(null);
   const [selected, setSelected] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -87,6 +99,7 @@ function Books({ owner, dog, book, initialDate, addPhoto, onDay }: Scope) {
         key={active.id}
         book={active}
         initialDate={initialDate}
+        observation={observation}
         onDay={onDay}
       />
       <div className="gs-actions">
@@ -113,13 +126,25 @@ function Books({ owner, dog, book, initialDate, addPhoto, onDay }: Scope) {
 function BookStory({
   book,
   initialDate,
+  observation,
   onDay,
 }: {
   book: Book;
   initialDate?: string;
+  observation?: string;
   onDay?: (day: string) => void;
 }) {
-  const [input, setInput] = useState<StoryInput>();
+  const [base, setInput] = useState<StoryInput>();
+  const dogId = bookDog(book);
+  const diary = useObservations(book.owner_id, dogId ?? "");
+  const input = useMemo(
+    () =>
+      base && {
+        ...base,
+        memories: [...base.memories, ...diary.rows.map(asMoment)],
+      },
+    [base, diary.rows],
+  );
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -151,11 +176,33 @@ function BookStory({
         </button>
       </div>
     );
-  if (!input) return <p role="status">Kootaan kuvia ja punnituksia…</p>;
+  if (!input || diary.loading)
+    return <p role="status">Kootaan kuvia ja punnituksia…</p>;
   return (
     <>
       <p className="gs-name">{input.name}</p>
-      <StoryView input={input} initialDate={initialDate} onDay={onDay} />
+      {diary.enabled && (diary.failed || !diary.online) && (
+        <p role="alert" className="gs-tip">
+          Sosiaalistamishavainnot eivät ehkä ole ajan tasalla.{" "}
+          <button type="button" onClick={() => void diary.refresh()}>
+            Yritä uudelleen
+          </button>
+        </p>
+      )}
+      <StoryView
+        input={input}
+        initialDate={initialDate}
+        observation={observation}
+        onDay={onDay}
+      />
+      {dogId && (
+        <div className="gs-actions">
+          <Link to={guideUrl(dogId)}>
+            Sosiaalistamispäiväkirja ({diary.rows.length})
+          </Link>
+          <Link to={guideUrl(dogId, "harjoitus")}>Kirjaa havainto</Link>
+        </div>
+      )}
       {input.memories.some((m) => m.added) && (
         <p className="gs-tip">
           Jos tapahtumapäivä puuttuu, käytämme muiston lisäyspäivää. Päivää voi

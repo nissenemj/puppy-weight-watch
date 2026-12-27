@@ -20,7 +20,7 @@ const PrivacyPolicy = () => {
 
             <div className="prose prose-lg max-w-none space-y-6">
               <p className="text-body-lg text-muted-foreground mb-8">
-                Viimeksi päivitetty: 8.11.2026
+                Viimeksi päivitetty: 27.12.2026
               </p>
 
               <section>
@@ -65,6 +65,7 @@ const PrivacyPolicy = () => {
                   <li>Koiran tiedot (nimi, rotu, syntymäaika)</li>
                   <li>Painomittaukset ja niiden päivämäärät</li>
                   <li>Pentukirjan merkinnät ja kuvat</li>
+                  <li>Sosiaalistamisoppaan koirakohtaiset havainnot, päivämäärät, harjoitukset, reaktiot ja omat muistiinpanot</li>
                   <li>Kuvamuokkaukseen itse valitsemasi koiran kuva, muokkausvalinnat ja tekoälyllä tuotetut kuvat</li>
                   <li>Palvelun käyttöön liittyvät tekniset tiedot (IP-osoite, selaintyyppi, käyttöjärjestelmä)</li>
                   <li>Analytiikkatiedot (sivukäynnit, toiminnot)</li>
@@ -95,6 +96,9 @@ const PrivacyPolicy = () => {
                 </ul>
                 <p className="text-body mt-4">
                   Kun poistat tilisi, poistamme kaikki henkilötietosi 30 päivän kuluessa, paitsi tiedot joita meidän on säilytettävä lain nojalla.
+                </p>
+                <p className="text-body mt-4">
+                  Sosiaalistamisoppaan kirjautuneena lisäämäsi havainnot tallentuvat tilillesi ja näkyvät saman koiran päiväkirjassa, pentukirjan aikajanalla ja kasvutarinassa eri laitteilla. Voit poistaa havainnon päiväkirjasta. Myös koiran poistaminen poistaa sen havainnot. Ilman kirjautumista merkinnät säilyvät käyttämässäsi selaimessa. Kirjautuminen ei yksin siirrä niitä tilille. Jos valitset siirron, poistamme valitut merkinnät selaimesta tallennuksen vahvistuttua. Kokeilukirjan mahdolliset kopiot ja kuvat säilyvät erikseen selaimessa.
                 </p>
                 <p className="text-body mt-4">
                   Kuvamuokkauksen lähtökuvan käyttöoikeus vanhenee vuorokaudessa. Se poistetaan tämän jälkeen automaattisessa siivouksessa käsittelyn päätyttyä. Valmiit kuvat säilyvät tilisi yksityisessä kuvahistoriassa. Pentukirjaan lisätään erillinen kopio vain pyynnöstäsi.

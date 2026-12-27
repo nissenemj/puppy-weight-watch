@@ -66,7 +66,10 @@ const PuppyBook: React.FC = () => {
   const setActiveSection = (section: string) => {
     const next = new URLSearchParams(searchParams);
     next.set('osio', sectionQueries[section]);
+    next.delete('havainto');
+    if (selectedBookId) next.set('kirja',selectedBookId);
     setSearchParams(next, { preventScrollReset: true });
+    if (selectedBookId && (section === 'timeline' || section === 'growth') && section !== activeSection) return;
     window.requestAnimationFrame(()=>{
       const content=document.getElementById('puppy-book-content');
       content?.focus({preventScroll:true});
@@ -99,6 +102,14 @@ const PuppyBook: React.FC = () => {
   };
 
   const handleBookSelect = (bookId: string, bookData: PuppyBookType) => {
+    if (bookData.owner_id !== user?.id) return;
+    if ((selectedBookId && selectedBookId !== bookId) ||
+        (searchParams.has('kirja') && searchParams.get('kirja') !== bookId)) {
+      const params = new URLSearchParams(searchParams);
+      params.set('kirja',bookId);
+      params.delete('havainto');
+      setSearchParams(params,{replace:true,preventScrollReset:true});
+    }
     setSelectedBookId(bookId);
     setBook(bookData);
   };
@@ -107,6 +118,19 @@ const PuppyBook: React.FC = () => {
     setBook(null);
     setSelectedBookId('');
   }, [user?.id]);
+
+  const linkedBook = searchParams.get('kirja');
+  const linkedObservation = searchParams.get('havainto');
+  useEffect(() => {
+    if (!selectedBookId || linkedBook !== selectedBookId ||
+        (activeSection !== 'growth' && activeSection !== 'timeline')) return;
+    const frame = window.requestAnimationFrame(() => {
+      const content = document.getElementById('puppy-book-content');
+      content?.focus({ preventScroll: true });
+      content?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedBookId, linkedBook, activeSection, linkedObservation]);
 
   // Calculate age-appropriate default month when book changes
   useEffect(() => {
@@ -216,12 +240,12 @@ const PuppyBook: React.FC = () => {
 
   return (
     <div className="puppy-journal journal-book-app">
-      {activeSection === 'growth' && <h1 className="sr-only">Pentukirja</h1>}
+      {(activeSection === 'growth'||activeSection==='timeline') && <h1 className="sr-only">Pentukirja</h1>}
       <div className="journal-book-toolbar">
         <PuppyBookSelector user={user} selectedBookId={selectedBookId} onBookSelect={handleBookSelect} />
         <div className="journal-book-toolbar-actions"><button type="button" className="journal-text-link" onClick={() => setShowSettingsDialog(true)}><SettingsIcon size={16} aria-hidden="true" /> Kirjan asetukset</button></div>
       </div>
-      {activeSection !== 'growth' && <AnimatedHeader
+      {activeSection !== 'growth' && activeSection !== 'timeline' && <AnimatedHeader
         title="Pennun oma tarina"
         subtitle="Kuvia, muistoja ja pieniä suuria hetkiä yhteiseltä matkalta."
         puppyName={book.title}
@@ -231,7 +255,7 @@ const PuppyBook: React.FC = () => {
         bannerColor={(book.theme?.bannerColor as string) || 'orange'}
       />}
       <div className="journal-book-actions">
-        {activeSection !== 'annual' && activeSection !== 'growth' && <>
+        {activeSection !== 'annual' && activeSection !== 'growth' && activeSection !== 'timeline' && <>
         <button type="button" className="journal-button" onClick={() => { setMemoryType('text'); setShowFloatingAction(true); }}><PenLine size={18} aria-hidden="true" /> Kirjoita muisto</button>
         <button type="button" className="journal-button journal-button-secondary" onClick={() => { setMemoryType('photo'); setShowFloatingAction(true); }}><CameraIcon size={18} aria-hidden="true" /> Lisää kuva</button>
         </>}
@@ -240,7 +264,7 @@ const PuppyBook: React.FC = () => {
           Vain kirjan omistaja voi avata sen Pentulaskurissa.
         </p>
       </div>
-      {activeSection !== 'annual' && activeSection !== 'growth' && <BookJourney compact onSectionChange={setActiveSection} onAddMemory={()=>{setMemoryType('photo');setShowFloatingAction(true);}} />}
+      {activeSection !== 'annual' && activeSection !== 'growth' && activeSection !== 'timeline' && <BookJourney compact onSectionChange={setActiveSection} onAddMemory={()=>{setMemoryType('photo');setShowFloatingAction(true);}} />}
       <PuppyBookNavigation
         activeSection={activeSection}
         onSectionChange={setActiveSection}
@@ -266,13 +290,9 @@ const PuppyBook: React.FC = () => {
           )}
           {activeSection === 'timeline' && (
             <motion.div
-              key="timeline"
-              initial={reduceMotion ? false : { opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, x: -20 }}
-              transition={{ duration: reduceMotion ? 0 : 0.2 }}
+              key="timeline" initial={false}
             >
-              <Timeline key={book.id} bookId={book.id} dogId={book.dog_id ?? book.puppy_id} />
+              <Timeline key={book.id} owner={user.id} bookId={book.id} dogId={book.dog_id ?? book.puppy_id} />
             </motion.div>
           )}
           {activeSection === 'milestones' && (
@@ -326,7 +346,7 @@ const PuppyBook: React.FC = () => {
         key={book.id}
         bookId={book.id}
         initialType={memoryType}
-        hideLauncher={activeSection === 'annual' || activeSection === 'growth'}
+        hideLauncher={activeSection === 'annual' || activeSection === 'growth' || activeSection === 'timeline'}
         showDialog={showFloatingAction}
         onShowDialogChange={setShowFloatingAction}
         onMemoryAdded={() => {

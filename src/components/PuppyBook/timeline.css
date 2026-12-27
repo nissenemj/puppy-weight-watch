@@ -1,0 +1,171 @@
+.ob-timeline {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: clamp(0.15rem, 2vw, 1.5rem);
+  color: #133d34;
+  overflow-wrap: anywhere;
+}
+.ob-timeline .ob-title,
+.ob-timeline .ob-intro,
+.ob-timeline .ob-date,
+.ob-timeline .ob-modes {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  flex-wrap: wrap;
+}
+.ob-timeline .ob-title,
+.ob-timeline .ob-intro {
+  justify-content: space-between;
+}
+.ob-timeline .ob-title h2,
+.ob-timeline li h3 {
+  color: inherit;
+  font:
+    normal clamp(1.9rem, 4vw, 3rem) / 1.07 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.ob-timeline :is(a, button) {
+  min-height: 44px;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.9125rem;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ob-timeline .ob-intro {
+  margin: 0.85rem 0;
+  padding: 1.15rem clamp(1rem, 3vw, 1.8rem);
+  border-radius: 0.4rem;
+  color: #fff9ef;
+  background: #153d34;
+}
+.ob-timeline .ob-intro span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #ffe09f;
+  font:
+    normal 1.65rem/1.2 Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+.ob-timeline .ob-intro p {
+  max-width: 31rem;
+  margin: 0.5rem 0;
+  color: #fff9ef;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.ob-timeline .ob-intro a {
+  padding: 0.53rem 0.92rem;
+  color: #153d34;
+  background: #ffdd97;
+  text-decoration: none;
+  border-radius: 0.37rem;
+}
+.ob-timeline .ob-modes {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #cdd8d1;
+  gap: 0.35rem clamp(0.62rem, 2.1vw, 1.25rem);
+}
+.ob-timeline .ob-modes a {
+  margin-left: auto;
+}
+.ob-timeline .ob-modes button {
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.ob-timeline .ob-modes button[aria-pressed="true"] {
+  color: #99412b;
+  font-weight: 700;
+  border-bottom-color: currentColor;
+}
+.ob-timeline ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ob-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+  padding-top: 1.4rem;
+}
+.ob-symbol {
+  width: 2.4rem;
+  aspect-ratio: 1;
+  border: 1px solid #cfdbd0;
+  display: grid;
+  place-items: center;
+  background: #f4f6ed;
+  border-radius: 50%;
+}
+.ob-timeline li:not(:last-child)::after {
+  position: absolute;
+  content: "";
+  top: 3.8rem;
+  left: 1.2rem;
+  bottom: -1.4rem;
+  border-left: 1px solid #c7d2c8;
+}
+.ob-timeline li > div + div {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #dfe5df;
+}
+.ob-date {
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: #825037;
+  font-weight: 600;
+}
+.ob-timeline li h3 {
+  font-size: clamp(1.44rem, 3vw, 1.92rem);
+  margin: 0.33rem 0;
+  letter-spacing: -0.03em;
+}
+.ob-timeline li p {
+  max-width: 60ch;
+  margin: 0.4rem 0;
+  white-space: pre-line;
+  line-height: 1.52;
+  color: #27463f;
+}
+.ob-timeline li a {
+  color: #874029;
+}
+@media (max-width: 415px) {
+  .ob-timeline .ob-modes :is(a, button) {
+    font-size: 0.84rem;
+  }
+  .ob-timeline .ob-intro a {
+    width: 100%;
+  }
+  .ob-timeline li {
+    gap: 0.65rem;
+  }
+}
+
+@media (max-width: 767px) {
+  html:has(.ob-timeline) {
+    scroll-padding-block: 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+  .site-frame:has(.ob-timeline) > :is(header, .bottom-tabs) {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+  }
+  .site-frame #main-content:has(.ob-timeline) {
+    padding-bottom: 1.25rem;
+  }
+}

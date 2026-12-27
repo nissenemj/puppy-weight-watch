@@ -1,12 +1,27 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Calendar, Plus, Clock, MapPin, Star, Scale, Activity } from '@/utils/iconImports';
-import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
-import { EmptyState } from '@/components/EmptyState';
-import AddTimelineDialog from './AddTimelineDialog';
-import { formatDay } from '@/features/annual-book/model';
-import { formatKg } from '@/features/annual-book/growth';
+import React, { useState, useEffect } from "react";
+import {
+  Calendar,
+  Footprints,
+  Scale,
+  Star,
+  Plus,
+  ArrowUpRight,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { useObservations } from "@/features/socialization/useObservations";
+import {
+  bookUrl,
+  guideUrl,
+  observationText,
+} from "@/features/socialization/observations";
+import { exerciseFor } from "@/features/socialization/field";
+import "./timeline.css";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+
+import AddTimelineDialog from "./AddTimelineDialog";
+import { formatDay } from "@/features/annual-book/model";
+import { formatKg } from "@/features/annual-book/growth";
 
 interface TimelineEntry {
   id: string;
@@ -23,15 +38,19 @@ interface TimelineEntry {
 }
 
 interface TimelineProps {
+  owner: string;
   bookId: string;
   dogId?: string;
 }
 
 const isLinkedWeight = (entry: TimelineEntry) =>
-  entry.entry_type === 'weight_measurement' &&
-  typeof entry.metadata?.weight_entry_id === 'string';
+  entry.entry_type === "weight_measurement" &&
+  typeof entry.metadata?.weight_entry_id === "string";
 
-const Timeline: React.FC<TimelineProps> = ({ bookId, dogId }) => {
+const Timeline: React.FC<TimelineProps> = ({ bookId, dogId, owner }) => {
+  const account = useObservations(owner, dogId ?? "");
+  const [failed, setFailed] = useState(false);
+  const [onlyObservations, setOnlyObservations] = useState(false);
   const [entries, setEntries] = useState<TimelineEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -43,14 +62,15 @@ const Timeline: React.FC<TimelineProps> = ({ bookId, dogId }) => {
 
   const loadTimelineEntries = async () => {
     try {
+      setFailed(false);
       const { data, error } = await supabase
-        .from('timeline_entries')
-        .select('*')
-        .eq('book_id', bookId)
-        .order('entry_date', { ascending: false });
+        .from("timeline_entries")
+        .select("*")
+        .eq("book_id", bookId)
+        .order("entry_date", { ascending: false });
 
       if (error) {
-        console.error('Error loading timeline:', error);
+        setFailed(true);
         toast({
           title: "Virhe",
           description: "Aikajanan lataaminen epäonnistui",
@@ -59,13 +79,16 @@ const Timeline: React.FC<TimelineProps> = ({ bookId, dogId }) => {
         return;
       }
 
-      let timeline = (data as TimelineEntry[]) || [];
+      let timeline = ((data as TimelineEntry[]) || []).filter(
+        (r) => r.book_id === bookId,
+      );
       if (dogId && timeline.some(isLinkedWeight)) {
         // Automatic timeline rows store a snapshot from when the measurement was inserted.
         const { data: weights, error: weightError } = await supabase
-          .from('weight_entries')
-          .select('id,date,weight')
-          .eq('dog_id', dogId);
+          .from("weight_entries")
+          .select("id,date,weight")
+          .eq("dog_id", dogId)
+          .eq("user_id", owner);
         if (weightError) throw weightError;
 
         const byId = new Map(weights.map((weight) => [weight.id, weight]));
@@ -74,139 +97,168 @@ const Timeline: React.FC<TimelineProps> = ({ bookId, dogId }) => {
             if (!isLinkedWeight(entry)) return [entry];
             const weight = byId.get(String(entry.metadata.weight_entry_id));
             if (!weight) return [];
-            return [{
-              ...entry,
-              title: 'Painomittaus',
-              description: undefined,
-              entry_date: weight.date,
-              metadata: { ...entry.metadata, weight_kg: weight.weight },
-            }];
+            return [
+              {
+                ...entry,
+                title: "Painomittaus",
+                description: undefined,
+                entry_date: weight.date,
+                metadata: { ...entry.metadata, weight_kg: weight.weight },
+              },
+            ];
           })
           .sort((a, b) => b.entry_date.localeCompare(a.entry_date));
       }
       setEntries(timeline);
     } catch (error) {
-      console.error('Error:', error);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="bg-white rounded-3xl shadow-lg p-6">
-        <div className="animate-pulse space-y-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-24 bg-gray-200 rounded-xl"></div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
+  const observed = account.rows.map((row) => ({
+    id: "observation-" + row.id,
+    book_id: bookId,
+    entry_date: row.date,
+    entry_type: "socialization",
+    title: exerciseFor(row.activity).title,
+    description: observationText(row),
+    is_highlight: false,
+    metadata: {},
+    created_at: new Date(row.recorded).toISOString(),
+    observation: row.id,
+  }));
+  const items: Array<TimelineEntry & { observation?: string }> = [
+    ...observed,
+    ...(onlyObservations ? [] : entries),
+  ].sort(
+    (a, b) =>
+      b.entry_date.slice(0, 10).localeCompare(a.entry_date.slice(0, 10)) ||
+      (b.created_at ?? "").localeCompare(a.created_at ?? ""),
+  );
   return (
-    <div className="bg-white rounded-3xl shadow-lg p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-6"
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-3xl font-sans font-bold text-gray-800 mb-2 flex items-center gap-3">
-              <Calendar className="w-8 h-8 text-orange-500" />
-              Pennun aikajana 📚
-            </h2>
-            <p className="text-gray-600">
-              Tallenna pennun tärkeimmät hetket ja muistot
-            </p>
-          </div>
-          {entries.length > 0 && (
-            <button
-              onClick={() => setShowAddDialog(true)}
-              className="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              Lisää merkintä
-            </button>
-          )}
-        </div>
-      </motion.div>
-
-      <div className="space-y-4">
-        {entries.length === 0 ? (
-          <EmptyState
-            icon={Calendar}
-            title="Ei vielä merkintöjä"
-            description="Aloita pennun tarinan tallentaminen lisäämällä ensimmäinen aikajanan merkintä. Voit tallentaa tärkeitä hetkiä, virstanpylväitä ja muistoja."
-            actionLabel="Lisää ensimmäinen merkintä"
-            onAction={() => setShowAddDialog(true)}
-            variant="info"
-          />
-        ) : (
-          entries.map((entry) => (
-            <motion.div
-              key={entry.id}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="bg-orange-50 rounded-xl p-4 border border-orange-100"
-            >
-              <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 mt-1">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                  entry.entry_type === 'weight_measurement' 
-                    ? 'bg-blue-500' 
-                    : 'bg-orange-500'
-                }`}>
-                  {entry.entry_type === 'weight_measurement' ? (
-                    <Scale className="w-5 h-5 text-white" />
-                  ) : entry.is_highlight ? (
-                    <Star className="w-5 h-5 text-white" />
-                  ) : (
-                    <Clock className="w-5 h-5 text-white" />
-                  )}
-                </div>
-              </div>
-                <div className="flex-1">
-                  <h4 className="font-semibold text-gray-800">{entry.title}</h4>
-                  {entry.description && (
-                    <p className="text-gray-600 text-sm mt-1">{entry.description}</p>
-                  )}
-                  {/* Näytä ylimääräistä tietoa painomittauksille */}
-                  {entry.entry_type === 'weight_measurement' && entry.metadata?.weight_kg !== undefined && (
-                    <div className="mt-2 p-2 bg-blue-50 rounded-lg">
-                      <div className="flex items-center gap-2 text-sm text-blue-700">
-                        <Activity className="w-4 h-4" />
-                        <span className="font-medium">{formatKg(Number(entry.metadata.weight_kg))} kg</span>
-                        {!!entry.metadata.auto_generated && (
-                          <span className="text-xs text-blue-500">(Automaattinen merkintä)</span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  <div className="flex items-center gap-4 text-xs text-gray-500 mt-2">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
-                      {formatDay(entry.entry_date.slice(0, 10))}
-                    </span>
-                    <span className="capitalize">
-                      {entry.entry_type === 'weight_measurement' ? 'Painomittaus' : entry.entry_type}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))
-        )}
+    <section className="ob-timeline" aria-label="Pennun aikajana">
+      <div className="ob-title">
+        <h2>Pennun aikajana</h2>
+        <button
+          type="button"
+          className="journal-text-link"
+          onClick={() => setShowAddDialog(true)}
+        >
+          <Plus size={16} aria-hidden />
+          Lisää merkintä
+        </button>
       </div>
-
+      {dogId ? (
+        <div className="ob-intro">
+          <div>
+            <span>
+              <Footprints size={18} aria-hidden /> Sosiaalistaminen
+            </span>
+            <p>Kirjaa, mitä pentu huomasi ja mikä auttoi sitä rentoutumaan.</p>
+          </div>
+          <Link to={guideUrl(dogId, "harjoitus")}>
+            Kirjaa havainto <ArrowUpRight size={17} aria-hidden />
+          </Link>
+        </div>
+      ) : (
+        <p>
+          Tätä kirjaa ei ole yhdistetty koiraan. Valitse omalle koiralle luotu
+          kirja nähdäksesi sen sosiaalistamishavainnot.
+        </p>
+      )}
+      {dogId && (
+        <div className="ob-modes" role="group" aria-label="Näytettävät hetket">
+          <button
+            type="button"
+            aria-pressed={!onlyObservations}
+            onClick={() => setOnlyObservations(false)}
+          >
+            Kaikki
+          </button>
+          <button
+            type="button"
+            aria-pressed={onlyObservations}
+            onClick={() => setOnlyObservations(true)}
+          >
+            Havainnot ({observed.length})
+          </button>
+          <Link to={guideUrl(dogId)}>Päiväkirja</Link>
+        </div>
+      )}
+      {(loading || account.loading) && <p role="status">Haetaan hetkiä…</p>}
+      {failed && (
+        <p role="alert">
+          Aikajana ei latautunut kokonaan.{" "}
+          <button onClick={loadTimelineEntries}>Yritä uudelleen</button>
+        </p>
+      )}
+      {account.enabled && (account.failed || !account.online) && (
+        <p role="alert">
+          Havainnot eivät ehkä ole ajan tasalla.{" "}
+          <button onClick={() => void account.refresh()}>
+            Päivitä havainnot
+          </button>
+        </p>
+      )}
+      {!items.length &&
+        !failed &&
+        !account.failed &&
+        !loading &&
+        !account.loading && (
+          <p>
+            {onlyObservations
+              ? "Tällä koiralla ei ole vielä havaintoja."
+              : "Ei vielä merkintöjä"}
+          </p>
+        )}
+      <ol aria-live="polite">
+        {items.map((entry) => {
+          const weight = entry.entry_type === "weight_measurement";
+          const Icon = entry.observation
+            ? Footprints
+            : weight
+              ? Scale
+              : entry.is_highlight
+                ? Star
+                : Calendar;
+          return (
+            <li key={entry.id}>
+              <div className="ob-symbol">
+                <Icon size={18} aria-hidden />
+              </div>
+              <div>
+                <div className="ob-date">
+                  <time dateTime={entry.entry_date.slice(0, 10)}>
+                    {formatDay(entry.entry_date.slice(0, 10))}
+                  </time>
+                  {entry.observation && <span>Sosiaalistaminen</span>}
+                </div>
+                <h3>{entry.title}</h3>
+                {entry.description && <p>{entry.description}</p>}
+                {weight && entry.metadata?.weight_kg !== undefined && (
+                  <strong>
+                    {formatKg(Number(entry.metadata.weight_kg))} kg
+                  </strong>
+                )}
+                {entry.observation && (
+                  <Link to={bookUrl(bookId, "kasvu", entry.observation)}>
+                    Näytä kasvutarinassa <ArrowUpRight size={16} aria-hidden />
+                  </Link>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
       <AddTimelineDialog
         isOpen={showAddDialog}
         onClose={() => setShowAddDialog(false)}
         bookId={bookId}
         onEntryAdded={loadTimelineEntries}
       />
-    </div>
+    </section>
   );
 };
 
