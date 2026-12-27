@@ -455,6 +455,8 @@
 }
 
 @media (max-width: 767px) {
+  /* Match the fixed header so focusing a sticky control cannot scroll the story backwards. */
+  html:has(.retki-page) { scroll-padding-top: calc(4rem + env(safe-area-inset-top)); }
   .retki-page { --map-height: clamp(4.5rem, 12svh, 7.5rem); }
   .retki-back-row { gap: .15rem; padding: 0 0 .25rem; }
   .retki-back-row .site-link { font-size: .8rem; gap: .25rem; }
@@ -514,7 +516,7 @@
   .retki-scene { display: block; min-height: 0; padding-bottom: 2.2rem; }
   .retki-scene-marker { display: none; }
   .retki-scene, .retki-map-card, .retki-car-story, .retki-story :is(a, button, input) {
-    scroll-margin-top: calc(4.5rem + var(--map-height));
+    scroll-margin-top: calc(6.5rem + var(--map-height));
   }
   .retki-map-card { grid-template-columns: 1fr; }
   .retki-map-card-icon { width: 2.5rem; height: 2.5rem; }
