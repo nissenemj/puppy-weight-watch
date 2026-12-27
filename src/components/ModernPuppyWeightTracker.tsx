@@ -1077,6 +1077,7 @@ export default function ModernPuppyWeightTracker({
                     key={dogScope}
                     name={isGuest ? guestDogProfile?.name : selectedDog?.name}
                     inspectDay={weightNotice ? inspectDay : undefined}
+                    storySource={isGuest ? {} : user && selectedDog ? {owner:user.id,dog:selectedDog.id} : undefined}
                     onWeigh={selectedDog || isGuest ? () => {
                       weightInput.current?.focus({ preventScroll: true });
                       weightInput.current?.scrollIntoView({ block: "center" });

@@ -1,3 +1,7 @@
+import {
+  StoryButton,
+  type StorySource,
+} from "@/features/growth-story/StoryButton";
 import { useId, useState, useRef, useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
 import { differenceInMonths, parseISO } from "date-fns";
@@ -40,6 +44,7 @@ interface GrowthDevelopmentSectionProps {
   storageKey?: string;
   name?: string;
   inspectDay?: string;
+  storySource?: StorySource;
   onWeigh?: () => void;
 }
 
@@ -86,6 +91,7 @@ export default function GrowthDevelopmentSection({
   storageKey,
   name,
   inspectDay,
+  storySource,
   onWeigh,
 }: GrowthDevelopmentSectionProps) {
   const [settings, setSettings] = useState(() => readSettings(storageKey));
@@ -240,10 +246,19 @@ export default function GrowthDevelopmentSection({
           ].join(":")}
           name={name}
           inspectDay={inspectDay}
+          storySource={storySource}
           entries={entries}
           reference={reference}
           onWeigh={onWeigh}
         />
+      )}
+      {empty && !trying && (
+        <div className="gs-entry">
+          <Link to="/muistokirja?tila=kasvutarina">
+            <Play size={16} aria-hidden /> Katso Nupun kasvutarina
+          </Link>
+          {storySource && <StoryButton source={storySource} />}
+        </div>
       )}
       {!trying && (
         <>

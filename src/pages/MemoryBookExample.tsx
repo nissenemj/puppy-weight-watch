@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -17,6 +17,7 @@ import {
 } from "@/features/annual-book/exampleBook";
 import "@/styles/puppy-journal.css";
 
+const ExampleStory = lazy(() => import("@/features/growth-story/ExampleStory"));
 export default function MemoryBookExample() {
   const [params, setParams] = useSearchParams();
   const preview = useRef<HTMLDivElement>(null);
@@ -41,6 +42,12 @@ export default function MemoryBookExample() {
     setParams(next, { preventScrollReset: true });
   };
 
+  if (params.get("tila") === "kasvutarina")
+    return (
+      <Suspense fallback={<p role="status">Avataan kasvutarinaa…</p>}>
+        <ExampleStory />
+      </Suspense>
+    );
   return (
     <div className="puppy-journal memory-example">
       <SEO
@@ -66,6 +73,9 @@ export default function MemoryBookExample() {
           kuvitteellinen pentuvuosi näyttää, mitä yhdestä kuvasta ja muutamasta
           omasta sanasta voi syntyä.
         </p>
+        <Link className="journal-text-link" to="/muistokirja?tila=kasvutarina">
+          Katso Nupun kasvutarina <ArrowRight size={17} aria-hidden />
+        </Link>
       </section>
 
       <section aria-labelledby="sample-book-title" className="memory-showcase">

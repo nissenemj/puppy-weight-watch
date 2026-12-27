@@ -73,6 +73,7 @@ const PuppyBook: React.FC = () => {
       content?.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'});
     });
   };
+  const [storyRevision, setStoryRevision] = useState(0);
   const [book, setBook] = useState<PuppyBookType | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedBookId, setSelectedBookId] = useState<string>('');
@@ -205,6 +206,7 @@ const PuppyBook: React.FC = () => {
       <h1>Pennun pienet hetket talteen.</h1>
       <p>Kirjaudu sisään nähdäksesi pentukirjasi</p>
       <div className="journal-book-actions"><Link className="journal-button" to={`/login?next=puppy-book&osio=${sectionQueries[activeSection]}`}>Kirjaudu ja aloita oma kirja</Link><Link className="journal-button journal-button-secondary" to="/muistokirja">Katso esimerkkikirjaa</Link></div>
+      {activeSection === 'growth' && <Link className="journal-text-link" to="/muistokirja?tila=kasvutarina">Katso Nupun kasvutarina</Link>}
     </section></div>;
   }
 
@@ -214,11 +216,12 @@ const PuppyBook: React.FC = () => {
 
   return (
     <div className="puppy-journal journal-book-app">
+      {activeSection === 'growth' && <h1 className="sr-only">Pentukirja</h1>}
       <div className="journal-book-toolbar">
         <PuppyBookSelector user={user} selectedBookId={selectedBookId} onBookSelect={handleBookSelect} />
         <div className="journal-book-toolbar-actions"><button type="button" className="journal-text-link" onClick={() => setShowSettingsDialog(true)}><SettingsIcon size={16} aria-hidden="true" /> Kirjan asetukset</button></div>
       </div>
-      <AnimatedHeader
+      {activeSection !== 'growth' && <AnimatedHeader
         title="Pennun oma tarina"
         subtitle="Kuvia, muistoja ja pieniä suuria hetkiä yhteiseltä matkalta."
         puppyName={book.title}
@@ -226,9 +229,9 @@ const PuppyBook: React.FC = () => {
         puppyImageUrl={book.cover_image_url}
         onEditProfile={() => setShowProfileEditor(true)}
         bannerColor={(book.theme?.bannerColor as string) || 'orange'}
-      />
+      />}
       <div className="journal-book-actions">
-        {activeSection !== 'annual' && <>
+        {activeSection !== 'annual' && activeSection !== 'growth' && <>
         <button type="button" className="journal-button" onClick={() => { setMemoryType('text'); setShowFloatingAction(true); }}><PenLine size={18} aria-hidden="true" /> Kirjoita muisto</button>
         <button type="button" className="journal-button journal-button-secondary" onClick={() => { setMemoryType('photo'); setShowFloatingAction(true); }}><CameraIcon size={18} aria-hidden="true" /> Lisää kuva</button>
         </>}
@@ -237,7 +240,7 @@ const PuppyBook: React.FC = () => {
           Vain kirjan omistaja voi avata sen Pentulaskurissa.
         </p>
       </div>
-      {activeSection !== 'annual' && <BookJourney compact onSectionChange={setActiveSection} onAddMemory={()=>{setMemoryType('photo');setShowFloatingAction(true);}} />}
+      {activeSection !== 'annual' && activeSection !== 'growth' && <BookJourney compact onSectionChange={setActiveSection} onAddMemory={()=>{setMemoryType('photo');setShowFloatingAction(true);}} />}
       <PuppyBookNavigation
         activeSection={activeSection}
         onSectionChange={setActiveSection}
@@ -284,15 +287,12 @@ const PuppyBook: React.FC = () => {
             </motion.div>
           )}
           {activeSection === 'growth' && (
-            <motion.div
-              key="growth"
-              initial={reduceMotion ? false : { opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, x: -20 }}
-              transition={{ duration: reduceMotion ? 0 : 0.2 }}
-            >
-              <WeightGrowthSection bookId={book.id} birthDate={book.birth_date} />
-            </motion.div>
+            <WeightGrowthSection
+              key={`${user.id}:${book.id}:${storyRevision}`}
+              owner={user.id}
+              bookId={book.id}
+              addPhoto={()=>{setMemoryType('photo');setShowFloatingAction(true);}}
+            />
           )}
           {activeSection === 'images' && user && (
             <React.Suspense fallback={<p role="status">Ladataan satukuvia…</p>}>
@@ -326,10 +326,11 @@ const PuppyBook: React.FC = () => {
         key={book.id}
         bookId={book.id}
         initialType={memoryType}
-        hideLauncher={activeSection === 'annual'}
+        hideLauncher={activeSection === 'annual' || activeSection === 'growth'}
         showDialog={showFloatingAction}
         onShowDialogChange={setShowFloatingAction}
         onMemoryAdded={() => {
+          setStoryRevision(value => value + 1);
           if (memoryGalleryRef.current) {
             memoryGalleryRef.current();
           }

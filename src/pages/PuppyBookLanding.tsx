@@ -80,6 +80,12 @@ export default function PuppyBookLanding() {
               <Link to="/puppy-book" className="book-landing-text-link">
                 Aloita oma kirja <ArrowRight size={18} aria-hidden="true" />
               </Link>
+              <Link
+                to="/muistokirja?tila=kasvutarina"
+                className="book-landing-text-link"
+              >
+                Katso Nupun kasvutarina <ArrowRight size={18} aria-hidden />
+              </Link>
               <Link to="/muistokirja" className="book-landing-text-link">
                 Selaa esimerkkikirjaa{" "}
                 <ArrowRight size={18} aria-hidden="true" />

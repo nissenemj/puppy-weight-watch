@@ -18,7 +18,11 @@ const PAGE_OWNS_FOOTER = new Set([
 ]);
 
 export const RootLayout: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const story = pathname === "/muistokirja" && new URLSearchParams(search).get("tila") === "kasvutarina";
+  const preferences = publicPage(pathname) && pathname.replace(/\/+$/, "") !== "/cookies" && (
+    <AnalyticsPreferences compact />
+  );
   const analyticsChoice = useSyncExternalStore(subscribeToAnalyticsChoice, getAnalyticsChoice, () => null);
   useEffect(() => {
     syncGa4Page(pathname);
@@ -28,10 +32,9 @@ export const RootLayout: React.FC = () => {
       <SEO key={pathname} />
       <PageLayout>
         <ScrollRestoration />
-        {publicPage(pathname) && pathname.replace(/\/+$/, "") !== "/cookies" && (
-          <AnalyticsPreferences compact />
-        )}
+        {!story && preferences}
         <Outlet />
+        {story && preferences}
       </PageLayout>
       {!PAGE_OWNS_FOOTER.has(pathname.replace(/\/$/, "") || "/") && (
         <div className="mx-auto w-full max-w-full px-4 pb-24 md:max-w-2xl md:pb-0 lg:max-w-4xl xl:max-w-6xl">

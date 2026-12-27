@@ -1,3 +1,4 @@
+import { StoryButton } from "@/features/growth-story/StoryButton";
 import {
   lazy,
   Suspense,
@@ -106,7 +107,9 @@ export function BookCoverTrial() {
       tabIndex={-1}
     >
       <div className="book-cover-trial-heading">
-        <h2 id={`${id}-title`}>{hasMemories ? "Oma pentukirjasi" : "Aloita yhdestä kuvasta."}</h2>
+        <h2 id={`${id}-title`}>
+          {hasMemories ? "Oma pentukirjasi" : "Aloita yhdestä kuvasta."}
+        </h2>
         <p className="book-cover-trial-lead">
           {hasMemories
             ? "Valitse muisto muokattavaksi tai lisää uusi sivu. Kirjasi on tallessa tässä selaimessa."
@@ -217,6 +220,9 @@ export function BookCoverTrial() {
             >
               <BookOpen size={18} aria-hidden="true" /> Selaa kokeilukirjaa
             </button>
+          )}
+          {ready && !photoBusy && hasMemories && (
+            <StoryButton source={{ draft: scrapbook.document }} />
           )}
           <Link to="/muistokirja" className="journal-text-link">
             Katso valmis esimerkkikirja{" "}
