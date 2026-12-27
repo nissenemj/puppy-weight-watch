@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
 import { FoodCatalogField } from "@/components/FoodCatalogField";
+import { useFoodCatalog } from "@/components/useFoodCatalog";
 import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
 import { FoodShopLink } from "@/features/affiliate/AffiliateLinks";
 import {
@@ -51,6 +52,7 @@ export default function AdvancedFoodCalculator({
 }: { requestedFood?: string | null; mixedRequested?: boolean } = {}) {
   const id = useId();
   const resultRegion = useRef<HTMLDivElement>(null);
+  const catalog = useFoodCatalog(PUPPY_DOG_FOODS);
   const { remembered, remember, notice } = useRememberedFood("puppy", PUPPY_DOG_FOODS);
   const [foodId, setFoodId] = useState(() =>
     requestedFood === null ? remembered : PUPPY_DOG_FOODS.find((item) => item.id === requestedFood)?.id ?? "",
@@ -112,7 +114,7 @@ export default function AdvancedFoodCalculator({
             }}
             onSubmit={(event) => {
               event.preventDefault();
-              if (sourceNote) return;
+              if (!food || sourceNote) return;
               setStale(false);
               setSubmitted(true);
               if (submitted) revealResult();
@@ -124,7 +126,7 @@ export default function AdvancedFoodCalculator({
             <FoodCatalogField
               id={`${id}-food`}
               stage="puppy"
-              foods={PUPPY_DOG_FOODS}
+              catalog={catalog}
               label="Käytössä oleva penturuoka"
               placeholder="Valitse ruoka"
               value={foodId}
@@ -195,12 +197,12 @@ export default function AdvancedFoodCalculator({
               </label>
             )}
             <p id={`${id}-next-step`} className="site-field-hint" aria-live="polite">
-              {sourceNote || nextStep}
+              {catalog.empty ? "Muuta rajauksia, jotta voit valita ruoan." : sourceNote || nextStep}
             </p>
             {!sourceNote && <Button type="submit" className="min-h-11 w-full" disabled={!food} aria-describedby={`${id}-next-step`}>
               Laske päiväannos
             </Button>}
-            {stale && !sourceNote && (
+            {food && stale && !sourceNote && (
               <p role="status" className="food-stale-notice">
                 Valinta muuttui. Laske uusi annos.
               </p>
