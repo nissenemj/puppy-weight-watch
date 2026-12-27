@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { Share2, Copy, Check, Download, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,17 +10,16 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { WeightEntry } from "@/services/weightService";
 import type { Dog } from "@/types/dog";
+import { localDay } from "@/utils/localDay";
 
 interface ShareGrowthChartProps {
   dog: Dog;
   weightData: WeightEntry[];
-  chartRef?: React.RefObject<HTMLDivElement>;
 }
 
 const ShareGrowthChart: React.FC<ShareGrowthChartProps> = ({
   dog,
   weightData,
-  chartRef,
 }) => {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
@@ -50,7 +49,7 @@ const ShareGrowthChart: React.FC<ShareGrowthChartProps> = ({
 
   // Generate share URL
   const getShareUrl = (): string => {
-    return "https://pentulaskuri.com/weight-tracker";
+    return "https://www.pentulaskuri.com/weight-tracker#kasvukayra";
   };
 
   // Copy link to clipboard
@@ -109,35 +108,23 @@ const ShareGrowthChart: React.FC<ShareGrowthChartProps> = ({
     window.open(whatsappUrl, "_blank");
   };
 
-  // Download chart as image (requires html2canvas)
+  // Render the same full-resolution picture as the editor, without capturing UI controls.
   const handleDownloadImage = async () => {
-    if (!chartRef?.current) {
-      toast({
-        title: "Virhe",
-        description: "Kaaviota ei voitu ladata",
-        variant: "destructive",
-      });
-      return;
-    }
-
     try {
-      // Dynamically import html2canvas
-      const html2canvas = (await import("html2canvas")).default;
-
-      const canvas = await html2canvas(chartRef.current, {
-        backgroundColor: "#ffffff",
-        scale: 2,
-      });
-
+      const [{ draw }, { growthMeasurements }] = await Promise.all([
+        import("@/features/weight-tracking/drawGrowth"),
+        import("@/features/weight-tracking/growthReference"),
+      ]);
+      const entries = growthMeasurements(weightData, "", localDay(new Date()));
+      if (!entries.length) throw Error("No measurements");
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      draw(canvas, { entries, name: dog.name.slice(0, 28) }, null);
       const link = document.createElement("a");
-      link.download = `${dog.name}-kasvukayrä.png`;
+      link.download = "kasvukuva.png";
       link.href = canvas.toDataURL("image/png");
       link.click();
-
-      toast({
-        title: "Ladattu!",
-        description: "Kaavio tallennettu kuvana",
-      });
     } catch {
       toast({
         title: "Virhe",
@@ -194,13 +181,13 @@ const ShareGrowthChart: React.FC<ShareGrowthChartProps> = ({
           Kopioi teksti
         </DropdownMenuItem>
 
-        {chartRef && (
+        {weightData.length > 0 && (
           <DropdownMenuItem
             onClick={handleDownloadImage}
             className="gap-2 cursor-pointer"
           >
             <Download className="w-4 h-4" />
-            Lataa kuva
+            Lataa koko käyrä
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>
