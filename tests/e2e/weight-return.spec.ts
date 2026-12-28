@@ -303,3 +303,33 @@ test("internal checks stay excluded across navigation", async ({ page }) => {
   expect(tags).toEqual([]);
   await expect(page.locator("iframe[src='/analytics-frame']")).toHaveCount(0);
 });
+
+test("a reminder opened in a fresh browser counts once on consent without sharing its key", async ({
+  page,
+}) => {
+  const key = "a".repeat(32);
+  await page.route("https://www.googletagmanager.com/gtag/js?*", (route) =>
+    route.fulfill({ body: "" }),
+  );
+  await page.goto("/weight-tracker#punnitus-" + key);
+  await expect(
+    page.getByText("Kirjaudu samalle tilille, jolla teit muistutuksen."),
+  ).toBeVisible();
+  const events = () =>
+    page.evaluate(() => JSON.stringify(window.dataLayer ?? []));
+  expect(await events()).toBe("[]");
+  await page
+    .getByRole("button", { name: "Salli analytiikka", exact: true })
+    .click();
+  if (process.env.VITE_GA4_PREVIEW_ID) {
+    await expect.poll(events).toContain("weight_reminder_return");
+    await page
+      .getByRole("button", { name: "Kirjaudu sisään", exact: true })
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect((await events()).match(/weight_reminder_return/g)).toHaveLength(1);
+    expect(await events()).not.toContain(key);
+  } else {
+    expect(await events()).toBe("[]");
+  }
+});

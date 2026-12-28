@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import AuthenticationWrapper from "@/components/AuthenticationWrapper";
 import ModernPuppyWeightTracker from "@/components/ModernPuppyWeightTracker";
@@ -8,7 +8,7 @@ import { useOwnedDogs } from "@/features/weight-tracking/useOwnedDogs";
 import { WeightTransfer } from "@/features/weight-tracking/WeightTransfer";
 import { reminderKey } from "@/features/weight-tracking/calendar";
 import { type DogChoice } from "@/features/weight-tracking/transfer";
-import { completeWeightAuth, trackGrowth } from "@/utils/ga4";
+import { completeWeightAuth } from "@/utils/ga4";
 import { ArrowRight, ChartSpline } from "lucide-react";
 import { PageIntro } from "@/components/PageIntro";
 import SEO from "@/components/SEO";
@@ -37,14 +37,9 @@ function WeightTrackerPage() {
   const { user, isLoading } = useGuestAuth();
   const { hash, state, search } = useLocation();
   const reminder = /^#punnitus-([0-9a-f]{32}|local)$/.exec(hash)?.[1];
-  const seen = useRef("");
   useEffect(() => {
     if (user) completeWeightAuth(user.created_at);
-    if (reminder && seen.current !== reminder) {
-      seen.current = reminder;
-      trackGrowth("weight_reminder_return");
-    }
-  }, [user, reminder]);
+  }, [user]);
   if (isLoading) return <p role="status">Ladataan painonseurantaa…</p>;
   return (
     <WeightJourney

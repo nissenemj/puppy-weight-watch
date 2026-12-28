@@ -1,4 +1,4 @@
-import React, { useEffect, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { PageLayout } from "./PageLayout";
 import Footer from "./Footer";
@@ -10,6 +10,7 @@ import {
   syncGa4Page,
   publicPage,
   recordHiddenPage,
+  trackGrowth,
   setAnalyticsChoice,
 } from "@/utils/ga4";
 
@@ -25,7 +26,8 @@ const PAGE_OWNS_FOOTER = new Set([
 ]);
 
 export const RootLayout: React.FC = () => {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  const activeReminder = useRef("");
   const preferencesAfterPage =
     pathname.replace(/\/+$/, "") === "/guides/socialization" ||
     (pathname === "/muistokirja" &&
@@ -41,15 +43,29 @@ export const RootLayout: React.FC = () => {
   );
   useEffect(() => {
     if (
-      new URLSearchParams(location.search).get("oma-testi") === "1" &&
+      new URLSearchParams(search).get("oma-testi") === "1" &&
       getAnalyticsChoice() !== "declined"
     )
       setAnalyticsChoice("declined");
     syncGa4Page(pathname);
+    // A calendar link often opens in a different browser. Count only a
+    // currently visible reminder route after opt-in. Never forward the hash.
+    if (
+      pathname !== "/weight-tracker" ||
+      !/^#punnitus-([0-9a-f]{32}|local)$/.test(hash)
+    ) {
+      activeReminder.current = "";
+    } else if (
+      getAnalyticsChoice() === "allowed" &&
+      activeReminder.current !== hash
+    ) {
+      activeReminder.current = hash;
+      trackGrowth("weight_reminder_return");
+    }
     document.addEventListener("visibilitychange", recordHiddenPage);
     return () =>
       document.removeEventListener("visibilitychange", recordHiddenPage);
-  }, [pathname, analyticsChoice]);
+  }, [pathname, search, hash, analyticsChoice]);
   return (
     <>
       <SEO key={pathname} />
