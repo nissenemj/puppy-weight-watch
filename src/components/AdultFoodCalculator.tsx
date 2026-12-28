@@ -1,6 +1,7 @@
+import { FoodWeight } from "@/features/weight-tracking/FoodWeight";
 import { useRememberedFood } from "@/components/useRememberedFood";
 import { useEffect, useId, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+
 import { ADULT_DOG_FOODS, type AdultFeedingBand } from "@/data/adultDogFoods";
 import { FoodCatalogField } from "@/components/FoodCatalogField";
 import { useFoodCatalog } from "@/components/useFoodCatalog";
@@ -374,12 +375,7 @@ export default function AdultFoodCalculator({
             ohjeen perusteella.
           </p>
           {hasPortion && (
-            <Link
-              to="/weight-tracker?vaihe=aikuinen#uusi-punnitus"
-              className="site-link"
-            >
-              Seuraa aikuisen koiran painoa
-            </Link>
+            <FoodWeight adult />
           )}
           {hasPortion && remembered !== food.id && (
               <button type="button" className="site-link" onClick={() => remember(food.id)}>Muista tämä ruoka tässä selaimessa</button>

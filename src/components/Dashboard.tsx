@@ -10,6 +10,7 @@ import shore from "@/assets/puppy-journal-shore.webp";
 import bookMockup from "@/assets/puppy-journal-books.webp";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
+import { useGuestAuth } from "@/contexts/GuestAuthContext";
 import DashboardMemory from "@/components/DashboardMemory";
 
 interface DashboardProps {
@@ -30,6 +31,7 @@ interface WeightEntry {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ user }) => {
+  const { guestWeightEntries } = useGuestAuth();
   const [dogs, setDogs] = useState<Dog[]>([]);
   const [lastWeight, setLastWeight] = useState<WeightEntry | null>(null);
   const [loading, setLoading] = useState(true);
@@ -114,6 +116,9 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         </div>
         <img src={shore} width={1400} height={467} alt="" />
       </header>
+      {guestWeightEntries.length > 0 && <Link className="site-link" to="/weight-tracker#siirra">
+        Siirrä tämän selaimen punnitukset tilille
+      </Link>}
       {loading ? (
         <p role="status">Ladataan pennun tietoja…</p>
       ) : loadError ? (

@@ -4,7 +4,14 @@ import { PageLayout } from "./PageLayout";
 import Footer from "./Footer";
 import SEO from "./SEO";
 import { AnalyticsPreferences } from "./AnalyticsPreferences";
-import { getAnalyticsChoice, subscribeToAnalyticsChoice, syncGa4Page, publicPage } from "@/utils/ga4";
+import {
+  getAnalyticsChoice,
+  subscribeToAnalyticsChoice,
+  syncGa4Page,
+  publicPage,
+  recordHiddenPage,
+  setAnalyticsChoice,
+} from "@/utils/ga4";
 
 const PAGE_OWNS_FOOTER = new Set([
   "/",
@@ -19,14 +26,29 @@ const PAGE_OWNS_FOOTER = new Set([
 
 export const RootLayout: React.FC = () => {
   const { pathname, search } = useLocation();
-  const preferencesAfterPage = pathname.replace(/\/+$/, "") === "/guides/socialization" ||
-    (pathname === "/muistokirja" && new URLSearchParams(search).get("tila") === "kasvutarina");
-  const preferences = publicPage(pathname) && pathname.replace(/\/+$/, "") !== "/cookies" && (
-    <AnalyticsPreferences compact />
+  const preferencesAfterPage =
+    pathname.replace(/\/+$/, "") === "/guides/socialization" ||
+    (pathname === "/muistokirja" &&
+      new URLSearchParams(search).get("tila") === "kasvutarina");
+  const preferences = publicPage(pathname) &&
+    pathname.replace(/\/+$/, "") !== "/cookies" && (
+      <AnalyticsPreferences compact />
+    );
+  const analyticsChoice = useSyncExternalStore(
+    subscribeToAnalyticsChoice,
+    getAnalyticsChoice,
+    () => null,
   );
-  const analyticsChoice = useSyncExternalStore(subscribeToAnalyticsChoice, getAnalyticsChoice, () => null);
   useEffect(() => {
+    if (
+      new URLSearchParams(location.search).get("oma-testi") === "1" &&
+      getAnalyticsChoice() !== "declined"
+    )
+      setAnalyticsChoice("declined");
     syncGa4Page(pathname);
+    document.addEventListener("visibilitychange", recordHiddenPage);
+    return () =>
+      document.removeEventListener("visibilitychange", recordHiddenPage);
   }, [pathname, analyticsChoice]);
   return (
     <>

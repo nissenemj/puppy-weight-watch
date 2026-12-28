@@ -1,204 +1,163 @@
-import { useState, useEffect, useCallback } from "react";
-import { User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import AuthenticationWrapper from "@/components/AuthenticationWrapper";
 import ModernPuppyWeightTracker from "@/components/ModernPuppyWeightTracker";
 import VeterinaryDisclaimer from "@/components/VeterinaryDisclaimer";
 import { useGuestAuth } from "@/contexts/GuestAuthContext";
-import GuestModeBar, { GuestModeBarMobile } from "@/components/GuestModeBar";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Loader2, Dog, AlertCircle, ArrowRight, ChartSpline } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useOwnedDogs } from "@/features/weight-tracking/useOwnedDogs";
+import { WeightTransfer } from "@/features/weight-tracking/WeightTransfer";
+import { reminderKey } from "@/features/weight-tracking/calendar";
+import { type DogChoice } from "@/features/weight-tracking/transfer";
+import { completeWeightAuth, trackGrowth } from "@/utils/ga4";
+import { ArrowRight, ChartSpline } from "lucide-react";
 import { PageIntro } from "@/components/PageIntro";
 import SEO from "@/components/SEO";
 import "@/styles/adult-food.css";
 import "@/features/weight-tracking/growth.css";
 
-const WeightTrackerPage = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const isAdult = searchParams.get("vaihe") === "aikuinen";
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authMode, setAuthMode] = useState<"signin" | "signup">("signup");
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  const isMobile = useIsMobile();
-  const { isGuest, guestWeightEntries, syncGuestDataToUser } = useGuestAuth();
-
-  useEffect(() => {
-    // Check if user is logged in
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    // Listen for auth changes
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  const [hasDogs, setHasDogs] = useState(false);
-  const [checkingData, setCheckingData] = useState(true);
-
-  const checkUserData = useCallback(
-    async (userData: User) => {
-      try {
-        setCheckingData(true);
-        // Check if user has any dogs
-        const { data: dogs, error: dogsError } = await supabase
-          .from("dogs")
-          .select("id")
-          .eq("user_id", userData.id)
-          .limit(1);
-
-        if (dogsError) {
-          console.error("Error checking dogs:", dogsError);
-          toast({
-            title: "Virhe tietojen haussa",
-            description: "Koirien tarkistaminen epäonnistui",
-            variant: "destructive",
-          });
-        } else {
-          const dogsExist = dogs && dogs.length > 0;
-          setHasDogs(dogsExist);
-        }
-      } catch (error) {
-        console.error("Error in checkUserData:", error);
-        toast({
-          title: "Virhe",
-          description: "Tietojen lataaminen epäonnistui",
-          variant: "destructive",
-        });
-      } finally {
-        setCheckingData(false);
-      }
-    },
-    [toast],
+function ReminderLogin() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="wr-main" onClick={() => setOpen(true)}>
+        Kirjaudu sisään
+      </button>
+      {open && (
+        <AuthenticationWrapper
+          mode="signin"
+          onClose={() => setOpen(false)}
+          onAuthSuccess={() => setOpen(false)}
+        />
+      )}
+    </>
   );
+}
 
-  const retryDataLoad = () => {
-    if (user) {
-      checkUserData(user);
-    }
-  };
-
+function WeightTrackerPage() {
+  const { user, isLoading } = useGuestAuth();
+  const { hash, state, search } = useLocation();
+  const reminder = /^#punnitus-([0-9a-f]{32}|local)$/.exec(hash)?.[1];
+  const seen = useRef("");
   useEffect(() => {
-    if (user && !loading) {
-      checkUserData(user);
+    if (user) completeWeightAuth(user.created_at);
+    if (reminder && seen.current !== reminder) {
+      seen.current = reminder;
+      trackGrowth("weight_reminder_return");
     }
-  }, [user, loading, checkUserData]);
+  }, [user, reminder]);
+  if (isLoading) return <p role="status">Ladataan painonseurantaa…</p>;
+  return (
+    <WeightJourney
+      key={(user?.id ?? "guest") + (reminder ?? "")}
+      owner={user?.id}
+      reminder={reminder}
+      preferred={state?.weightDog}
+      adult={new URLSearchParams(search).get("vaihe") === "aikuinen"}
+    />
+  );
+}
 
-  const handleAuthSuccess = async (user: User) => {
-    setUser(user);
-    setShowAuthModal(false);
-
-    // Sync guest data if available
-    if (guestWeightEntries.length > 0) {
-      try {
-        await syncGuestDataToUser();
-        toast({
-          title: "Sisäänkirjautuminen onnistui!",
-          description: `Tervetuloa takaisin! ${guestWeightEntries.length} mittausta synkronoitu.`,
-        });
-      } catch (error) {
-        toast({
-          title: "Sisäänkirjautuminen onnistui!",
-          description:
-            "Tervetuloa takaisin! Huom: vanhoja mittauksia ei voitu synkronoida.",
-          variant: "destructive",
-        });
-      }
-    } else {
-      toast({
-        title: "Sisäänkirjautuminen onnistui!",
-        description: "Tervetuloa takaisin!",
+function WeightJourney({
+  owner,
+  reminder,
+  preferred,
+  adult: isAdult,
+}: {
+  owner?: string;
+  reminder?: string;
+  preferred?: string;
+  adult: boolean;
+}) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { guestWeightEntries } = useGuestAuth();
+  const { dogs, retry } = useOwnedDogs(owner);
+  const [skip, setSkip] = useState(false);
+  const [transferred, setTransferred] = useState<{
+    dog: DogChoice;
+    count: number;
+    cleanupFailed: boolean;
+  }>();
+  const [matched, setMatched] = useState<DogChoice | null>();
+  const targeted = reminder && reminder !== "local" ? reminder : undefined;
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!targeted || !dogs) return;
+    let active = true;
+    Promise.all(dogs.map((dog) => reminderKey(dog.id)))
+      .then((keys) => {
+        if (active) setMatched(dogs[keys.indexOf(targeted)] ?? null);
+      })
+      .catch(() => {
+        if (active) setMatched(null);
       });
-    }
-  };
+    return () => {
+      active = false;
+    };
+  }, [dogs, targeted]);
 
-  const handleSignUpClick = () => {
-    setAuthMode("signup");
-    setShowAuthModal(true);
-  };
-
-  const handleSignInClick = () => {
-    setAuthMode("signin");
-    setShowAuthModal(true);
-  };
-
-  if (loading || (user && checkingData)) {
+  const transfer =
+    owner &&
+    dogs &&
+    guestWeightEntries.length &&
+    !skip &&
+    !transferred &&
+    !targeted;
+  const selected =
+    transferred?.dog ?? matched ?? dogs?.find((dog) => dog.id === preferred);
+  if (
+    owner &&
+    (dogs === undefined || (dogs && targeted && matched === undefined))
+  ) {
+    return <p role="status">Haetaan koiria…</p>;
+  }
+  if (owner && dogs === null)
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <Loader2 className="w-12 h-12 text-terracotta-500 animate-spin" />
-        <p className="text-stone-500 font-medium">Ladataan tietoja...</p>
+      <div className="site-page site-tool wr">
+        <p role="alert">Koirien haku epäonnistui. Mittaukset ovat ennallaan.</p>
+        <button className="wr-main" onClick={retry}>
+          Yritä uudelleen
+        </button>
       </div>
     );
-  }
-
-  // Show helpful message if authenticated user doesn't have dogs
-  if (user && !hasDogs) {
+  if (targeted && !matched)
+    return (
+      <div className="site-page site-tool wr">
+        <PageIntro
+          title="Punnituksen aika"
+          description={
+            owner
+              ? "Muistutuksen koiraa ei löydy tältä tililtä."
+              : "Kirjaudu samalle tilille, jolla teit muistutuksen."
+          }
+        />
+        {!owner && <ReminderLogin />}
+        <Link className="wr-text" to="/weight-tracker">
+          Avaa tavallinen painonseuranta
+        </Link>
+      </div>
+    );
+  if (transfer && owner && dogs)
     return (
       <div className="site-page site-tool">
         <PageIntro
-          title="Aloita oman pennun seuranta."
-          description="Lisää pennun profiili. Sen jälkeen voit tallentaa omat mittaukset ja seurata kasvun tarinaa."
+          title="Painonseuranta"
+          description="Olet kirjautunut sisään."
         />
-        <Card className="max-w-lg mx-auto">
-          <CardHeader className="text-center pb-2">
-            <div className="w-16 h-16 bg-terracotta-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Dog className="w-8 h-8 text-terracotta-500" />
-            </div>
-            <CardTitle className="text-xl font-serif text-stone-900">
-              Ei koiria lisättynä
-            </CardTitle>
-            <CardDescription className="text-stone-500">
-              Painonseuranta edellyttää koiran profiilin luomista.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="p-4 bg-amber-50 border border-amber-100 rounded-lg flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-              <p className="text-sm text-amber-800">
-                Luo koirallesi profiili aloittaaksesi kasvun seurannan. Se vie
-                vain hetken!
-              </p>
-            </div>
-            <div className="flex flex-col gap-3">
-              <Button
-                onClick={() => navigate("/onboarding")}
-                className="w-full bg-terracotta-500 hover:bg-terracotta-600 text-white"
-              >
-                Lisää koira
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={retryDataLoad}
-                className="w-full text-stone-500 hover:text-stone-900"
-              >
-                Yritä uudelleen
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <WeightTransfer
+          dogs={dogs}
+          owner={owner}
+          adult={isAdult}
+          onSkip={() => setSkip(true)}
+          onSaved={(dog, count, cleanupFailed) =>
+            setTransferred({ dog, count, cleanupFailed })
+          }
+        />
       </div>
     );
-  }
 
+  const empty = owner && !dogs?.length && !transferred;
+  const resume =
+    owner && hash === "#siirra" && !transferred && !guestWeightEntries.length;
   return (
     <div className="site-page site-tool site-weight-page">
       <SEO
@@ -206,30 +165,53 @@ const WeightTrackerPage = () => {
         siteName="Pentulaskuri"
         description="Tallenna koiran painomittaukset ja seuraa muutosta ajan myötä."
       />
-      <div className="space-y-6">
-        {/* Guest Mode Bar */}
-        {isGuest && guestWeightEntries.length > 0 && (
-          <div className="mb-6">
-            {isMobile ? (
-              <GuestModeBarMobile
-                onSignUpClick={handleSignUpClick}
-                onSignInClick={handleSignInClick}
-              />
-            ) : (
-              <GuestModeBar
-                onSignUpClick={handleSignUpClick}
-                onSignInClick={handleSignInClick}
-              />
-            )}
-          </div>
-        )}
-
+      {transferred && (
+        <p className="wr wr-confirm" role="status">
+          {transferred.dog.name} · Tilillä on nyt tallessa{" "}
+          {transferred.count === 1
+            ? "valittu punnitus"
+            : "kaikki valitut punnitukset"}
+          .
+          {transferred.cleanupFailed &&
+            " Selaimen kopion poistaminen ei onnistunut."}
+          {!!guestWeightEntries.length && (
+            <button
+              className="wr-text"
+              type="button"
+              onClick={() => {
+                retry();
+                setTransferred(undefined);
+              }}
+            >
+              Tarkista selaimeen jääneet
+            </button>
+          )}
+        </p>
+      )}
+      {resume && (
+        <p className="wr wr-confirm">
+          Tässä selaimessa ei ole siirrettäviä painoja. Jos punnitsit toisella
+          laitteella, kirjaudu siellä samaan tiliin ja avaa painonseuranta.
+        </p>
+      )}
+      {empty ? (
+        <div className="wr wr-transfer">
+          <PageIntro
+            title="Aloita oman pennun seuranta."
+            description="Lisää koirasi, jotta voit tallentaa sen mittaukset tilille."
+          />
+          <Link to="/onboarding" className="wr-main">
+            Lisää koira
+          </Link>
+          <button type="button" className="wr-text" onClick={retry}>
+            Päivitä koirat
+          </button>
+        </div>
+      ) : (
         <div className="space-y-6">
           <PageIntro
             title={
-              isAdult
-                ? "Aikuisen koiran painonseuranta."
-                : "Painonseuranta."
+              isAdult ? "Aikuisen koiran painonseuranta." : "Painonseuranta."
             }
             description="Tallenna painomittaukset ja seuraa muutosta ajan myötä."
           />
@@ -269,23 +251,17 @@ const WeightTrackerPage = () => {
             {isAdult ? "Avaa pentuajan kasvukäyrä" : "Avaa kasvukäyrä"}
             <ArrowRight size={20} aria-hidden />
           </Link>
-          <ModernPuppyWeightTracker isAdult={isAdult} />
-
-          {/* Veterinary Disclaimer - E-E-A-T */}
+          <ModernPuppyWeightTracker
+            key={selected?.id}
+            isAdult={isAdult}
+            initialDog={selected}
+            returning={!!reminder}
+          />
           <VeterinaryDisclaimer variant="compact" className="mt-8" />
         </div>
-
-        {/* Auth Modal */}
-        {showAuthModal && (
-          <AuthenticationWrapper
-            onAuthSuccess={handleAuthSuccess}
-            mode={authMode}
-            onClose={() => setShowAuthModal(false)}
-          />
-        )}
-      </div>
+      )}
     </div>
   );
-};
+}
 
 export default WeightTrackerPage;
