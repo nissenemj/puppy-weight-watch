@@ -4,6 +4,7 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "@/integrations/supabase/client";
+import { beginWeightAuth, clearAuthIntent } from "@/utils/ga4";
 import { rememberBookReturn } from "@/utils/authReturn";
 import { useAuthProviders } from "@/hooks/useAuthProviders";
 import {
@@ -26,30 +27,40 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Dog, LogIn } from "lucide-react";
 
 const emailSchema = z.object({
-  email: z.string().email("Syötä kelvollinen sähköpostiosoite"),
+  email: z.string().trim().email("Syötä kelvollinen sähköpostiosoite"),
 });
 const emailPasswordSchema = emailSchema.extend({
-  password: z.string().min(8, "Vähintään 8 merkkiä"),
+  // Previous accounts may use a shorter password. Apply the full minimum on signup.
+  password: z.string().min(1, "Vähintään 8 merkkiä"),
 });
 
 type EmailForm = z.infer<typeof emailSchema>;
 type EmailPasswordForm = z.infer<typeof emailPasswordSchema>;
 
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
-const track = (event: string, params?: Record<string, unknown>) => {
-  if (typeof window !== "undefined") {
-    window.gtag?.("event", event, params);
-  }
-};
-
 export default function LoginPage() {
+  const [hasLocalWeights] = useState(() => {
+    try {
+      const entries = JSON.parse(
+        localStorage.getItem("pentulaskuri-guest-data") ?? "[]",
+      );
+      return Array.isArray(entries) && entries.length > 0;
+    } catch {
+      return false;
+    }
+  });
+  const params = new URLSearchParams(window.location.search);
+  const wantsWeights =
+    params.get("next") === "weights" ||
+    (!params.has("next") && hasLocalWeights);
+  const destinationQuery = wantsWeights
+    ? params.get("vaihe") === "aikuinen"
+      ? "?next=weights&vaihe=aikuinen"
+      : "?next=weights"
+    : window.location.search;
   const [loading, setLoading] = useState(false);
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup">(
+    params.get("tab") === "register" ? "signup" : "signin",
+  );
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const { providers, failed: providersFailed } = useAuthProviders();
@@ -58,14 +69,14 @@ export default function LoginPage() {
   const redirectTo = useMemo(
     () =>
       typeof window !== "undefined"
-        ? `${window.location.origin}/auth/callback`
+        ? `${window.location.origin}/auth/callback${wantsWeights ? destinationQuery : ""}`
         : undefined,
-    [],
+    [wantsWeights, destinationQuery],
   );
 
   useEffect(() => {
     let isMounted = true;
-    const destination = rememberBookReturn(window.location.search);
+    const destination = rememberBookReturn(destinationQuery);
     supabase.auth.getSession().then(({ data }) => {
       if (!isMounted) return;
       if (data.session && typeof window !== "undefined") {
@@ -75,7 +86,7 @@ export default function LoginPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [destinationQuery]);
 
   const emailPwdForm = useForm<EmailPasswordForm>({
     resolver: zodResolver(emailPasswordSchema),
@@ -92,12 +103,17 @@ export default function LoginPage() {
     setInfo(null);
     setLoading(true);
     try {
+      if (wantsWeights) beginWeightAuth(mode);
       const { error } = await signInWithEnabledProvider(
         "google",
         redirectTo ? { redirectTo } : undefined,
       );
-      if (error) setError(error.message);
+      if (error) {
+        if (wantsWeights) clearAuthIntent();
+        setError(error.message);
+      }
     } catch (error: unknown) {
+      if (wantsWeights) clearAuthIntent();
       setError(
         error instanceof Error ? error.message : AUTH_PROVIDER_CHECK_FAILED,
       );
@@ -111,6 +127,16 @@ export default function LoginPage() {
     setInfo(null);
     setLoading(true);
 
+    if (mode === "signup" && values.password.length < 8) {
+      emailPwdForm.setError(
+        "password",
+        { message: "Vähintään 8 merkkiä" },
+        { shouldFocus: true },
+      );
+      setLoading(false);
+      return;
+    }
+    if (wantsWeights) beginWeightAuth(mode);
     if (mode === "signin") {
       const { error } = await supabase.auth.signInWithPassword({
         email: values.email,
@@ -118,12 +144,12 @@ export default function LoginPage() {
       });
       setLoading(false);
       if (error) {
+        if (wantsWeights) clearAuthIntent();
         setError(error.message);
       } else {
-        track("login", { method: "password" });
         setInfo("Kirjaudutaan sisään...");
         if (typeof window !== "undefined") {
-          window.location.assign(rememberBookReturn(window.location.search));
+          window.location.assign(rememberBookReturn(destinationQuery));
         }
       }
       return;
@@ -137,13 +163,21 @@ export default function LoginPage() {
       payload.options = { emailRedirectTo: redirectTo };
     }
 
-    const { error } = await supabase.auth.signUp(payload);
+    const { error, data } = await supabase.auth.signUp(payload);
     setLoading(false);
     if (error) {
+      if (wantsWeights) clearAuthIntent();
       setError(error.message);
     } else {
-      setInfo("Tarkista sähköpostisi ja vahvista tilisi.");
-      track("sign_up", { method: "password" });
+      if (data?.session)
+        window.location.replace(rememberBookReturn(destinationQuery));
+      else
+        setInfo(
+          "Tarkista sähköpostisi ja vahvista tilisi." +
+            (wantsWeights
+              ? " Viimeistele mittausten siirto alkuperäisessä selaimessa."
+              : ""),
+        );
     }
   }
 
@@ -151,16 +185,17 @@ export default function LoginPage() {
     setError(null);
     setInfo(null);
     setLoading(true);
+    if (wantsWeights) beginWeightAuth("signin");
     const { error } = await supabase.auth.signInWithOtp({
       email: values.email,
       ...(redirectTo ? { options: { emailRedirectTo: redirectTo } } : {}),
     });
     setLoading(false);
     if (error) {
+      if (wantsWeights) clearAuthIntent();
       setError(error.message);
     } else {
       setInfo("Kirjautumislinkki lähetetty. Tarkista sähköpostisi.");
-      track("login", { method: "magic_link" });
     }
   }
 
@@ -179,10 +214,10 @@ export default function LoginPage() {
     );
     setLoading(false);
     if (error) {
+      if (wantsWeights) clearAuthIntent();
       setError(error.message);
     } else {
       setInfo("Salasanan palautuslinkki lähetetty sähköpostiisi.");
-      track("password_reset_request", { origin: "login_page" });
     }
   }
 

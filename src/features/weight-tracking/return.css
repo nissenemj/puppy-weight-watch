@@ -1,0 +1,243 @@
+.site-frame .wr {
+  --wr-ink: #123d33;
+  --wr-paper: #fffef9;
+  --wr-rule: #b6c8bc;
+  --wr-note: #8d3926;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--wr-ink);
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  line-height: 1.48;
+}
+.site-frame .wr-food,
+.site-frame .wr-food .wr {
+  --wr-ink: #fff9eb;
+  --wr-paper: #10392f;
+  --wr-rule: #829e8f;
+  --wr-note: #ffda94;
+}
+.site-frame .wr-food,
+.wr-after,
+.wr-reminder {
+  margin-block: 1rem 0.25rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--wr-rule);
+}
+.site-frame .wr-transfer {
+  width: 36rem;
+  margin: 1.5rem auto 5rem;
+}
+.site-frame .wr-transfer h2 {
+  margin: 0.6rem 0;
+  font:
+    600 clamp(1.45rem, 3vw, 2rem) / 1.2 Georgia,
+    serif;
+  color: var(--wr-ink);
+}
+.site-frame .wr :is(form, fieldset) {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  margin-block: 0.6rem;
+}
+.site-frame .wr label {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  color: var(--wr-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.site-frame .wr :is(input:not([type="checkbox"]), select) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.65rem;
+  min-height: 48px;
+  line-height: 1.35;
+  border: 1px solid #6f8278;
+  border-radius: 0.4rem;
+  color: #112e28;
+  background: #fffef9;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  color-scheme: light;
+}
+.site-frame .wr input::placeholder {
+  color: #57665e;
+}
+.site-frame .wr :is(button, summary, a) {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.35;
+  height: auto;
+  cursor: pointer;
+  font-size: 0.98rem;
+}
+.site-frame
+  .wr
+  :is(.wr-link, .wr-main, .wr-marker, .wr-text, .site-link, .wr-check) {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: left;
+  color: var(--wr-ink);
+}
+.site-frame .wr :is(.wr-link, .wr-main) {
+  width: 100%;
+  font-weight: 650;
+  padding: 0.7rem 0;
+  text-decoration: none;
+  background: none;
+}
+.site-frame .wr .wr-main {
+  background: var(--wr-ink);
+  color: var(--wr-paper);
+  padding: 0.8rem 0.7rem;
+  text-align: center;
+  justify-content: center;
+  border-radius: 0.45rem;
+  min-height: 48px;
+}
+.site-frame .wr .wr-main:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.site-frame .wr .wr-marker {
+  font-weight: 650;
+  color: var(--wr-note);
+}
+.site-frame .wr-marker span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  background: var(--wr-ink);
+  color: var(--wr-paper);
+  flex-shrink: 0;
+}
+.site-frame .wr svg {
+  flex-shrink: 0;
+}
+.site-frame .wr-link :last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.site-frame .wr .wr-text {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding: 0.35rem 0;
+}
+.site-frame .wr-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.85rem;
+}
+.site-frame .wr p {
+  margin: 0.45rem 0 0.75rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--wr-ink);
+}
+.site-frame .wr .wr-check {
+  font-weight: 400;
+  min-height: 44px;
+  gap: 0.8rem;
+  cursor: pointer;
+}
+.site-frame .wr .wr-check input[type="checkbox"] {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  width: 22px;
+  height: 22px;
+  min-height: 22px !important;
+  min-width: 22px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex-shrink: 0;
+  accent-color: var(--wr-ink);
+}
+.site-frame .wr .wr-check:has(input:checked) {
+  background: #e2ecdf;
+  border-radius: 0.4rem;
+}
+.wr-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-block: 0.6rem;
+}
+.wr-preview svg {
+  height: 48px;
+  max-width: 45%;
+  width: 116px;
+  color: var(--wr-note);
+}
+.wr-preview span {
+  font:
+    600 1.3rem/1.35 Georgia,
+    serif;
+}
+.site-frame .wr.wr-transfer {
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+.site-frame .wr-transfer button {
+  scroll-margin-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+.site-frame .wr :is(form, fieldset) {
+  max-width: 100%;
+}
+.site-frame .wr.wr-food button.wr-main[type="submit"] {
+  background: #fff9eb;
+  color: #10392f;
+}
+.site-frame .wr.wr-food .wr-link {
+  text-underline-offset: 0.2rem;
+}
+.site-frame .wr.wr-food > a.site-link {
+  font-size: 0.92rem;
+}
+.site-frame .wr.wr-food > button.wr-link {
+  padding-block: 1rem;
+}
+.site-frame .wr.wr-food .wr-reminder {
+  margin-top: 0.35rem;
+}
+.site-frame .wr-transfer details {
+  scroll-margin-top: 6rem;
+}
+.site-frame .wr details {
+  max-height: 17rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.site-frame .wr summary {
+  padding: 0.6rem 0;
+  font-weight: 600;
+}
+.site-frame .wr :is(input, select, button, a, summary) {
+  scroll-margin-block: 6rem 8rem;
+}
+.site-frame .wr :is(input, select, button, a, summary):focus-visible {
+  outline: 3px solid var(--wr-note) !important;
+  outline-offset: 3px;
+}
+.site-frame .wr p[role="alert"] {
+  font-weight: 600;
+  color: var(--wr-note);
+}
+.site-frame .wr-confirm {
+  background: #e2ecdf;
+  color: #153a2c;
+  padding: 1rem;
+  border-left: 3px solid #245c40;
+  margin-bottom: 1.25rem;
+  overflow-wrap: anywhere;
+}

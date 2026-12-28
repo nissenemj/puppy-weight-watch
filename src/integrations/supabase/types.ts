@@ -1509,6 +1509,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      import_weight_measurements: {
+        Args: { p_owner: string; p_dog: string; p_entries: Json; p_name?: string; p_birth?: string; p_breed?: string }
+        Returns: { accepted: string[]; added: number; first_save: boolean }[]
+      }
       current_user_has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean

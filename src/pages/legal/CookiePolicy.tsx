@@ -22,7 +22,7 @@ const CookiePolicy = () => {
 
             <div className="prose prose-lg max-w-none space-y-6">
               <p className="text-body-lg text-muted-foreground mb-8">
-                Viimeksi päivitetty 26.12.2026
+                Viimeksi päivitetty 28.12.2026
               </p>
 
               <section>
@@ -127,10 +127,10 @@ const CookiePolicy = () => {
                   <div className="border-l-4 border-[var(--color-tertiary-500)] pl-4">
                     <h3 className="text-h3 mb-2">Analytiikkaevästeet</h3>
                     <p className="text-body mb-2">
-                      Jos sallit Google Analyticsin (GA4), mittaamme julkisten sivujen käyntejä ja työkalujen käyttöä. Näemme myös, jos saavut tunnistamastamme hakukoneesta. Hakusanaa ei lähetetä. GA4 voi asettaa analytiikkaevästeitä, kuten <code>_ga</code>.
+                      Jos sallit Google Analyticsin (GA4), mittaamme julkisten sivujen käyntejä ja työkalujen käyttöä. Näemme myös, jos saavut tunnistamastamme hakukoneesta, sosiaalisesta mediasta tai kasvattajalinkistä. Hakusanaa ei lähetetä. GA4 voi asettaa analytiikkaevästeitä, kuten <code>_ga</code>.
                     </p>
                     <p className="text-body mb-2">
-                      Mittaamme annoslaskurin aloituksia ja tuloksia, tuote- ja taulukkopuutteita, ilman tuloksia jääneitä ainesosarajauksia sekä punnitusten ja uusien kirjasivujen tallennuksia. Mittaamme myös koirametsäkartan avaamista ja retken pakkauslistan käytön aloitusta. Mittaukseen ei lähetetä painoa, annoksen kokoa, muiston sisältöä, kuvaa tai koirasi nimeä.
+                      Mittaamme annoslaskurin aloituksia ja tuloksia, tuote- ja taulukkopuutteita, ilman tuloksia jääneitä ainesosarajauksia sekä punnitusten ja uusien kirjasivujen tallennuksia. Mittaamme myös koirametsäkartan avaamista ja retken pakkauslistan käytön aloitusta. Näemme myös julkisen sivun siirtymisen taustalle, viimeisen mitatun vaiheen, painonseurannasta alkaneen kirjautumisen ja rekisteröitymisen vaiheita, mittausten siirron onnistumisen, kalenteritiedoston latauspyynnön sekä paluun muistutuksesta. Kirjautumisen yhdistämiseksi aloitukseen säilytämme selaimessa aloitustavan ja -ajan, joita käytetään enintään vuorokauden ajan. Mittaukseen ei lähetetä tilitunnusta, sähköpostia, painoa, annoksen kokoa, muiston sisältöä, kuvaa tai koirasi nimeä.
                     </p>
                     <p className="text-body mb-2">
                       Mittaamme, missä kohdassa sivua kaupan linkki näkyi tai sitä napsautettiin, mihin kauppaan se johti ja oliko kyseessä suora linkki vai mainoslinkki. Analytiikan salliminen ei ota käyttöön Adtractionin seurantaa. Voit valita sen erikseen.

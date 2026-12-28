@@ -1,3 +1,4 @@
+import { FoodWeight } from "@/features/weight-tracking/FoodWeight";
 import { useRememberedFood } from "@/components/useRememberedFood";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -338,9 +339,7 @@ export default function AdvancedFoodCalculator({
             </p>
             {amount !== null && <MealSplit dailyGrams={amount} upperGrams={upper} wetPouchGrams={mixed ? food.pouchWeightG : undefined} />}
             {amount !== null && (
-              <Link to="/weight-tracker#uusi-punnitus" className="site-link">
-                Tallenna pennun paino
-              </Link>
+              <FoodWeight />
             )}
             {amount !== null && remembered !== food.id && (
               <button type="button" className="site-link" onClick={() => remember(food.id)}>Muista tämä ruoka tässä selaimessa</button>
