@@ -100,8 +100,9 @@ export function Reminder({ dog, adult }: { dog?: string; adult: boolean }) {
             Kellonaika
             <input
               type="time"
+              step={60}
               value={time}
-              onChange={(event) => setTime(event.target.value)}
+              onChange={(event) => setTime(event.target.value.slice(0, 5))}
               required
             />
           </label>

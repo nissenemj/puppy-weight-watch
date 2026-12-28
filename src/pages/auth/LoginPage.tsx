@@ -27,10 +27,11 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Dog, LogIn } from "lucide-react";
 
 const emailSchema = z.object({
-  email: z.string().email("Syötä kelvollinen sähköpostiosoite"),
+  email: z.string().trim().email("Syötä kelvollinen sähköpostiosoite"),
 });
 const emailPasswordSchema = emailSchema.extend({
-  password: z.string().min(1, "Syötä salasana"),
+  // Previous accounts may use a shorter password. Apply the full minimum on signup.
+  password: z.string().min(1, "Vähintään 8 merkkiä"),
 });
 
 type EmailForm = z.infer<typeof emailSchema>;
@@ -127,7 +128,11 @@ export default function LoginPage() {
     setLoading(true);
 
     if (mode === "signup" && values.password.length < 8) {
-      emailPwdForm.setError("password", { message: "Vähintään 8 merkkiä" });
+      emailPwdForm.setError(
+        "password",
+        { message: "Vähintään 8 merkkiä" },
+        { shouldFocus: true },
+      );
       setLoading(false);
       return;
     }

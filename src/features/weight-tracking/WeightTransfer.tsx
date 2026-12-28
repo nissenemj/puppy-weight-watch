@@ -85,6 +85,11 @@ export function WeightTransfer({
   const [problem, setProblem] = useState("");
   const [excluded, setExcluded] = useState<string[]>([]);
   const selected = entries.filter((row) => !excluded.includes(row.id));
+  const alert = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (problem)
+      alert.current?.scrollIntoView?.({ block: "center", behavior: "instant" });
+  }, [problem]);
   const seen = useRef(false);
   useEffect(() => {
     if (!seen.current) trackGrowth("weight_transfer_open");
@@ -100,7 +105,7 @@ export function WeightTransfer({
     try {
       const target = await readTarget(
         event.currentTarget,
-        entries[entries.length - 1].id,
+        selected[selected.length - 1].id,
       );
       if (target.create && profile) {
         target.create.birthDate = profile.birthDate;
@@ -169,7 +174,11 @@ export function WeightTransfer({
               </label>
             ))}
           </details>
-          {problem && <p role="alert">{problem}</p>}
+          {problem && (
+            <p ref={alert} role="alert">
+              {problem}
+            </p>
+          )}
           <button type="submit" className="wr-main" disabled={!selected.length}>
             {problem && <RefreshCw size={17} aria-hidden />}
             {busy ? "Tallennetaan…" : "Tallenna valitut tilille"}

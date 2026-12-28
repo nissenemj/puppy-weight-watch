@@ -52,13 +52,15 @@ export function FoodWeight({ adult = false }: { adult?: boolean }) {
       <div id={id} hidden={!open}>
         {open && <QuickForm adult={adult} />}
       </div>
-      <Link
-        to={target}
-        className="site-link"
-        onClick={() => trackGrowth("food_weight_open")}
-      >
-        {label}
-      </Link>
+      {!open && (
+        <Link
+          to={target}
+          className="site-link"
+          onClick={() => trackGrowth("food_weight_open")}
+        >
+          {label}
+        </Link>
+      )}
     </div>
   );
 }
