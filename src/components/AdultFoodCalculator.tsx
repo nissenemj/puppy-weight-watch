@@ -1,3 +1,4 @@
+import { PackBudget } from "@/features/food-calculation/PackBudget";
 import { FoodWeight } from "@/features/weight-tracking/FoodWeight";
 import { useRememberedFood } from "@/components/useRememberedFood";
 import { useEffect, useId, useRef, useState } from "react";
@@ -6,6 +7,7 @@ import { ADULT_DOG_FOODS, type AdultFeedingBand } from "@/data/adultDogFoods";
 import { FoodCatalogField } from "@/components/FoodCatalogField";
 import { useFoodCatalog } from "@/components/useFoodCatalog";
 import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
+import { foodOfferAvailable } from "@/features/affiliate/links";
 import { FoodShopLink } from "@/features/affiliate/AffiliateLinks";
 import {
   trackGa4FoodIssue,
@@ -361,6 +363,7 @@ export default function AdultFoodCalculator({
               </p>
             </>
           )}
+          {result && !bands.length && <PackBudget shopId={foodOfferAvailable(food.id) ? id + "-shop" : undefined} key={food.id} grams={Math.round(result.gramsPerDay)} />}
           <p>
             <a href={food.sourceUrl} target="_blank" rel="noopener noreferrer">
               Valmistajan annosteluohje <span className="sr-only">(avautuu uuteen välilehteen)</span>
@@ -382,7 +385,7 @@ export default function AdultFoodCalculator({
             )}
         </div>
       )}
-      {food && !stale && !error && hasPortion && <FoodShopLink foodId={food.id} />}
+      {food && !stale && !error && hasPortion && <FoodShopLink id={id + "-shop"} foodId={food.id} />}
       {food && (
         <details>
           <summary>Valitun ruoan tiedot ja annostelutaulukko</summary>

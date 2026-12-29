@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { trackBreederReply } from '@/utils/ga4';
 import { Mail, Send, CheckCircle, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,12 +10,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import SEO from '@/components/SEO';
 import Footer from '@/components/Footer';
-import { entranceAnimations } from '@/animations';
 import { sendContactFeedback } from '@/services/contactFeedback';
 
 const Contact = () => {
   const [searchParams] = useSearchParams();
-  const initialSubject = ['pentukirja', 'muistokirja'].includes(searchParams.get('aihe') || '') ? 'Kiinnostus pentukirjaan (hintaehdotus 14,90 €)' : '';
+  const breeder = searchParams.get("aihe") === "pentuepaketti";
+  const initialSubject = breeder ? "Pentuepaketin kysely (hintaehdotus 49 €)" : ['pentukirja', 'muistokirja'].includes(searchParams.get('aihe') || '') ? 'Kiinnostus pentukirjaan (hintaehdotus 14,90 €)' : '';
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [formStartTime] = useState<number>(Date.now());
@@ -46,6 +46,7 @@ const Contact = () => {
       const response = await sendContactFeedback(formData);
 
       if (response.ok) {
+        if (breeder && formData.get("subject") === initialSubject) trackBreederReply();
         setStatus('success');
         form.reset();
       } else {
@@ -70,34 +71,25 @@ const Contact = () => {
       {/* Hero Section */}
       <section className="relative pt-8 md:pt-12 pb-12 bg-gradient-to-br from-stone-50 to-terracotta-50">
         <div className="container px-4 md:px-6 mx-auto text-center">
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={entranceAnimations.staggerContainer}
+          <div
             className="max-w-2xl mx-auto space-y-6"
           >
-            <motion.div variants={entranceAnimations.staggerChild}>
+            <div>
               <Badge variant="secondary" className="bg-white border-stone-200 text-stone-600 px-4 py-1.5 text-sm shadow-sm">
                 <Mail className="w-3.5 h-3.5 mr-2 text-terracotta-500" />
                 Yhteydenotto
               </Badge>
-            </motion.div>
+            </div>
 
-            <motion.h1
-              variants={entranceAnimations.staggerChild}
-              className="text-3xl md:text-5xl font-serif font-bold text-stone-900 tracking-tight"
-            >
+            <h1 className="text-3xl md:text-5xl font-serif font-bold text-stone-900 tracking-tight">
               Ota meihin <span className="text-terracotta-500">yhteyttä</span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              variants={entranceAnimations.staggerChild}
-              className="text-lg text-stone-600 leading-relaxed"
-            >
-              Lähetä kysymys tai palaute lomakkeella tai sähköpostilla.
-            </motion.p>
+            <p className="text-lg text-stone-600 leading-relaxed">
+              {breeder ? "Mitä oman pentueesi vihkoon pitäisi sisältyä, jotta maksaisit siitä 49 €? Voit myös ehdottaa muuta hintaa. Vastauksesi ei ole tilaus." : "Lähetä kysymys tai palaute lomakkeella tai sähköpostilla."}
+            </p>
             <p><a className="inline-flex min-h-11 max-w-full items-center break-all text-sm underline underline-offset-4" href="mailto:asiakaspalvelu@pentulaskuri.com">asiakaspalvelu@pentulaskuri.com</a></p>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -113,9 +105,8 @@ const Contact = () => {
             </CardHeader>
             <CardContent>
               {status === 'success' ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                <div
+                  role="status"
                   className="text-center py-8 space-y-4"
                 >
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
@@ -132,7 +123,7 @@ const Contact = () => {
                   >
                     Lähetä uusi viesti
                   </Button>
-                </motion.div>
+                </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   {/* Honeypot field - hidden from users, bots will fill it */}
@@ -184,7 +175,7 @@ const Contact = () => {
                       name="message"
                       required
                       rows={5}
-                      placeholder="Kirjoita viestisi tähän..."
+                      placeholder={breeder ? "Pentukotini tarvitsisivat… Jätä ostajien ja pentujen tiedot pois." : "Kirjoita viestisi tähän..."}
                       disabled={status === 'submitting'}
                     />
                   </div>
@@ -203,7 +194,7 @@ const Contact = () => {
                   >
                     {status === 'submitting' ? (
                       <>
-                        <span className="animate-spin mr-2">⏳</span>
+                        <span className="mr-2" aria-hidden="true">···</span>
                         Lähetetään...
                       </>
                     ) : (

@@ -1,3 +1,4 @@
+import { PackBudget } from "@/features/food-calculation/PackBudget";
 import { FoodWeight } from "@/features/weight-tracking/FoodWeight";
 import { useRememberedFood } from "@/components/useRememberedFood";
 import { useEffect, useId, useRef, useState } from "react";
@@ -13,6 +14,7 @@ import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
 import { FoodCatalogField } from "@/components/FoodCatalogField";
 import { useFoodCatalog } from "@/components/useFoodCatalog";
 import { MissingFoodFeedback } from "@/components/MissingFoodFeedback";
+import { foodOfferAvailable } from "@/features/affiliate/links";
 import { FoodShopLink } from "@/features/affiliate/AffiliateLinks";
 import {
   trackGa4FoodIssue,
@@ -320,6 +322,17 @@ export default function AdvancedFoodCalculator({
                 </p>
               </>
             )}
+            {amount !== null && (
+              <PackBudget
+                shopId={foodOfferAvailable(food.id) ? id + "-shop" : undefined}
+                grams={mixed && food.pouchWeightG ? food.pouchWeightG : amount}
+                upper={mixed ? null : upper} pouchGrams={food.pouchWeightG} mixed={mixed}
+              />
+            )}
+            {amount !== null && <MealSplit dailyGrams={amount} upperGrams={upper} wetPouchGrams={mixed ? food.pouchWeightG : undefined} />}
+            {amount !== null && (
+              <FoodWeight />
+            )}
             <p>
               <a className="journal-text-link" href={food.sourceUrl}>
                 {food.chartUrl && food.currentWeight ? "Valmistajan tuotesivu" : "Valmistajan annosteluohje"}
@@ -337,10 +350,6 @@ export default function AdvancedFoodCalculator({
               {checkedDate.format(new Date(food.checkedAt))}. Tarkista ohje oman
               ruokapakkauksesi versiosta.
             </p>
-            {amount !== null && <MealSplit dailyGrams={amount} upperGrams={upper} wetPouchGrams={mixed ? food.pouchWeightG : undefined} />}
-            {amount !== null && (
-              <FoodWeight />
-            )}
             {amount !== null && remembered !== food.id && (
               <button type="button" className="site-link" onClick={() => remember(food.id)}>Muista tämä ruoka tässä selaimessa</button>
             )}
@@ -348,7 +357,7 @@ export default function AdvancedFoodCalculator({
         </Card>
       )}
       {food && submitted && amount !== null && (
-        <FoodShopLink
+        <FoodShopLink id={id + "-shop"}
           foodId={food.id}
           pouchesPerDay={pouchesPerDay}
         />
@@ -366,6 +375,11 @@ export default function AdvancedFoodCalculator({
           <Link className="journal-text-link" to="/guides/feeding">
             Lue pennun ruokintaohjeet
           </Link>
+          <p>
+            <Link className="site-link" to={"/calculator?kortti=pentu" + (food ? "&ruoka=" + encodeURIComponent(food.id) : "")}>
+              Tee ruokakortti pentukoteihin
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </div>

@@ -238,10 +238,10 @@ function ShopProductAnchor({ shop, trackingUrl, product, label, children, report
     : renderLink(null);
 }
 
-export function FoodShopLink({ foodId, pouchesPerDay }: { foodId: string; pouchesPerDay?: number }) {
+export function FoodShopLink({ foodId, pouchesPerDay, id }: { foodId: string; pouchesPerDay?: number; id?: string }) {
   if (!foodOfferAvailable(foodId)) return null;
   return (
-    <div className="affiliate-food-store">
+    <div className="affiliate-food-store" id={id} tabIndex={-1}>
       <p className="affiliate-product-disclosure">Mainos · Peten Koiratarvike</p>
       <AdtractionPreferences compact />
       {foodId === miniWetId ? <MiniWetPackages placement="food_result" pouchesPerDay={pouchesPerDay} /> : (

@@ -10,7 +10,7 @@
         "width": 1152, "height": 1000, "type": "image/webp"
       }
     },
-    "/calculator": { "heading": "Ruokalaskuri pennulle ja aikuiselle koiralle", "description": "Katso valmistajan taulukkoannos valituille pentu- ja aikuisruoille. Aikuiselle koiralle voit laskea myös arvion energiantarpeen perusteella." },
+    "/calculator": { "heading": "Ruokalaskuri pennulle ja aikuiselle koiralle", "description": "Laske koiran päiväannos, katso kuinka pitkään pakkaus riittää ja vertaile päivän hintaa. Valitse pentu- tai aikuisruoka ja tarkista valmistajan ohje." },
     "/weight-tracker": { "heading": "Painonseuranta pennulle ja aikuiselle koiralle", "description": "Tallenna koirasi painomittaukset ja seuraa niiden muutosta ajan myötä. Kokeile painonseurantaa myös ilman kirjautumista." },
     "/guides": { "heading": "Oppaat pennun arkeen", "description": "Lue pennun hankinnasta, kotiutumisesta, ruokinnasta, sosiaalistamisesta ja turvallisuudesta." },
     "/guides/luettavaa": { "heading": "Luettavaa koiran arkeen", "description": "Lukuvinkkejä positiivisesta vahvistamisesta, pennun ruokinnasta ja koiran ravitsemuksesta." },
