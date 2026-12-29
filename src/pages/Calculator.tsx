@@ -1,7 +1,7 @@
 import { PUPPY_DOG_FOODS } from "@/data/puppyDogFoods";
 import { ADULT_DOG_FOODS } from "@/data/adultDogFoods";
 import { MealPhoto } from "@/components/MealPhoto";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import Footer from "@/components/Footer";
@@ -12,6 +12,8 @@ import AdultFoodCalculator from "@/components/AdultFoodCalculator";
 import "@/styles/adult-food.css";
 import VeterinaryDisclaimer from "@/components/VeterinaryDisclaimer";
 import { trackPageViewed } from "@/utils/analytics";
+
+const BreederCard = lazy(() => import("@/features/food-calculation/BreederCard"));
 
 const MANUFACTURER_LINKS = {
   kuivaruoat: [
@@ -43,16 +45,29 @@ export default function Calculator() {
   useEffect(() => {
     trackPageViewed("Calculator", "/calculator");
   }, []);
+  if (searchParams.get("kortti") === "pentu")
+    return (
+      <div className="site-page site-tool site-food-page">
+        <SEO title="Kasvattajan maksuton ruokakortti" description="Tee QR-kortti pentueen ruoasta uusiin koteihin." />
+        <Suspense fallback={<p role="status">Avataan ruokakorttia…</p>}>
+          <BreederCard key={requestedFood} initial={requestedFood} />
+        </Suspense>
+        <Footer />
+      </div>
+    );
+  const sharedFood = !adult && searchParams.get("utm_source") === "kasvattaja"
+    ? PUPPY_DOG_FOODS.find(f => f.id === requestedFood) : undefined;
   return (
     <div className="site-page site-tool site-food-page">
       <SEO
         title="Ruokalaskuri pennulle ja aikuiselle koiralle"
         siteName="Pentulaskuri"
-        description="Arvioi pennun tai aikuisen koiran päiväannosta. Näe laskennan perusteet ja valmistajan ohje."
+        description="Laske koiran päiväannos, katso kuinka pitkään pakkaus riittää ja vertaile päivän hintaa. Valitse pentu- tai aikuisruoka ja tarkista valmistajan ohje."
       />
       <PageIntro
         title="Ruokamäärät arkeen."
-        description={`Valitse oma ruokasi ja katso valmistajan päiväannos. Haussa on ${PUPPY_DOG_FOODS.length} penturuokaa ja ${ADULT_DOG_FOODS.length} aikuisruokaa.`}
+        description={sharedFood ? "Ruokakortin tuote on valittu. Tarkista pakkaus ja valitse oman pentusi painoluokka ja ikä." :
+          `Katso päiväannos, pakkauksen riittävyys ja hinta päivässä. Valittavana ${PUPPY_DOG_FOODS.length} penturuokaa ja ${ADULT_DOG_FOODS.length} aikuisruokaa.`}
       />
       <div className="dog-life-stage">
         <label htmlFor="food-life-stage">Koiran elämänvaihe</label>

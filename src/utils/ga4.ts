@@ -8,6 +8,14 @@ import {
 type AnalyticsChoice = "allowed" | "declined";
 type Stage = "puppy" | "adult";
 type GrowthEvent =
+  | "food_pack_open"
+  | "food_pack_priced"
+  | "food_pack_shop_open"
+  | "food_pack_compared"
+  | "breeder_card_select"
+  | "breeder_link_copy"
+  | "breeder_card_download"
+  | "breeder_pilot_open"
   | "food_weight_open"
   | "food_weight_saved"
   | "weight_signup_open"
@@ -27,6 +35,7 @@ type GrowthEvent =
   | "public_page_hidden";
 type EventName =
   | GrowthEvent
+  | "breeder_pilot_sent"
   | "page_view"
   | "home_tool_click"
   | "feeding_guide_calculator_click"
@@ -406,6 +415,11 @@ export function trackGa4ShopLink(
     retailer,
     link_type: sponsored ? "sponsored" : "direct",
   });
+}
+
+export function trackBreederReply() {
+  if (location.pathname === "/contact")
+    sendEvent("breeder_pilot_sent", site.origin + "/contact");
 }
 
 export function trackGrowth(

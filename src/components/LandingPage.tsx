@@ -79,7 +79,7 @@ export default function LandingPage() {
             Pennun arki, <em>päivä kerrallaan.</em>
           </h1>
           {!lastWeight && <p className="site-home-lead">
-            Laske päiväannos, seuraa pennun kasvua ja tallenna yhteiset hetket. Voit aloittaa ilman tiliä.
+            Laske päiväannos ja sen hinta, seuraa kasvua ja tallenna yhteiset hetket. Voit aloittaa ilman tiliä.
           </p>}
           {lastWeight && (
             <section className="site-home-weighing" aria-labelledby="home-last-weighing">
@@ -176,6 +176,9 @@ export default function LandingPage() {
             </article>
           ))}
         </div>
+        <Link className="site-link mt-5" to="/calculator?kortti=pentu">
+          Kasvattajalle · Tee maksuton ruokakortti <ArrowRight size={17} aria-hidden />
+        </Link>
       </section>
       <section className="home-outing" aria-labelledby="home-outing-title">
         <figure>

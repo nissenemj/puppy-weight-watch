@@ -11,6 +11,7 @@ import {
 const links = [
   { href: "/weight-tracker", label: "Painonseuranta" },
   { href: "/calculator", label: "Ruokalaskuri" },
+  { href: "/calculator?kortti=pentu", label: "Kasvattajan ruokakortti" },
   { href: "/puppy-book-landing", label: "Pentukirja" },
   { href: "/satukuvat", label: "Satukuvat" },
   { href: "/guides", label: "Oppaat" },

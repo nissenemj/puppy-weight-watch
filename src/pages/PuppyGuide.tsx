@@ -72,6 +72,9 @@ const PuppyGuide = () => {
                 <Button asChild size="lg" className="editorial-primary mt-4">
                   <Link to="/calculator" onClick={() => trackGa4FoodGuideLink("own_food")}>Laske oman penturuoan annos</Link>
                 </Button>
+                <p className="mt-2">
+                  <Link className="site-link" to="/calculator?kortti=pentu">Kasvattajalle · Tee pentukodin ruokakortti</Link>
+                </p>
               </IllustratedGuideIntro>
 
               {exampleFood?.pouchWeightG && exampleFood.dryFoodWithOnePouch && exampleGrams != null && exampleKibbleGrams != null && (
