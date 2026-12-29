@@ -160,7 +160,7 @@ function PrintCard({ name, href }: { name: string; href: string }) {
         <g transform={`translate(48,${y + 62})`}>
           {href ? (
             <QRCodeSVG
-                title={"Avaa ruokalaskuri, " + name}
+              title={"Avaa ruokalaskuri, " + name}
               value={href}
               size={254}
               level="M"

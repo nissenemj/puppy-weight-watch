@@ -322,6 +322,9 @@ export default function AdvancedFoodCalculator({
                 </p>
               </>
             )}
+            <a className="journal-text-link" href={food.sourceUrl}>
+              {food.chartUrl && food.currentWeight ? "Valmistajan tuotesivu" : "Valmistajan annosteluohje"}
+            </a>
             {amount !== null && (
               <PackBudget
                 shopId={foodOfferAvailable(food.id) ? id + "-shop" : undefined}
@@ -334,19 +337,12 @@ export default function AdvancedFoodCalculator({
               <FoodWeight />
             )}
             <p>
-              <a className="journal-text-link" href={food.sourceUrl}>
-                {food.chartUrl && food.currentWeight ? "Valmistajan tuotesivu" : "Valmistajan annosteluohje"}
-              </a>
               {food.chartUrl && (
-                <>
-                  {" "}
-                  ·{" "}
-                  <a className="journal-text-link" href={food.chartUrl}>
-                    {food.currentWeight ? "Valmistajan annostaulukko" : "Pakkauksen annostelutaulukko"}
-                  </a>
-                </>
+                <a className="journal-text-link" href={food.chartUrl}>
+                  {food.currentWeight ? "Valmistajan annostaulukko" : "Pakkauksen annostelutaulukko"}
+                </a>
               )}
-              . {food.sourceLocale}, tarkistettu{" "}
+              {food.chartUrl && " · "}{food.sourceLocale}, tarkistettu{" "}
               {checkedDate.format(new Date(food.checkedAt))}. Tarkista ohje oman
               ruokapakkauksesi versiosta.
             </p>
