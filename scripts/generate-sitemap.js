@@ -112,6 +112,7 @@ if (process.argv.includes("--html")) {
   const guideLinks = Object.keys(pages).filter((route) => route.startsWith("/guides/"));
   for (const [route, page] of Object.entries(pages)) {
     const links = route === "/guides" || route === "/info" ? guideLinks
+      : route === "/guides/feeding" ? ["/guides/royal-canin-mini-puppy", "/guides/puppy-guide", ...mainLinks]
       : route === "/guides/puppy-guide" ? ["/guides/royal-canin-mini-puppy", ...mainLinks]
       : route === "/guides/royal-canin-mini-puppy" ? ["/guides/puppy-guide", ...mainLinks]
       : mainLinks;

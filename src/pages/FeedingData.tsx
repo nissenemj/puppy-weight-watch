@@ -380,6 +380,8 @@ export default function FeedingData() {
             <div>
               <Link to="/calculator">Penturuoat ({PUPPY_DOG_FOODS.length})</Link>
               <Link to="/calculator?vaihe=aikuinen">Aikuisruoat ({ADULT_DOG_FOODS.length})</Link>
+              <Link to="/calculator?kortti=pentu">Kasvattajalle · Tee maksuton ruokakortti</Link>
+              <Link to="/guides/royal-canin-mini-puppy">Royal Canin Mini Puppy – annosteluohje</Link>
             </div>
           </section>
 
