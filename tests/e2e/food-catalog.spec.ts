@@ -1,5 +1,16 @@
 import { test, expect } from "../fixtures/navigation";
 
+test("ruokintaoppaasta löytyy kasvattajan kortti ja Mini Puppy -annosteluohje mobiilissa", async ({ page }) => {
+  await page.route(/\/rest\/v1\/dog_foods\?/, route => route.fulfill({ json: [] }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/guides/feeding");
+  const links = page.getByRole("region", { name: "Hae päiväannos ruokalaskurista" });
+  await expect(links.getByRole("link", { name: "Royal Canin Mini Puppy – annosteluohje" })).toHaveAttribute("href", "/guides/royal-canin-mini-puppy");
+  await links.getByRole("link", { name: "Kasvattajalle · Tee maksuton ruokakortti" }).click();
+  await expect(page.getByRole("heading", { name: "Ruokakortti pentukotiin" })).toBeVisible();
+  await expect(page.getByLabel("Pentueen ruoka")).toBeVisible();
+});
+
 test("vehnättömät tuotetiedot, pakkauskuva ja suostumus toimivat mobiilissa", async ({page}) => {
   const base = {
     manufacturer: "Test", food_type: "Kuiva", nutrition_type: "Täysravinto", dosage_method: "Ei_Tietoa",
